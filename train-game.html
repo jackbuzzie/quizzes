@@ -17,7 +17,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .roundels{display:flex;gap:6px;}
 .roundel{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-weight:800;font-size:1.05em;color:#fff;}
-.roundel.t{background:#EC6606;}
+.roundel.t{background:#F6891F;}
 .roundel.m{background:#00857C;}
 h1{font-size:1.3em;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
 .subtitle{font-size:.72em;color:var(--muted);margin-top:1px;font-weight:500;}
@@ -241,7 +241,7 @@ const ALIASES={"mac uni":"Macquarie University","macquarie uni":"Macquarie Unive
 const norm=s=>s.toLowerCase().trim().replace(/[\u2019']/g,"").replace(/[-\u2013]/g," ").replace(/\s+/g," ");
 const canvas=document.getElementById('canvas'),viewport=document.getElementById('viewport');
 let found=new Set(),active=false,seconds=0,hints=0;
-let clockStart=0;const lineStart={},lineHints={};
+let clockStart=0,lastFound=0;const lineStart={},lineHints={},lineLast={};
 const lineSeconds={},lineDone={},lineStations={};
 ORDER.forEach(id=>{lineSeconds[id]=0;lineDone[id]=false;
   lineStations[id]=STATIONS.filter(s=>s.L.includes(id));});
@@ -361,7 +361,7 @@ function submit(){
   if(ALIASES[g])g=norm(ALIASES[g]);inp.value='';
   const st=STATIONS.find(s=>norm(s.n)===g);
   if(st&&found.has(g)){fb('incorrect','✓ Already revealed — '+st.n);return;}
-  if(st){found.add(g);st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=Date.now();});reveal(st,false);updateProgress();
+  if(st){found.add(g);lastFound=Date.now();st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=lastFound;lineLast[id]=lastFound;});reveal(st,false);updateProgress();
     const tag=st.L.length>1?' ('+st.L.join(' + ')+')':' ('+st.L[0]+')';
     fb('correct','✓ '+st.n+tag);checkLines();}
   else{fb('incorrect','✗ Not on the network');inp.classList.add('shake');
@@ -430,7 +430,7 @@ function fmt(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStar
 function start(){active=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
   document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;startTimer();}
-function giveUp(){if(!active)return;if(!confirm('Give up? Any lines you\'ve finished will be saved to the leaderboard, and the remaining stations will be revealed.'))return;tick();active=false;
+function giveUp(){if(!active)return;if(!confirm('Give up? Your progress on every line will be saved to the leaderboard, and the remaining stations will be revealed.'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
 function win(){tick();active=false;endModal(true);}
 function endModal(complete){
@@ -494,7 +494,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const lbBoards = ['overall', ...ORDER];
 const lbLabel = b => b === 'overall' ? 'Overall' : b;
 const lbColor = b => b === 'overall' ? 'var(--ink)' : LINES[b].color;
-const lbTitle = b => b === 'overall' ? 'Fastest full network' : `Fastest ${b} line`;
+const lbTitle = b => b === 'overall' ? 'Whole network' : `${b} line`;
+const lbTotal = b => b === 'overall' ? STATIONS.length : lineStations[b].length;
 let lbMine = {};   // board -> id of the row this player just saved
 
 async function lbFetch(board, limit){
@@ -508,7 +509,7 @@ function lbRows(rows, board){
   if (!rows.length) return '<div class="lb-empty">No times yet. Be the first!</div>';
   return '<div class="lb-list">' + rows.map((r, i) =>
     `<div class="lb-row${r.id === lbMine[board] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
-    `<span class="lb-hints">${r.hints ? r.hints + ' hint' + (r.hints !== 1 ? 's' : '') : ''}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
+    `<span class="lb-hints">${r.found || 0}/${lbTotal(board)}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
 // A board viewer with a tab per board; remembers its selection per container.
 const lbSel = {};
@@ -526,10 +527,16 @@ function lbView(elId, limit, board){
     .catch(() => { if (lbSel[elId] === board) box.querySelector('.lb-body').innerHTML = '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'; });
 }
 // Times this run can submit: overall (only if the whole network is done) + each finished line.
+// Every board ranks by stations named, then time. A line's time runs from its first
+// station found to its last; the overall time runs from the first guess to the last station found.
 function lbEntries(complete){
   const e = [];
-  if (complete) e.push({board: 'overall', seconds: Math.max(1, seconds), hints});
-  ORDER.forEach(id => { if (lineDone[id]) e.push({board: id, seconds: Math.max(1, lineSeconds[id]), hints: lineHints[id] || 0}); });
+  const secs = (a, b) => Math.max(1, Math.floor((b - a) / 1000));
+  if (found.size) e.push({board: 'overall', found: found.size, seconds: secs(clockStart, lastFound), hints});
+  ORDER.forEach(id => {
+    const n = lineStations[id].filter(st => found.has(norm(st.n))).length;
+    if (n) e.push({board: id, found: n, seconds: secs(lineStart[id], lineLast[id]), hints: lineHints[id] || 0});
+  });
   return e;
 }
 let lbPlayerName = '';
@@ -543,7 +550,7 @@ async function lbSave(entries){
     const d = await r.json();
     if (d.error) throw new Error(d.error);
     lbMine = d.ids || {};
-    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} ${fmt(x.seconds)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
+    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
     lbView('lbBoard', 10, entries[0].board);
   } catch (e) {
     msg.innerHTML = `Couldn't save your times. <button class="btn btn-ghost" id="lbRetry" style="width:auto;padding:5px 10px;margin-left:4px">Retry</button>`;
@@ -555,8 +562,8 @@ function lbAfterGame(complete){
   if (!lbOn()) { box.innerHTML = ''; return; }
   const entries = lbEntries(complete);
   let note;
-  if (!entries.length) note = 'Finish a line to get on its leaderboard.';
-  else if (!lbPlayerName) note = 'You played without a name, so these times weren\'t saved: ' + entries.map(x => `${lbLabel(x.board)} ${fmt(x.seconds)}`).join(' · ');
+  if (!entries.length) note = 'Name a station to get on the leaderboard.';
+  else if (!lbPlayerName) note = 'You played without a name, so this run wasn\'t saved.';
   box.innerHTML = `<div class="lb-msg" id="lbMsg">${note || ''}</div><div id="lbBoard"></div>`;
   if (entries.length && lbPlayerName) lbSave(entries);
   else lbView('lbBoard', 10, entries.length ? entries[0].board : 'overall');

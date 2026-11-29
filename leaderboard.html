@@ -16,7 +16,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .back:hover{border-color:var(--muted);}
 .roundels{display:flex;gap:6px;}
 .roundel{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05em;color:#fff;}
-.roundel.t{background:#EC6606;}.roundel.m{background:#00857C;}
+.roundel.t{background:#F6891F;}.roundel.m{background:#00857C;}
 h1{font-size:1.3em;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
 .subtitle{font-size:.72em;color:var(--muted);margin-top:1px;font-weight:500;}
 .play{text-decoration:none;font-weight:700;font-size:.85em;color:#fff;background:var(--accent);border-radius:9px;padding:10px 18px;}
@@ -54,7 +54,7 @@ tr.me td.name::after{content:'you';margin-left:7px;font-size:.7em;font-weight:80
     <a href="index.html" class="back" title="Back to all quizzes">←</a>
     <div class="roundels"><div class="roundel t">T</div><div class="roundel m">M</div></div>
     <div><h1>🏆 Train Game Leaderboards</h1>
-      <div class="subtitle">Fastest times · the full network and every line</div></div>
+      <div class="subtitle">Most stations, fastest times · the whole network and every line</div></div>
   </div>
   <a href="train-game.html" class="play">Play the Train Game</a>
 </header>
@@ -68,17 +68,18 @@ tr.me td.name::after{content:'you';margin-left:7px;font-size:.7em;font-weight:80
     </div>
     <div id="board"><div class="empty">Loading…</div></div>
   </div>
-  <p class="note">Overall ranks the fastest full-network runs. Each line board ranks the time from your first station on that line to finishing it.<br>Ties go to whoever used fewer hints.</p>
+  <p class="note">Every board ranks by stations named first, then time.<br>A line's time runs from your first station on that line to your last. The whole-network time runs from your first guess to your last station.</p>
 </main>
 <script>
 // Same Apps Script web app as train-game.html
 const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
 const LINES = {T1:'#F99D1C',T2:'#0098CD',T3:'#F36F21',T4:'#005BA5',T5:'#C42490',T6:'#7C3E20',T7:'#6F818E',T8:'#00964C',T9:'#D21F2F',M1:'#00959B',M2:'#9B9A9B',M3:'#9B9A9B'};
 const NAMES = {M1:'M1 Metro',M2:'M2 Metro Western Sydney Airport (under construction)',M3:'M3 Metro West (under construction)'};
+const TOTALS = {overall:195,T1:55,T2:37,T3:30,T4:33,T5:30,T6:6,T7:2,T8:34,T9:31,M1:31,M2:6,M3:9};
 const BOARDS = ['overall', ...Object.keys(LINES)];
 const color = b => b === 'overall' ? '#3A4248' : LINES[b];
 const label = b => b === 'overall' ? 'Overall' : b;
-const title = b => b === 'overall' ? 'Fastest full network' : `Fastest ${NAMES[b] || b + ' line'}`;
+const title = b => b === 'overall' ? 'Whole network' : (NAMES[b] || b + ' line');
 const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal = i => ['🥇','🥈','🥉'][i] || (i + 1);
@@ -107,8 +108,8 @@ async function show(b){
     if (d.error) throw new Error(d.error);
     if (current !== b) return;
     box.innerHTML = d.rows.length
-      ? `<table><thead><tr><th>#</th><th>Name</th><th class="r">Hints</th><th class="r">Time</th></tr></thead><tbody>` +
-        d.rows.map((r, i) => `<tr class="${me && r.name.trim().toLowerCase() === me ? 'me' : ''}"><td class="rank">${medal(i)}</td><td class="name">${esc(r.name)}</td><td class="hints r">${r.hints || '–'}</td><td class="time r">${fmt(r.seconds)}</td></tr>`).join('') +
+      ? `<table><thead><tr><th>#</th><th>Name</th><th class="r">Stations</th><th class="r">Time</th></tr></thead><tbody>` +
+        d.rows.map((r, i) => `<tr class="${me && r.name.trim().toLowerCase() === me ? 'me' : ''}"><td class="rank">${medal(i)}</td><td class="name">${esc(r.name)}</td><td class="hints r">${r.found || 0}/${TOTALS[b]}</td><td class="time r">${fmt(r.seconds)}</td></tr>`).join('') +
         `</tbody></table>`
       : `<div class="empty">No times on this board yet.<br><a href="train-game.html" style="color:var(--accent-deep);font-weight:700">Be the first →</a></div>`;
   } catch (e) {
