@@ -199,10 +199,9 @@ input:disabled{opacity:.45;}
       <div class="bar"><div class="bar-fill" id="bar"></div></div></div>
     <div><div class="plabel">Lines</div><div class="line-rows" id="lineRows"></div></div>
     <div class="btn-row">
-      <button class="btn btn-hint" id="hintBtn" disabled>Hint (<span id="hintCount">0</span> used)</button>
+      <button class="btn btn-hint" id="hintBtn" disabled style="display:none">Hint (<span id="hintCount">0</span> used)</button>
       <button class="btn btn-danger" id="giveUpBtn" disabled>Give up, save &amp; reveal</button>
       <button class="btn btn-ghost" id="resetBtn">Reset</button></div>
-    <div class="legend"><b>How to play.</b> One guess reveals a station on <b>every</b> line it serves. Per-line timers freeze as you finish each line. <b>Scroll / pinch to zoom, drag to pan.</b></div>
   </aside>
   <div class="stage">
     <div class="viewport" id="viewport"><div class="canvas" id="canvas"></div></div>
@@ -438,7 +437,7 @@ function endModal(complete){
   document.getElementById('guess').disabled=true;document.getElementById('hintBtn').disabled=true;document.getElementById('giveUpBtn').disabled=true;
   const sc=found.size,t=STATIONS.length,p=Math.round(sc/t*100);
   document.getElementById('mTitle').textContent=complete?'🎉 Network complete!':'Revealed';
-  document.getElementById('mSub').textContent=fmt(seconds)+' · '+hints+' hint'+(hints!==1?'s':'')+' used';
+  document.getElementById('mSub').textContent=fmt(seconds);
   document.getElementById('mScore').textContent=sc+' / '+t;
   let m;if(complete&&hints===0)m='🌟 The entire Sydney network from memory. Legendary.';
   else if(complete)m='🎉 All ten lines uncovered. Seriously impressive.';
