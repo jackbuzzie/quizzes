@@ -545,24 +545,24 @@ try { lbPlayerName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
 // Each game gets a run ID. Every save sends the whole run's progress, and the script
 // updates that run's rows in the sheet (one row per board) instead of adding new ones.
 const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-let lbTimer = null, lbInFlight = null, lbDirty = false;
+let lbTimer = null, lbChain = Promise.resolve();
 const lbPayload = () => JSON.stringify({name: lbPlayerName, run: lbRun, entries: lbEntries(false)});
 function lbQueueSave(){
   if (!lbOn() || !lbPlayerName) return;
   clearTimeout(lbTimer);
   lbTimer = setTimeout(lbFlush, 1200);
 }
-// Sends the latest progress. If a save is already running, one more is sent when it finishes.
+// Queues one save. Saves run one at a time, and each sends the progress as it is when it starts.
 function lbFlush(){
   clearTimeout(lbTimer);
   if (!lbOn() || !lbPlayerName || !found.size) return Promise.resolve(null);
-  if (lbInFlight) { lbDirty = true; return lbInFlight.then(() => lbFlush()); }
-  // text/plain avoids a CORS preflight, which Apps Script can't answer
-  lbInFlight = fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
-    .then(r => r.json())
-    .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; })
-    .finally(() => { lbInFlight = null; if (lbDirty) { lbDirty = false; lbFlush().catch(() => {}); } });
-  return lbInFlight;
+  const p = lbChain.then(() =>
+    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
+      .then(r => r.json())
+      .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; }));
+  lbChain = p.catch(() => {});
+  return p;
 }
 // If the tab is closed mid-game, send the latest progress in the background.
 window.addEventListener('pagehide', () => {
@@ -573,7 +573,6 @@ async function lbSave(entries){
   const msg = document.getElementById('lbMsg');
   msg.textContent = `Saving your times as ${lbPlayerName}…`;
   try {
-    if (lbInFlight) await lbInFlight.catch(() => {});
     const d = await lbFlush();
     msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
     lbView('lbBoard', 10, entries[0].board);
