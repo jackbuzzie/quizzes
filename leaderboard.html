@@ -109,7 +109,7 @@ async function show(b){
     if (current !== b) return;
     box.innerHTML = d.rows.length
       ? `<table><thead><tr><th>#</th><th>Name</th><th class="r">Stations</th><th class="r">Time</th></tr></thead><tbody>` +
-        d.rows.map((r, i) => `<tr class="${me && r.name.trim().toLowerCase() === me ? 'me' : ''}"><td class="rank">${medal(i)}</td><td class="name">${esc(r.name)}</td><td class="hints r">${r.found || 0}/${TOTALS[b]}</td><td class="time r">${fmt(r.seconds)}</td></tr>`).join('') +
+        d.rows.map((r, i) => `<tr class="${me && r.name.trim().toLowerCase() === me ? 'me' : ''}"><td class="rank">${medal(i)}</td><td class="name">${esc(r.name)}</td><td class="hints r">${(r.found || 0) >= TOTALS[b] ? '<b>ALL</b>' : (r.found || 0) + '/' + TOTALS[b]}</td><td class="time r">${fmt(r.seconds)}</td></tr>`).join('') +
         `</tbody></table>`
       : `<div class="empty">No times on this board yet.<br><a href="train-game.html" style="color:var(--accent-deep);font-weight:700">Be the first →</a></div>`;
   } catch (e) {
