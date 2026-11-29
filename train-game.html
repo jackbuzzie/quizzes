@@ -144,6 +144,23 @@ input:disabled{opacity:.45;}
 .chip{fill:rgba(255,255,255,.55);stroke-width:.42;stroke-dasharray:1.5 1.1;transition:opacity .4s ease;}
 .qmark{font-family:'DM Mono',monospace;font-size:3.6px;font-weight:500;text-anchor:middle;dominant-baseline:central;transition:opacity .4s ease;}
 .st.revealed .ph{opacity:0;}
+
+/* leaderboard */
+.lb{margin:4px 0 16px;text-align:left;}
+.lb-title{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;text-align:center;}
+.lb-list{display:flex;flex-direction:column;gap:4px;}
+.lb-row{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:8px;background:rgba(58,66,72,.05);font-size:.78em;}
+.lb-row.me{background:rgba(249,157,28,.14);outline:1.5px solid rgba(249,157,28,.5);}
+.lb-rank{width:22px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
+.lb-row:nth-child(1) .lb-rank{color:#C9971C;}
+.lb-name{flex:1;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-hints{font-size:.88em;color:var(--muted);}
+.lb-time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px;text-align:right;}
+.lb-empty{font-size:.78em;color:var(--muted);text-align:center;padding:8px;}
+.lb-form{display:flex;gap:6px;margin-bottom:10px;}
+.lb-form input{flex:1;padding:10px 12px;font-size:.88em;}
+.lb-form .btn{width:auto;padding:10px 14px;}
+.lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:var(--accent-deep);}
 </style>
 </head>
 <body>
@@ -188,6 +205,7 @@ input:disabled{opacity:.45;}
       <div class="start-card"><h2>The Sydney rail network</h2>
         <p>Every station on all <b>nine Sydney Trains lines</b>, the <b>M1 Metro</b> and the two <b>metro lines under construction</b> — <b>195 stations</b>, on the <b>official network map</b>. Shared stations only need one guess. Timers start when you do.</p>
         <div class="pills" id="startPills"></div>
+        <div class="lb" id="lbStart"></div>
         <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
   </div>
 </div>
@@ -195,6 +213,7 @@ input:disabled{opacity:.45;}
   <h2 id="mTitle">Complete!</h2><div class="modal-sub" id="mSub"></div>
   <div class="final-score" id="mScore"></div><div class="final-msg" id="mMsg"></div>
   <div class="fl-rows" id="mLines"></div>
+  <div class="lb" id="lbModal"></div>
   <button class="btn btn-hint" onclick="location.reload()" style="padding:12px;width:100%">Play again</button>
   <button class="btn btn-ghost" onclick="hideResults()" style="padding:11px;width:100%;margin-top:8px">Explore the map</button></div></div>
 <button id="reopenResults" onclick="showResults()">View results</button>
@@ -449,6 +468,74 @@ document.querySelectorAll('#viewtoggle button').forEach(b=>{
   b.onclick=()=>setView(b.dataset.view);
 });
 document.getElementById('resetBtn').onclick=()=>location.reload();
+
+// ── Shared leaderboard (Google Sheets via Apps Script) ────────────────
+// Paste your Apps Script web app URL (ends in /exec) here.
+const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const lbOn = () => !!LB_URL;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lbMyId = null;
+
+async function lbFetch(limit){
+  const r = await fetch(`${LB_URL}?limit=${limit}`);
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d.rows;
+}
+function lbRows(rows){
+  if (!rows.length) return '<div class="lb-empty">No completed runs yet. Be the first!</div>';
+  return '<div class="lb-list">' + rows.map((r, i) =>
+    `<div class="lb-row${r.id === lbMyId ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
+    `<span class="lb-hints">${r.hints ? r.hints + ' hint' + (r.hints !== 1 ? 's' : '') : ''}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
+}
+function lbPaint(elId, title, html){ document.getElementById(elId).innerHTML = `<div class="lb-title">${title}</div>` + html; }
+async function lbShow(elId, limit, title){
+  if (!lbOn()) { document.getElementById(elId).innerHTML = ''; return; }
+  lbPaint(elId, title, '<div class="lb-empty">Loading…</div>');
+  try { lbPaint(elId, title, lbRows(await lbFetch(limit))); }
+  catch (e) { lbPaint(elId, title, '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'); }
+}
+async function lbSubmit(){
+  const inp = document.getElementById('lbName'), btn = document.getElementById('lbSubmit'), msg = document.getElementById('lbMsg');
+  const name = inp.value.trim().slice(0, 20);
+  if (!name) { inp.focus(); return; }
+  btn.disabled = inp.disabled = true;
+  msg.textContent = 'Saving…';
+  try { localStorage.setItem('trainLbName', name); } catch (e) {}
+  try {
+    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    const r = await fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({name, seconds, hints})});
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    lbMyId = d.id;
+    document.getElementById('lbForm').style.display = 'none';
+    msg.textContent = `Saved! You're #${d.rank} on the leaderboard.`;
+    lbPaint('lbBoard', 'Top 10 · fastest full network', lbRows(d.rows));
+  } catch (e) {
+    btn.disabled = inp.disabled = false;
+    msg.textContent = "Couldn't save your time. Try again.";
+  }
+}
+function lbAfterGame(complete){
+  const box = document.getElementById('lbModal');
+  if (!lbOn()) { box.innerHTML = ''; return; }
+  let saved = ''; try { saved = localStorage.getItem('trainLbName') || ''; } catch (e) {}
+  box.innerHTML = (complete
+      ? `<div class="lb-msg" id="lbMsg">Add your time of ${fmt(seconds)} to the leaderboard:</div>
+         <div class="lb-form" id="lbForm"><input type="text" id="lbName" maxlength="20" placeholder="Your name" value="${esc(saved)}" autocomplete="off">
+         <button class="btn btn-hint" id="lbSubmit">Save</button></div>`
+      : `<div class="lb-msg" id="lbMsg">Finish the whole network to get on the leaderboard.</div>`)
+    + '<div id="lbBoard"></div>';
+  if (complete) {
+    document.getElementById('lbSubmit').onclick = lbSubmit;
+    document.getElementById('lbName').addEventListener('keydown', e => { if (e.key === 'Enter') lbSubmit(); });
+  }
+  lbShow('lbBoard', 10, 'Top 10 · fastest full network');
+}
+const _endModal = endModal;
+endModal = function(complete){ _endModal(complete); lbAfterGame(complete); };
+lbShow('lbStart', 5, 'Leaderboard · fastest full network');
 </script>
 </body>
 </html>
