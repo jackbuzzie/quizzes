@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboards · The Train Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEDE7;--surface:#FFFFFF;--border:#D8D7CF;--line:#C6C8C1;--text:#4A4E52;--ink:#3A4248;--muted:#7B7F81;
+  --accent:#F99D1C;--accent-deep:#9A6400;--green:#00954C;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Public Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px 11px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:5;}
+.h-left{display:flex;align-items:center;gap:12px;}
+.back{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-weight:bold;font-size:1.1em;}
+.back:hover{border-color:var(--muted);}
+.roundels{display:flex;gap:6px;}
+.roundel{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05em;color:#fff;}
+.roundel.t{background:#F99D1C;}.roundel.m{background:#00857C;}
+h1{font-size:1.3em;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
+.subtitle{font-size:.72em;color:var(--muted);margin-top:1px;font-weight:500;}
+.play{text-decoration:none;font-weight:700;font-size:.85em;color:#fff;background:var(--accent);border-radius:9px;padding:10px 18px;}
+.play:hover{background:#E08908;}
+main{max-width:720px;margin:0 auto;padding:22px 18px 60px;}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.tab{font-family:'Public Sans',sans-serif;font-size:.8em;font-weight:800;border-radius:7px;padding:7px 12px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);transition:background .15s,color .15s;}
+.tab:hover{border-color:var(--muted);}
+.tab.on{color:#fff;border-color:transparent;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(58,66,72,.08);}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.chip{font-weight:800;font-size:.8em;color:#fff;border-radius:6px;padding:4px 10px;}
+.card-title{font-weight:800;font-size:1.05em;color:var(--ink);flex:1;}
+.card-meta{font-size:.75em;color:var(--muted);font-weight:600;}
+.refresh{font-family:'Public Sans',sans-serif;font-size:.75em;font-weight:700;color:var(--muted);background:transparent;border:1.5px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;}
+.refresh:hover{color:var(--ink);border-color:var(--muted);}
+table{width:100%;border-collapse:collapse;font-size:.88em;}
+th{font-size:.68em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 10px 8px;}
+th.r,td.r{text-align:right;}
+td{padding:10px;border-top:1px solid #EDEDE8;}
+td.rank{width:46px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
+td.name{font-weight:600;color:var(--ink);}
+td.time{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+td.hints{color:var(--muted);font-variant-numeric:tabular-nums;}
+tr.me td{background:rgba(249,157,28,.12);}
+tr.me td.name::after{content:'you';margin-left:7px;font-size:.7em;font-weight:800;color:var(--accent-deep);background:rgba(249,157,28,.2);border-radius:4px;padding:1px 5px;}
+.empty{text-align:center;color:var(--muted);font-size:.9em;padding:26px 10px;}
+.note{font-size:.75em;color:var(--muted);line-height:1.6;margin-top:14px;text-align:center;}
+@media(max-width:560px){header{padding:10px 14px;}h1{font-size:1.1em;}.roundels{display:none;}td,th{padding-left:6px;padding-right:6px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-left">
+    <a href="index.html" class="back" title="Back to all quizzes">←</a>
+    <div class="roundels"><div class="roundel t">T</div><div class="roundel m">M</div></div>
+    <div><h1>🏆 Train Game Leaderboards</h1>
+      <div class="subtitle">Fastest times · the full network and every line</div></div>
+  </div>
+  <a href="train-game.html" class="play">Play the Train Game</a>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <div class="card-head">
+      <span class="chip" id="chip"></span>
+      <span class="card-title" id="title"></span>
+      <button class="refresh" id="refresh">↻ Refresh</button>
+    </div>
+    <div id="board"><div class="empty">Loading…</div></div>
+  </div>
+  <p class="note">Overall ranks the fastest full-network runs. Each line board ranks the time from your first station on that line to finishing it.<br>Ties go to whoever used fewer hints.</p>
+</main>
+<script>
+// Same Apps Script web app as train-game.html
+const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const LINES = {T1:'#F99D1C',T2:'#0098CD',T3:'#F36F21',T4:'#005BA5',T5:'#C42490',T6:'#7C3E20',T7:'#6F818E',T8:'#00964C',T9:'#D21F2F',M1:'#00959B',MW:'#9B9A9B',WSA:'#9B9A9B'};
+const NAMES = {MW:'Metro West (under construction)',WSA:'Western Sydney Airport (under construction)',M1:'M1 Metro'};
+const BOARDS = ['overall', ...Object.keys(LINES)];
+const color = b => b === 'overall' ? '#3A4248' : LINES[b];
+const label = b => b === 'overall' ? 'Overall' : b;
+const title = b => b === 'overall' ? 'Fastest full network' : `Fastest ${NAMES[b] || b + ' line'}`;
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const medal = i => ['🥇','🥈','🥉'][i] || (i + 1);
+let me = ''; try { me = (localStorage.getItem('trainLbName') || '').trim().toLowerCase(); } catch (e) {}
+
+let current = new URLSearchParams(location.search).get('board');
+if (!BOARDS.includes(current)) current = 'overall';
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = BOARDS.map(b =>
+    `<button class="tab${b === current ? ' on' : ''}" data-b="${b}" style="${b === current ? 'background:' + color(b) : ''}">${label(b)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.b));
+}
+async function show(b){
+  current = b;
+  history.replaceState(null, '', b === 'overall' ? location.pathname : `?board=${b}`);
+  renderTabs();
+  const chip = document.getElementById('chip');
+  chip.textContent = label(b); chip.style.background = color(b);
+  document.getElementById('title').textContent = title(b);
+  const box = document.getElementById('board');
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const r = await fetch(`${LB_URL}?board=${encodeURIComponent(b)}&limit=50`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    if (current !== b) return;
+    box.innerHTML = d.rows.length
+      ? `<table><thead><tr><th>#</th><th>Name</th><th class="r">Hints</th><th class="r">Time</th></tr></thead><tbody>` +
+        d.rows.map((r, i) => `<tr class="${me && r.name.trim().toLowerCase() === me ? 'me' : ''}"><td class="rank">${medal(i)}</td><td class="name">${esc(r.name)}</td><td class="hints r">${r.hints || '–'}</td><td class="time r">${fmt(r.seconds)}</td></tr>`).join('') +
+        `</tbody></table>`
+      : `<div class="empty">No times on this board yet.<br><a href="train-game.html" style="color:var(--accent-deep);font-weight:700">Be the first →</a></div>`;
+  } catch (e) {
+    if (current === b) box.innerHTML = '<div class="empty">Couldn\'t load this leaderboard. Try Refresh.</div>';
+  }
+}
+document.getElementById('refresh').onclick = () => show(current);
+show(current);
+</script>
+</body>
+</html>
