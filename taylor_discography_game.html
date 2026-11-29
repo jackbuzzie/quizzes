@@ -348,6 +348,29 @@
         .albums-grid { grid-template-columns: 1fr; gap: 14px; }
         .global-timer { font-size: 1.4em; }
     }
+
+/* ── leaderboard ── */
+.lb-open{text-decoration:none;font-family:inherit;font-weight:700;font-size:.78em;color:var(--text,#2b3338);background:var(--surface,#fff);border:1px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;padding:9px 13px;cursor:pointer;white-space:nowrap;}
+.lb-open:hover{border-color:var(--muted,#7f878b);}
+.lb{margin:6px 0 14px;text-align:left;}
+.lb-title{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#7f878b);margin-bottom:7px;text-align:center;}
+.lb-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px;}
+.lb-tab{font-family:inherit;font-size:.66em;font-weight:800;border-radius:5px;padding:3px 7px;cursor:pointer;border:1.5px solid transparent;background:rgba(58,66,72,.07);color:var(--muted,#7f878b);}
+.lb-tab.on{color:#fff;}
+.lb-list{display:flex;flex-direction:column;gap:4px;}
+.lb-row{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:8px;background:rgba(58,66,72,.05);font-size:.78em;}
+.lb-row.me{background:rgba(249,157,28,.14);outline:1.5px solid rgba(249,157,28,.5);}
+.lb-rank{width:22px;font-weight:800;color:var(--muted,#7f878b);font-variant-numeric:tabular-nums;}
+.lb-name{flex:1;font-weight:600;color:var(--text,#2b3338);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-found{font-size:.88em;color:var(--muted,#7f878b);}
+.lb-time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text,#2b3338);min-width:44px;text-align:right;}
+.lb-empty{font-size:.78em;color:var(--muted,#7f878b);text-align:center;padding:8px;}
+.lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:#9A6400;line-height:1.5;}
+.lb-all{display:block;text-align:center;font-size:.78em;font-weight:700;color:#9A6400;margin-top:8px;}
+.lb-name-in{margin:0 0 12px;text-align:left;}
+.lb-name-in input{width:100%;text-align:center;padding:11px 14px;font-size:.95em;font-family:inherit;font-weight:500;background:var(--surface,#fff);border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;color:var(--text,#2b3338);}
+.lb-name-in input:focus{outline:none;border-color:var(--theme,#3f7894);}
+.lb-note{font-size:.7em;color:var(--muted,#7f878b);text-align:center;margin-top:5px;}
 </style>
 </head>
 <body>
@@ -363,7 +386,8 @@
             <div class="subtitle">Studio Albums</div>
         </div>
     </div>
-    <div class="header-right">
+    <div class="header-right" style="display:flex;align-items:center;gap:16px">
+        <a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=taylor" title="View the leaderboards">🏆 Leaderboard</a>
         <div class="global-timer-wrap">
             <div class="global-timer-label">Elapsed</div>
             <div class="global-timer" id="globalTimer">0:00</div>
@@ -406,7 +430,7 @@
 
             <div class="btn-group">
                 <button class="btn btn-primary" id="submitBtn">Submit</button>
-                <button class="btn btn-danger" id="giveUpBtn">Give Up &amp; Reveal</button>
+                <button class="btn btn-danger" id="giveUpBtn">Give up, save &amp; reveal</button>
                 <button class="btn btn-secondary" id="resetBtn">Reset Quiz</button>
             </div>
         </div>
@@ -422,8 +446,10 @@
 <div class="start-overlay" id="startOverlay">
     <div class="start-card">
         <h2>🎤 Ready to play?</h2>
-        <p>Name every track across Taylor Swift's twelve studio albums — debut through <em>The Life of a Showgirl</em> — including the deluxe and From&nbsp;the&nbsp;Vault tracks. The clock starts when you do.</p>
+        <p>Name every track across Taylor Swift's twelve studio albums — debut through <em>The Life of a Showgirl</em> — including the deluxe and From&nbsp;the&nbsp;Vault tracks. The clock starts on your first guess.</p>
         <div class="era-dots" id="eraDots"></div>
+        <div class="lb" id="lbStart"></div>
+        <div class="lb-name-in"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <button class="btn btn-primary" id="startBtn" style="width:100%;padding:13px;font-size:0.9em">Start Quiz</button>
     </div>
 </div>
@@ -435,6 +461,7 @@
         <div class="modal-sub" id="modalSub"></div>
         <div class="final-score" id="finalScore">0</div>
         <div class="final-message" id="finalMessage"></div>
+        <div class="lb" id="lbModal"></div>
         <div class="final-breakdown" id="finalBreakdown"></div>
         <button class="btn btn-primary" onclick="location.reload()" style="width:100%;padding:12px">Play Again</button>
     </div>
@@ -561,6 +588,7 @@
         if (!t) return;
         const maxLevel = 1 + Array.from(t.title).filter(c => /[a-z0-9]/i.test(c)).length;
         if ((hintState[norm] || 0) >= maxLevel) return;
+        lbOnGuess();
         hintState[norm] = (hintState[norm] || 0) + 1;
         totalHints++;
         document.getElementById('hintCount').textContent = totalHints;
@@ -684,6 +712,7 @@
         const input = document.getElementById('songInput');
         const raw = input.value.trim();
         if (!raw) return;
+        lbOnGuess();
         const feedback = document.getElementById('feedback');
         const g = normalize(raw);
         const gNoSpace = stripSpaces(g);
@@ -695,6 +724,7 @@
             feedback.textContent = '✓ Already found that one!';
         } else if (match) {
             guessed.add(match.norm);
+            lbOnFound(albums.filter(a => a.tracks.some(t => normalize(t) === match.norm)).map(a => a.key));
             feedback.className = 'feedback show correct';
             feedback.textContent = `✓ ${match.title} — ${byKey[match.albumKey].name}`;
             revealGuessed(match.norm);
@@ -711,11 +741,11 @@
     // ── Timers ──────────────────────────────────────────────────────────
     function startTimers() {
         setInterval(() => {
-            if (!gameStarted || !gameActive) return;
+            if (!gameStarted || !gameActive || !lbClock) return;
             globalSeconds++;
             document.getElementById('globalTimer').textContent = fmt(globalSeconds);
             albums.forEach(a => {
-                if (!albumDone[a.key]) {
+                if (!albumDone[a.key] && lbStart[a.key]) {
                     albumSeconds[a.key]++;
                     const ts = fmt(albumSeconds[a.key]);
                     document.getElementById(`cardTimer-${a.key}`).textContent = ts;
@@ -737,7 +767,7 @@
 
     function giveUp() {
         if (!gameActive) return;
-        if (!confirm('Give up and reveal every remaining track?')) return;
+        if (!confirm('Give up? The remaining tracks will be revealed. Your progress is already saved to the leaderboard.')) return;
         gameActive = false;
         endGame(false);
     }
@@ -786,6 +816,7 @@
         });
 
         document.getElementById('endModal').classList.add('active');
+        lbAfterGame();
     }
 
     function resetQuiz() { if (confirm('Reset? Your progress will be lost.')) location.reload(); }
@@ -806,6 +837,113 @@
     }
 
     init();
+
+// ── Shared leaderboard (Google Sheets via Apps Script) ───────────────
+// Ranks by how many you named, then time. Your progress saves as you play.
+const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const LB_GAME = 'taylor';
+const LB_BOARDS = [{"key": "overall", "label": "Overall", "name": "Whole discography", "color": "#3a3a40", "total": 243}, {"key": "debut", "label": "TS", "name": "Taylor Swift", "color": "#4a9d6b", "total": 14}, {"key": "fearless", "label": "FL", "name": "Fearless", "color": "#c39a2e", "total": 25}, {"key": "speakNow", "label": "SN", "name": "Speak Now", "color": "#8a5fb0", "total": 23}, {"key": "red", "label": "R", "name": "Red", "color": "#c8392b", "total": 28}, {"key": "i1989", "label": "89", "name": "1989", "color": "#3a8fc4", "total": 21}, {"key": "reputation", "label": "rep", "name": "reputation", "color": "#4a4a52", "total": 15}, {"key": "lover", "label": "LV", "name": "Lover", "color": "#e07ba8", "total": 18}, {"key": "folklore", "label": "fk", "name": "folklore", "color": "#6f7c7a", "total": 17}, {"key": "evermore", "label": "ev", "name": "evermore", "color": "#b5651d", "total": 17}, {"key": "midnights", "label": "M", "name": "Midnights", "color": "#4753a6", "total": 22}, {"key": "ttpd", "label": "TTPD", "name": "The Tortured Poets Department", "color": "#8a7f6b", "total": 31}, {"key": "showgirl", "label": "TLS", "name": "The Life of a Showgirl", "color": "#e08a1e", "total": 12}];
+const LB_UNIT = 'songs';
+const lbOn = () => !!LB_URL;
+const lbEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lbFmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const lbB = k => LB_BOARDS.find(b => b.key === k);
+const lbId = k => LB_GAME + '/' + k;          // board name in the sheet
+const lbCounts = () => { const c = {overall: trackList.filter(t => guessed.has(t.norm)).length}; albums.forEach(a => { c[a.key] = a.tracks.filter(t => guessed.has(normalize(t))).length; }); return c; };
+const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let lbName = ''; try { lbName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
+let lbClock = 0, lbLast = 0, lbMine = {}, lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
+const lbStart = {}, lbLastG = {};
+// Clock starts on the first guess; each section's clock starts when its first item is found.
+function lbOnGuess(){ if (!lbClock) lbClock = Date.now(); }
+function lbOnFound(keys){
+  const now = Date.now(); lbLast = now;
+  (keys || []).forEach(k => { if (!lbStart[k]) lbStart[k] = now; lbLastG[k] = now; });
+  lbQueueSave();
+}
+function lbEntries(){
+  const secs = (a, b) => Math.max(1, Math.floor((b - a) / 1000));
+  const c = lbCounts(), e = [];
+  if (c.overall) e.push({board: lbId('overall'), found: c.overall, seconds: secs(lbClock, lbLast), hints: totalHints});
+  LB_BOARDS.slice(1).forEach(b => { if (c[b.key]) e.push({board: lbId(b.key), found: c[b.key], seconds: secs(lbStart[b.key], lbLastG[b.key]), hints: 0}); });
+  return e;
+}
+const lbPayload = () => JSON.stringify({name: lbName, run: lbRun, entries: lbEntries()});
+function lbQueueSave(){ if (!lbOn() || !lbName) return; clearTimeout(lbTimer); lbTimer = setTimeout(lbFlush, 1200); }
+function lbFlush(){
+  clearTimeout(lbTimer);
+  if (!lbOn() || !lbName || !lbEntries().length) return Promise.resolve(null);
+  if (lbWaiting) return lbWaiting;
+  const p = lbChain.then(() => {
+    lbWaiting = null;
+    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
+      .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
+  });
+  lbWaiting = p; lbChain = p.catch(() => {});
+  return p;
+}
+window.addEventListener('pagehide', () => {
+  if (!(gameActive) || !lbOn() || !lbName || !lbEntries().length) return;
+  try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
+});
+async function lbFetch(k, limit){
+  const r = await fetch(`${LB_URL}?board=${encodeURIComponent(lbId(k))}&limit=${limit}`);
+  const d = await r.json(); if (d.error) throw new Error(d.error); return d.rows;
+}
+function lbRows(rows, k){
+  if (!rows.length) return '<div class="lb-empty">No scores yet. Be the first!</div>';
+  const t = lbB(k).total;
+  return '<div class="lb-list">' + rows.map((r, i) =>
+    `<div class="lb-row${r.id === lbMine[lbId(k)] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
+    `<span class="lb-found">${(r.found || 0) >= t ? '<b>ALL</b>' : (r.found || 0) + '/' + t}</span><span class="lb-time">${lbFmt(r.seconds)}</span></div>`).join('') + '</div>';
+}
+const lbSel = {};
+function lbView(elId, limit, k){
+  const box = document.getElementById(elId);
+  if (!lbOn() || !box) return;
+  k = k || lbSel[elId] || 'overall'; lbSel[elId] = k;
+  const tabs = LB_BOARDS.length > 1 ? '<div class="lb-tabs">' + LB_BOARDS.map(b =>
+    `<button class="lb-tab${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" style="${b.key === k ? 'background:' + b.color : ''}">${lbEsc(b.label)}</button>`).join('') + '</div>' : '';
+  box.innerHTML = `<div class="lb-title">Leaderboard · ${lbEsc(lbB(k).name)}</div>${tabs}<div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
+    `<a class="lb-all" href="leaderboard.html?game=${LB_GAME}${k === 'overall' ? '' : '&board=' + k}">See the full leaderboard</a>`;
+  box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
+  lbFetch(k, limit).then(rows => { if (lbSel[elId] === k) box.querySelector('.lb-body').innerHTML = lbRows(rows, k); })
+    .catch(() => { if (lbSel[elId] === k) box.querySelector('.lb-body').innerHTML = '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'; });
+}
+async function lbAfterGame(){
+  const box = document.getElementById('lbModal');
+  if (!lbOn() || !box) return;
+  const entries = lbEntries();
+  box.innerHTML = '<div class="lb-msg" id="lbMsg"></div><div id="lbBoard"></div>';
+  const msg = document.getElementById('lbMsg');
+  if (!entries.length) { msg.textContent = `Name some ${LB_UNIT} to get on the leaderboard.`; lbView('lbBoard', 10, 'overall'); return; }
+  if (!lbName) { msg.textContent = 'You played without a name, so this run wasn\'t saved.'; lbView('lbBoard', 10, 'overall'); return; }
+  msg.textContent = `Saving your score as ${lbName}…`;
+  try {
+    const d = await lbFlush();
+    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} <b>#${d.ranks[x.board]}</b>`; }).join(' · ');
+    lbView('lbBoard', 10, 'overall');
+  } catch (e) {
+    msg.innerHTML = 'Couldn\'t save your score. <button class="btn btn-secondary" id="lbRetry" style="width:auto;padding:5px 10px;margin-left:4px">Retry</button>';
+    document.getElementById('lbRetry').onclick = lbAfterGame;
+  }
+}
+// Start screen: name box + top 5
+(function lbInit(){
+  const inp = document.getElementById('lbPlayer');
+  if (!lbOn()) { document.getElementById('lbOpenBtn').style.display = 'none'; if (inp) inp.parentElement.style.display = 'none'; return; }
+  inp.value = lbName;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('startBtn').click(); });
+  document.getElementById('startBtn').addEventListener('click', () => {
+    lbName = inp.value.trim().slice(0, 20);
+    try { localStorage.setItem('trainLbName', lbName); } catch (e) {}
+  });
+  document.getElementById('lbOpenBtn').addEventListener('click', e => {
+    if ((gameActive) && !confirm('Leave this game? Your progress so far is saved to the leaderboard.')) e.preventDefault();
+  });
+  lbView('lbStart', 5, 'overall');
+})();
 </script>
 </body>
 </html>

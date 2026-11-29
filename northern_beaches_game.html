@@ -130,6 +130,29 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
   .right-panel{padding:16px 14px 50px;}
   .timer{font-size:1.4em;}
 }
+
+/* ── leaderboard ── */
+.lb-open{text-decoration:none;font-family:inherit;font-weight:700;font-size:.78em;color:var(--text,#2b3338);background:var(--surface,#fff);border:1px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;padding:9px 13px;cursor:pointer;white-space:nowrap;}
+.lb-open:hover{border-color:var(--muted,#7f878b);}
+.lb{margin:6px 0 14px;text-align:left;}
+.lb-title{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#7f878b);margin-bottom:7px;text-align:center;}
+.lb-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px;}
+.lb-tab{font-family:inherit;font-size:.66em;font-weight:800;border-radius:5px;padding:3px 7px;cursor:pointer;border:1.5px solid transparent;background:rgba(58,66,72,.07);color:var(--muted,#7f878b);}
+.lb-tab.on{color:#fff;}
+.lb-list{display:flex;flex-direction:column;gap:4px;}
+.lb-row{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:8px;background:rgba(58,66,72,.05);font-size:.78em;}
+.lb-row.me{background:rgba(249,157,28,.14);outline:1.5px solid rgba(249,157,28,.5);}
+.lb-rank{width:22px;font-weight:800;color:var(--muted,#7f878b);font-variant-numeric:tabular-nums;}
+.lb-name{flex:1;font-weight:600;color:var(--text,#2b3338);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-found{font-size:.88em;color:var(--muted,#7f878b);}
+.lb-time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--text,#2b3338);min-width:44px;text-align:right;}
+.lb-empty{font-size:.78em;color:var(--muted,#7f878b);text-align:center;padding:8px;}
+.lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:#9A6400;line-height:1.5;}
+.lb-all{display:block;text-align:center;font-size:.78em;font-weight:700;color:#9A6400;margin-top:8px;}
+.lb-name-in{margin:0 0 12px;text-align:left;}
+.lb-name-in input{width:100%;text-align:center;padding:11px 14px;font-size:.95em;font-family:inherit;font-weight:500;background:var(--surface,#fff);border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;color:var(--text,#2b3338);}
+.lb-name-in input:focus{outline:none;border-color:var(--theme,#3f7894);}
+.lb-note{font-size:.7em;color:var(--muted,#7f878b);text-align:center;margin-top:5px;}
 </style>
 </head>
 <body>
@@ -140,7 +163,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="logo-icon">🌊</div>
     <div><h1>Northern Beaches Quiz</h1><div class="subtitle">North → South</div></div>
   </div>
-  <div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div>
+  <div style="display:flex;align-items:center;gap:16px"><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=beaches" title="View the leaderboards">🏆 Leaderboard</a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
 </header>
 <div class="main">
   <div class="left-panel">
@@ -160,7 +183,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="next-box" id="nextBox"></div>
     <div class="btn-group">
       <button class="btn btn-primary" id="submitBtn">Submit</button>
-      <button class="btn btn-danger" id="giveUpBtn">Give Up &amp; Reveal</button>
+      <button class="btn btn-danger" id="giveUpBtn">Give up, save &amp; reveal</button>
       <button class="btn btn-secondary" id="resetBtn">Reset Quiz</button>
     </div>
     <div class="legend">Beaches are numbered north → south along the ocean coast. You can leave off the word "Beach". Hover a tile and press <b>?</b> for a hint.</div>
@@ -175,7 +198,9 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 <div class="start-overlay" id="startOverlay">
   <div class="start-card">
     <h2>🌊 Ready to hit the coast?</h2>
-    <p>Name every major Northern Beaches ocean beach, from the top of the peninsula down to the harbour. Guess in any order; the board fills in from north to south. The clock starts when you do.</p>
+    <p>Name every major Northern Beaches ocean beach, from the top of the peninsula down to the harbour. Guess in any order; the board fills in from north to south. The clock starts on your first guess.</p>
+    <div class="lb" id="lbStart"></div>
+        <div class="lb-name-in"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
     <button class="btn btn-primary" id="startBtn" style="padding:13px;font-size:.9em">Start Quiz</button>
   </div>
 </div>
@@ -187,6 +212,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="final-score" id="finalScore">0</div>
     <div class="final-message" id="finalMessage"></div>
     <div class="final-breakdown" id="finalBreakdown"></div>
+    <div class="lb" id="lbModal"></div>
     <div class="btn-group">
       <button class="btn btn-primary" onclick="location.reload()" style="padding:12px">Play Again</button>
       <button class="btn btn-secondary" id="viewBoardBtn" style="padding:12px">View the Board</button>
@@ -201,7 +227,7 @@ const CONFIG = {
   "beach"
  ],
  "wrongMsg": "✗ Not a beach in this game",
- "giveUpConfirm": "Give up and reveal every remaining beach?",
+ "giveUpConfirm": "Give up? Your progress is already saved to the leaderboard. Reveal every remaining beach?",
  "winTitle": "🏄 Every beach, Palm to Manly!",
  "messages": [
   [
@@ -383,12 +409,14 @@ function submitGuess(){
   if (!gameActive) return;
   const input = document.getElementById('guessInput'), fb = document.getElementById('feedback');
   const raw = input.value.trim(); if (!raw) return;
+  lbOnGuess();
   const g = squash(normalize(raw));
   const match = items.find(i => i.keys.includes(g));
   if (match && guessed.has(match.id)) {
     fb.className = 'feedback show incorrect'; fb.textContent = `✓ Already found ${match.name}!`;
   } else if (match) {
     guessed.add(match.id);
+    lbOnFound([]);
     const tag = document.querySelector(`.tag[data-id="${match.id}"]`);
     tag.querySelector('.txt').textContent = match.name;
     tag.classList.remove('hinted'); tag.classList.add('guessed','new');
@@ -404,7 +432,7 @@ function submitGuess(){
 }
 
 setInterval(() => {
-  if (!gameStarted || !gameActive) return;
+  if (!gameStarted || !gameActive || !lbClock) return;
   globalSeconds++;
   document.getElementById('globalTimer').textContent = fmt(globalSeconds);
   groups.forEach(g => {
@@ -443,6 +471,7 @@ function endGame(completed){
     bd.appendChild(row);
   });
   document.getElementById('endModal').classList.add('active');
+  lbAfterGame();
 }
 
 buildBoard(); updateProgress();
@@ -455,6 +484,113 @@ document.getElementById('giveUpBtn').addEventListener('click', giveUp);
 document.getElementById('viewBoardBtn').addEventListener('click', () => { document.getElementById('endModal').classList.remove('active'); document.getElementById('reopenResults').classList.add('show'); });
 document.getElementById('reopenResults').addEventListener('click', () => { document.getElementById('reopenResults').classList.remove('show'); document.getElementById('endModal').classList.add('active'); });
 document.getElementById('resetBtn').addEventListener('click', () => { if (confirm('Reset? Your progress will be lost.')) location.reload(); });
+
+// ── Shared leaderboard (Google Sheets via Apps Script) ───────────────
+// Ranks by how many you named, then time. Your progress saves as you play.
+const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const LB_GAME = 'beaches';
+const LB_BOARDS = [{"key": "overall", "label": "Overall", "name": "Every beach", "color": "#2b8fa3", "total": 20}];
+const LB_UNIT = 'beaches';
+const lbOn = () => !!LB_URL;
+const lbEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lbFmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const lbB = k => LB_BOARDS.find(b => b.key === k);
+const lbId = k => LB_GAME + '/' + k;          // board name in the sheet
+const lbCounts = () => { return {overall: guessed.size}; };
+const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let lbName = ''; try { lbName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
+let lbClock = 0, lbLast = 0, lbMine = {}, lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
+const lbStart = {}, lbLastG = {};
+// Clock starts on the first guess; each section's clock starts when its first item is found.
+function lbOnGuess(){ if (!lbClock) lbClock = Date.now(); }
+function lbOnFound(keys){
+  const now = Date.now(); lbLast = now;
+  (keys || []).forEach(k => { if (!lbStart[k]) lbStart[k] = now; lbLastG[k] = now; });
+  lbQueueSave();
+}
+function lbEntries(){
+  const secs = (a, b) => Math.max(1, Math.floor((b - a) / 1000));
+  const c = lbCounts(), e = [];
+  if (c.overall) e.push({board: lbId('overall'), found: c.overall, seconds: secs(lbClock, lbLast), hints: 0});
+  LB_BOARDS.slice(1).forEach(b => { if (c[b.key]) e.push({board: lbId(b.key), found: c[b.key], seconds: secs(lbStart[b.key], lbLastG[b.key]), hints: 0}); });
+  return e;
+}
+const lbPayload = () => JSON.stringify({name: lbName, run: lbRun, entries: lbEntries()});
+function lbQueueSave(){ if (!lbOn() || !lbName) return; clearTimeout(lbTimer); lbTimer = setTimeout(lbFlush, 1200); }
+function lbFlush(){
+  clearTimeout(lbTimer);
+  if (!lbOn() || !lbName || !lbEntries().length) return Promise.resolve(null);
+  if (lbWaiting) return lbWaiting;
+  const p = lbChain.then(() => {
+    lbWaiting = null;
+    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
+      .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
+  });
+  lbWaiting = p; lbChain = p.catch(() => {});
+  return p;
+}
+window.addEventListener('pagehide', () => {
+  if (!(gameActive) || !lbOn() || !lbName || !lbEntries().length) return;
+  try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
+});
+async function lbFetch(k, limit){
+  const r = await fetch(`${LB_URL}?board=${encodeURIComponent(lbId(k))}&limit=${limit}`);
+  const d = await r.json(); if (d.error) throw new Error(d.error); return d.rows;
+}
+function lbRows(rows, k){
+  if (!rows.length) return '<div class="lb-empty">No scores yet. Be the first!</div>';
+  const t = lbB(k).total;
+  return '<div class="lb-list">' + rows.map((r, i) =>
+    `<div class="lb-row${r.id === lbMine[lbId(k)] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
+    `<span class="lb-found">${(r.found || 0) >= t ? '<b>ALL</b>' : (r.found || 0) + '/' + t}</span><span class="lb-time">${lbFmt(r.seconds)}</span></div>`).join('') + '</div>';
+}
+const lbSel = {};
+function lbView(elId, limit, k){
+  const box = document.getElementById(elId);
+  if (!lbOn() || !box) return;
+  k = k || lbSel[elId] || 'overall'; lbSel[elId] = k;
+  const tabs = LB_BOARDS.length > 1 ? '<div class="lb-tabs">' + LB_BOARDS.map(b =>
+    `<button class="lb-tab${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" style="${b.key === k ? 'background:' + b.color : ''}">${lbEsc(b.label)}</button>`).join('') + '</div>' : '';
+  box.innerHTML = `<div class="lb-title">Leaderboard · ${lbEsc(lbB(k).name)}</div>${tabs}<div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
+    `<a class="lb-all" href="leaderboard.html?game=${LB_GAME}${k === 'overall' ? '' : '&board=' + k}">See the full leaderboard</a>`;
+  box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
+  lbFetch(k, limit).then(rows => { if (lbSel[elId] === k) box.querySelector('.lb-body').innerHTML = lbRows(rows, k); })
+    .catch(() => { if (lbSel[elId] === k) box.querySelector('.lb-body').innerHTML = '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'; });
+}
+async function lbAfterGame(){
+  const box = document.getElementById('lbModal');
+  if (!lbOn() || !box) return;
+  const entries = lbEntries();
+  box.innerHTML = '<div class="lb-msg" id="lbMsg"></div><div id="lbBoard"></div>';
+  const msg = document.getElementById('lbMsg');
+  if (!entries.length) { msg.textContent = `Name some ${LB_UNIT} to get on the leaderboard.`; lbView('lbBoard', 10, 'overall'); return; }
+  if (!lbName) { msg.textContent = 'You played without a name, so this run wasn\'t saved.'; lbView('lbBoard', 10, 'overall'); return; }
+  msg.textContent = `Saving your score as ${lbName}…`;
+  try {
+    const d = await lbFlush();
+    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} <b>#${d.ranks[x.board]}</b>`; }).join(' · ');
+    lbView('lbBoard', 10, 'overall');
+  } catch (e) {
+    msg.innerHTML = 'Couldn\'t save your score. <button class="btn btn-secondary" id="lbRetry" style="width:auto;padding:5px 10px;margin-left:4px">Retry</button>';
+    document.getElementById('lbRetry').onclick = lbAfterGame;
+  }
+}
+// Start screen: name box + top 5
+(function lbInit(){
+  const inp = document.getElementById('lbPlayer');
+  if (!lbOn()) { document.getElementById('lbOpenBtn').style.display = 'none'; if (inp) inp.parentElement.style.display = 'none'; return; }
+  inp.value = lbName;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('startBtn').click(); });
+  document.getElementById('startBtn').addEventListener('click', () => {
+    lbName = inp.value.trim().slice(0, 20);
+    try { localStorage.setItem('trainLbName', lbName); } catch (e) {}
+  });
+  document.getElementById('lbOpenBtn').addEventListener('click', e => {
+    if ((gameActive) && !confirm('Leave this game? Your progress so far is saved to the leaderboard.')) e.preventDefault();
+  });
+  lbView('lbStart', 5, 'overall');
+})();
 </script>
 </body>
 </html>

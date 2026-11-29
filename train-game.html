@@ -181,7 +181,7 @@ input:disabled{opacity:.45;}
     <div><h1>The Train Game</h1>
       <div class="subtitle">195 stations · 12 lines</div></div></div>
   <div style="display:flex;align-items:center;gap:18px">
-    <a class="lb-open" id="lbOpenBtn" href="leaderboard.html" target="_blank" title="Open the leaderboards in a new tab">🏆 Leaderboard</a>
+    <a class="lb-open" id="lbOpenBtn" href="leaderboard.html" title="View the leaderboards">🏆 Leaderboard</a>
     <div class="viewtoggle" id="viewtoggle">
       <button data-view="map" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Map</button>
       <button data-view="boxes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Boxes</button></div>
@@ -520,7 +520,7 @@ function lbView(elId, limit, board){
   lbSel[elId] = board;
   const tabs = lbBoards.map(b => `<button class="lb-tab${b === board ? ' on' : ''}" data-b="${b}" style="${b === board ? 'background:' + lbColor(b) : ''}">${lbLabel(b)}</button>`).join('');
   box.innerHTML = `<div class="lb-title">Leaderboard · ${lbTitle(board)}</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
-    `<a class="lb-all" href="leaderboard.html${board === 'overall' ? '' : '?board=' + board}" target="_blank">See the full leaderboard</a>`;
+    `<a class="lb-all" href="leaderboard.html${board === 'overall' ? '' : '?board=' + board}">See the full leaderboard</a>`;
   box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
   lbFetch(board, limit)
     .then(rows => { if (lbSel[elId] === board) box.querySelector('.lb-body').innerHTML = lbRows(rows, board); })
@@ -598,6 +598,9 @@ function lbAfterGame(complete){
   else lbView('lbBoard', 10, entries.length ? entries[0].board : 'overall');
 }
 if (!lbOn()) document.getElementById('lbOpenBtn').style.display = 'none';
+document.getElementById('lbOpenBtn').addEventListener('click', e => {
+  if (active && !confirm('Leave this game? Your progress so far is saved to the leaderboard.')) e.preventDefault();
+});
 // Name box on the start screen
 const lbPlayerIn = document.getElementById('lbPlayer');
 if (!lbOn()) lbPlayerIn.parentElement.style.display = 'none';
