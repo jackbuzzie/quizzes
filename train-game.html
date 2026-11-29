@@ -361,7 +361,7 @@ function submit(){
   if(ALIASES[g])g=norm(ALIASES[g]);inp.value='';
   const st=STATIONS.find(s=>norm(s.n)===g);
   if(st&&found.has(g)){fb('incorrect','✓ Already revealed — '+st.n);return;}
-  if(st){found.add(g);lastFound=Date.now();st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=lastFound;lineLast[id]=lastFound;});reveal(st,false);updateProgress();
+  if(st){found.add(g);lastFound=Date.now();st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=lastFound;lineLast[id]=lastFound;});reveal(st,false);updateProgress();lbQueueSave();
     const tag=st.L.length>1?' ('+st.L.join(' + ')+')':' ('+st.L[0]+')';
     fb('correct','✓ '+st.n+tag);checkLines();}
   else{fb('incorrect','✗ Not on the network');inp.classList.add('shake');
@@ -430,7 +430,7 @@ function fmt(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStar
 function start(){active=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
   document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;startTimer();}
-function giveUp(){if(!active)return;if(!confirm('Give up? Your progress on every line will be saved to the leaderboard, and the remaining stations will be revealed.'))return;tick();active=false;
+function giveUp(){if(!active)return;if(!confirm('Give up? The remaining stations will be revealed. Your progress is already saved to the leaderboard.'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
 function win(){tick();active=false;endModal(true);}
 function endModal(complete){
@@ -541,15 +541,40 @@ function lbEntries(complete){
 }
 let lbPlayerName = '';
 try { lbPlayerName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
+// ── Save as you go ──
+// Each game gets a run ID. Every save sends the whole run's progress, and the script
+// updates that run's rows in the sheet (one row per board) instead of adding new ones.
+const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let lbTimer = null, lbInFlight = null, lbDirty = false;
+const lbPayload = () => JSON.stringify({name: lbPlayerName, run: lbRun, entries: lbEntries(false)});
+function lbQueueSave(){
+  if (!lbOn() || !lbPlayerName) return;
+  clearTimeout(lbTimer);
+  lbTimer = setTimeout(lbFlush, 1200);
+}
+// Sends the latest progress. If a save is already running, one more is sent when it finishes.
+function lbFlush(){
+  clearTimeout(lbTimer);
+  if (!lbOn() || !lbPlayerName || !found.size) return Promise.resolve(null);
+  if (lbInFlight) { lbDirty = true; return lbInFlight.then(() => lbFlush()); }
+  // text/plain avoids a CORS preflight, which Apps Script can't answer
+  lbInFlight = fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
+    .then(r => r.json())
+    .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; })
+    .finally(() => { lbInFlight = null; if (lbDirty) { lbDirty = false; lbFlush().catch(() => {}); } });
+  return lbInFlight;
+}
+// If the tab is closed mid-game, send the latest progress in the background.
+window.addEventListener('pagehide', () => {
+  if (!active || !lbOn() || !lbPlayerName || !found.size) return;
+  try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
+});
 async function lbSave(entries){
   const msg = document.getElementById('lbMsg');
   msg.textContent = `Saving your times as ${lbPlayerName}…`;
   try {
-    // text/plain avoids a CORS preflight, which Apps Script can't answer
-    const r = await fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({name: lbPlayerName, entries})});
-    const d = await r.json();
-    if (d.error) throw new Error(d.error);
-    lbMine = d.ids || {};
+    if (lbInFlight) await lbInFlight.catch(() => {});
+    const d = await lbFlush();
     msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
     lbView('lbBoard', 10, entries[0].board);
   } catch (e) {
