@@ -545,22 +545,27 @@ try { lbPlayerName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
 // Each game gets a run ID. Every save sends the whole run's progress, and the script
 // updates that run's rows in the sheet (one row per board) instead of adding new ones.
 const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-let lbTimer = null, lbChain = Promise.resolve();
+let lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
 const lbPayload = () => JSON.stringify({name: lbPlayerName, run: lbRun, entries: lbEntries(false)});
 function lbQueueSave(){
   if (!lbOn() || !lbPlayerName) return;
   clearTimeout(lbTimer);
   lbTimer = setTimeout(lbFlush, 1200);
 }
-// Queues one save. Saves run one at a time, and each sends the progress as it is when it starts.
+// Queues a save. Saves run one at a time and each sends the progress as it is when it starts,
+// so if one is already waiting to start, a new request just joins it.
 function lbFlush(){
   clearTimeout(lbTimer);
   if (!lbOn() || !lbPlayerName || !found.size) return Promise.resolve(null);
-  const p = lbChain.then(() =>
+  if (lbWaiting) return lbWaiting;
+  const p = lbChain.then(() => {
+    lbWaiting = null;
     // text/plain avoids a CORS preflight, which Apps Script can't answer
-    fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
+    return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
       .then(r => r.json())
-      .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; }));
+      .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
+  });
+  lbWaiting = p;
   lbChain = p.catch(() => {});
   return p;
 }
