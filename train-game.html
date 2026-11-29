@@ -148,6 +148,9 @@ input:disabled{opacity:.45;}
 /* leaderboard */
 .lb{margin:4px 0 16px;text-align:left;}
 .lb-title{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;text-align:center;}
+.lb-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px;}
+.lb-tab{font-family:'Public Sans',sans-serif;font-size:.66em;font-weight:800;border-radius:5px;padding:3px 7px;cursor:pointer;border:1.5px solid transparent;background:rgba(58,66,72,.07);color:var(--muted);}
+.lb-tab.on{color:#fff;}
 .lb-list{display:flex;flex-direction:column;gap:4px;}
 .lb-row{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:8px;background:rgba(58,66,72,.05);font-size:.78em;}
 .lb-row.me{background:rgba(249,157,28,.14);outline:1.5px solid rgba(249,157,28,.5);}
@@ -160,7 +163,7 @@ input:disabled{opacity:.45;}
 .lb-form{display:flex;gap:6px;margin-bottom:10px;}
 .lb-form input{flex:1;padding:10px 12px;font-size:.88em;}
 .lb-form .btn{width:auto;padding:10px 14px;}
-.lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:var(--accent-deep);}
+.lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:var(--accent-deep);line-height:1.5;}
 </style>
 </head>
 <body>
@@ -203,7 +206,7 @@ input:disabled{opacity:.45;}
       <button class="zb small" id="zfit">FIT</button></div>
     <div class="start" id="start">
       <div class="start-card"><h2>The Sydney rail network</h2>
-        <p>Every station on all <b>nine Sydney Trains lines</b>, the <b>M1 Metro</b> and the two <b>metro lines under construction</b> — <b>195 stations</b>, on the <b>official network map</b>. Shared stations only need one guess. Timers start when you do.</p>
+        <p>Every station on all <b>nine Sydney Trains lines</b>, the <b>M1 Metro</b> and the two <b>metro lines under construction</b> — <b>195 stations</b>, on the <b>official network map</b>. Shared stations only need one guess. The clock starts on your <b>first guess</b>, and each line's timer starts when you find its first station.</p>
         <div class="pills" id="startPills"></div>
         <div class="lb" id="lbStart"></div>
         <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
@@ -231,6 +234,7 @@ const ALIASES={"mac uni":"Macquarie University","macquarie uni":"Macquarie Unive
 const norm=s=>s.toLowerCase().trim().replace(/[\u2019']/g,"").replace(/[-\u2013]/g," ").replace(/\s+/g," ");
 const canvas=document.getElementById('canvas'),viewport=document.getElementById('viewport');
 let found=new Set(),active=false,seconds=0,hints=0;
+let clockStart=0;const lineStart={},lineHints={};
 const lineSeconds={},lineDone={},lineStations={};
 ORDER.forEach(id=>{lineSeconds[id]=0;lineDone[id]=false;
   lineStations[id]=STATIONS.filter(s=>s.L.includes(id));});
@@ -334,6 +338,7 @@ function checkLines(){
   ORDER.forEach(id=>{
     if(!lineDone[id]){
       if(lineStations[id].every(s=>found.has(norm(s.n)))){
+        lineSeconds[id]=Math.floor((Date.now()-lineStart[id])/1000);document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);
         lineDone[id]=true;document.getElementById('row'+id).classList.add('done');
         const h=document.getElementById('lbhead'+id);if(h)h.classList.add('done');
       }else allDone=false;
@@ -342,12 +347,14 @@ function checkLines(){
   if(allDone)win();
 }
 function fb(c,m){const e=document.getElementById('feedback');e.className='feedback show '+c;e.textContent=m;}
+function startClock(){if(!clockStart)clockStart=Date.now();}
 function submit(){
   if(!active)return;const inp=document.getElementById('guess');let g=norm(inp.value);if(!g)return;
+  startClock();
   if(ALIASES[g])g=norm(ALIASES[g]);inp.value='';
   const st=STATIONS.find(s=>norm(s.n)===g);
   if(st&&found.has(g)){fb('incorrect','✓ Already revealed — '+st.n);return;}
-  if(st){found.add(g);reveal(st,false);updateProgress();
+  if(st){found.add(g);st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=Date.now();});reveal(st,false);updateProgress();
     const tag=st.L.length>1?' ('+st.L.join(' + ')+')':' ('+st.L[0]+')';
     fb('correct','✓ '+st.n+tag);checkLines();}
   else{fb('incorrect','✗ Not on the network');inp.classList.add('shake');
@@ -355,7 +362,8 @@ function submit(){
 }
 function useHint(){
   if(!active)return;const next=STATIONS.find(s=>!found.has(norm(s.n)));if(!next)return;
-  hints++;document.getElementById('hintCount').textContent=hints;
+  startClock();hints++;document.getElementById('hintCount').textContent=hints;
+  next.L.forEach(id=>{lineHints[id]=(lineHints[id]||0)+1;});
   pulse(next,false);focusOn(next);
   const nm=next.n,pat=nm.slice(1).replace(/[A-Za-z]/g,'_');
   const hintTxt=nm[0].toUpperCase()+'  '+pat.split('').join(' ');
@@ -404,18 +412,20 @@ document.getElementById('zin').onclick=()=>zoomAt(viewport.clientWidth/2,viewpor
 document.getElementById('zout').onclick=()=>zoomAt(viewport.clientWidth/2,viewport.clientHeight/2,1/1.4);
 document.getElementById('zfit').onclick=fit;
 window.addEventListener('resize',fit);
-function startTimer(){setInterval(()=>{if(!active)return;
-  seconds++;document.getElementById('timer').textContent=fmt(seconds);
-  ORDER.forEach(id=>{if(!lineDone[id]){lineSeconds[id]++;
-    document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);}});
-},1000);}
+// Overall clock starts on the first guess (or hint); each line's clock starts
+// when its first station is found and freezes when the line is complete.
+function tick(){if(!active||!clockStart)return;const now=Date.now();
+  seconds=Math.floor((now-clockStart)/1000);document.getElementById('timer').textContent=fmt(seconds);
+  ORDER.forEach(id=>{if(!lineDone[id]&&lineStart[id]){lineSeconds[id]=Math.floor((now-lineStart[id])/1000);
+    document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);}});}
+function startTimer(){setInterval(tick,250);}
 function fmt(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStart(2,'0');}
 function start(){active=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
   document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;startTimer();}
-function giveUp(){if(!active)return;if(!confirm('Give up and reveal the remaining stations?'))return;active=false;
+function giveUp(){if(!active)return;if(!confirm('Give up and reveal the remaining stations?'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
-function win(){active=false;endModal(true);}
+function win(){tick();active=false;endModal(true);}
 function endModal(complete){
   document.getElementById('guess').disabled=true;document.getElementById('hintBtn').disabled=true;document.getElementById('giveUpBtn').disabled=true;
   const sc=found.size,t=STATIONS.length,p=Math.round(sc/t*100);
@@ -469,34 +479,52 @@ document.querySelectorAll('#viewtoggle button').forEach(b=>{
 });
 document.getElementById('resetBtn').onclick=()=>location.reload();
 
-// ── Shared leaderboard (Google Sheets via Apps Script) ────────────────
-// Paste your Apps Script web app URL (ends in /exec) here.
+// ── Shared leaderboards (Google Sheets via Apps Script) ───────────────
+// One overall board plus one per line. Paste the Apps Script web app URL here.
 const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
 const lbOn = () => !!LB_URL;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let lbMyId = null;
+const lbBoards = ['overall', ...ORDER];
+const lbLabel = b => b === 'overall' ? 'Overall' : b;
+const lbColor = b => b === 'overall' ? 'var(--ink)' : LINES[b].color;
+const lbTitle = b => b === 'overall' ? 'Fastest full network' : `Fastest ${b} line`;
+let lbMine = {};   // board -> id of the row this player just saved
 
-async function lbFetch(limit){
-  const r = await fetch(`${LB_URL}?limit=${limit}`);
+async function lbFetch(board, limit){
+  const r = await fetch(`${LB_URL}?board=${encodeURIComponent(board)}&limit=${limit}`);
   if (!r.ok) throw new Error(r.status);
   const d = await r.json();
   if (d.error) throw new Error(d.error);
   return d.rows;
 }
-function lbRows(rows){
-  if (!rows.length) return '<div class="lb-empty">No completed runs yet. Be the first!</div>';
+function lbRows(rows, board){
+  if (!rows.length) return '<div class="lb-empty">No times yet. Be the first!</div>';
   return '<div class="lb-list">' + rows.map((r, i) =>
-    `<div class="lb-row${r.id === lbMyId ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
+    `<div class="lb-row${r.id === lbMine[board] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
     `<span class="lb-hints">${r.hints ? r.hints + ' hint' + (r.hints !== 1 ? 's' : '') : ''}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
-function lbPaint(elId, title, html){ document.getElementById(elId).innerHTML = `<div class="lb-title">${title}</div>` + html; }
-async function lbShow(elId, limit, title){
-  if (!lbOn()) { document.getElementById(elId).innerHTML = ''; return; }
-  lbPaint(elId, title, '<div class="lb-empty">Loading…</div>');
-  try { lbPaint(elId, title, lbRows(await lbFetch(limit))); }
-  catch (e) { lbPaint(elId, title, '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'); }
+// A board viewer with a tab per board; remembers its selection per container.
+const lbSel = {};
+function lbView(elId, limit, board){
+  const box = document.getElementById(elId);
+  if (!lbOn()) { box.innerHTML = ''; return; }
+  board = board || lbSel[elId] || 'overall';
+  lbSel[elId] = board;
+  const tabs = lbBoards.map(b => `<button class="lb-tab${b === board ? ' on' : ''}" data-b="${b}" style="${b === board ? 'background:' + lbColor(b) : ''}">${lbLabel(b)}</button>`).join('');
+  box.innerHTML = `<div class="lb-title">Leaderboard · ${lbTitle(board)}</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>`;
+  box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
+  lbFetch(board, limit)
+    .then(rows => { if (lbSel[elId] === board) box.querySelector('.lb-body').innerHTML = lbRows(rows, board); })
+    .catch(() => { if (lbSel[elId] === board) box.querySelector('.lb-body').innerHTML = '<div class="lb-empty">Couldn\'t load the leaderboard.</div>'; });
 }
-async function lbSubmit(){
+// Times this run can submit: overall (only if the whole network is done) + each finished line.
+function lbEntries(complete){
+  const e = [];
+  if (complete) e.push({board: 'overall', seconds, hints});
+  ORDER.forEach(id => { if (lineDone[id] && lineSeconds[id] > 0) e.push({board: id, seconds: lineSeconds[id], hints: lineHints[id] || 0}); });
+  return e;
+}
+async function lbSubmit(entries){
   const inp = document.getElementById('lbName'), btn = document.getElementById('lbSubmit'), msg = document.getElementById('lbMsg');
   const name = inp.value.trim().slice(0, 20);
   if (!name) { inp.focus(); return; }
@@ -505,37 +533,38 @@ async function lbSubmit(){
   try { localStorage.setItem('trainLbName', name); } catch (e) {}
   try {
     // text/plain avoids a CORS preflight, which Apps Script can't answer
-    const r = await fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({name, seconds, hints})});
+    const r = await fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({name, entries})});
     const d = await r.json();
     if (d.error) throw new Error(d.error);
-    lbMyId = d.id;
+    lbMine = d.ids || {};
     document.getElementById('lbForm').style.display = 'none';
-    msg.textContent = `Saved! You're #${d.rank} on the leaderboard.`;
-    lbPaint('lbBoard', 'Top 10 · fastest full network', lbRows(d.rows));
+    msg.innerHTML = 'Saved! ' + entries.map(x => `${lbLabel(x.board)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
+    lbView('lbBoard', 10, entries[0].board);
   } catch (e) {
     btn.disabled = inp.disabled = false;
-    msg.textContent = "Couldn't save your time. Try again.";
+    msg.textContent = "Couldn't save your times. Try again.";
   }
 }
 function lbAfterGame(complete){
   const box = document.getElementById('lbModal');
   if (!lbOn()) { box.innerHTML = ''; return; }
+  const entries = lbEntries(complete);
   let saved = ''; try { saved = localStorage.getItem('trainLbName') || ''; } catch (e) {}
-  box.innerHTML = (complete
-      ? `<div class="lb-msg" id="lbMsg">Add your time of ${fmt(seconds)} to the leaderboard:</div>
+  box.innerHTML = (entries.length
+      ? `<div class="lb-msg" id="lbMsg">Save your times to the leaderboards:<br>${entries.map(x => `${lbLabel(x.board)} ${fmt(x.seconds)}`).join(' · ')}</div>
          <div class="lb-form" id="lbForm"><input type="text" id="lbName" maxlength="20" placeholder="Your name" value="${esc(saved)}" autocomplete="off">
          <button class="btn btn-hint" id="lbSubmit">Save</button></div>`
-      : `<div class="lb-msg" id="lbMsg">Finish the whole network to get on the leaderboard.</div>`)
+      : `<div class="lb-msg" id="lbMsg">Finish a line to get on its leaderboard.</div>`)
     + '<div id="lbBoard"></div>';
-  if (complete) {
-    document.getElementById('lbSubmit').onclick = lbSubmit;
-    document.getElementById('lbName').addEventListener('keydown', e => { if (e.key === 'Enter') lbSubmit(); });
+  if (entries.length) {
+    document.getElementById('lbSubmit').onclick = () => lbSubmit(entries);
+    document.getElementById('lbName').addEventListener('keydown', e => { if (e.key === 'Enter') lbSubmit(entries); });
   }
-  lbShow('lbBoard', 10, 'Top 10 · fastest full network');
+  lbView('lbBoard', 10, entries.length ? entries[0].board : 'overall');
 }
 const _endModal = endModal;
 endModal = function(complete){ _endModal(complete); lbAfterGame(complete); };
-lbShow('lbStart', 5, 'Leaderboard · fastest full network');
+lbView('lbStart', 5, 'overall');
 </script>
 </body>
 </html>
