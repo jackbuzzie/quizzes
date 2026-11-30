@@ -725,7 +725,7 @@ function lbView(elId, limit, board){
   board = board || lbSel[elId] || 'overall';
   lbSel[elId] = board;
   const tabs = lbBoards.map(b => `<button class="lb-tab${b === board ? ' on' : ''}" data-b="${b}" style="${b === board ? 'background:' + lbColor(b) : ''}">${lbLabel(b)}</button>`).join('');
-  box.innerHTML = `<div class="lb-title">Leaderboard | ${lbTitle(board)}</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
+  box.innerHTML = `<div class="lb-title">Leaderboard</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
     `<a class="lb-all" href="leaderboard.html${board === 'overall' ? '' : '?board=' + board}">See the full leaderboard</a>`;
   box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
   lbFetch(board, limit)
