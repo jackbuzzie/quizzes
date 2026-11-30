@@ -205,13 +205,16 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
       <div class="set-row"><div class="set-label">Difficulty</div>
       <div class="checks" id="diffGroup" role="group" aria-label="Difficulty">
         <label class="check"><input type="checkbox" data-group="diff" value="easy"><span class="box"></span>Easy</label>
-        <label class="check"><input type="checkbox" data-group="diff" value="normal"><span class="box"></span>Normal</label>
         <label class="check"><input type="checkbox" data-group="diff" value="hard"><span class="box"></span>Hard</label>
       </div></div>
       <div class="set-row"><div class="set-label">Operators</div>
       <div class="checks" id="opsGroup" role="group" aria-label="Operators">
         <label class="check"><input type="checkbox" data-group="ops" value="simple"><span class="box"></span>Simple</label>
         <label class="check"><input type="checkbox" data-group="ops" value="advanced"><span class="box"></span>Advanced</label>
+      </div></div>
+      <div class="set-row"><div class="set-label">Joining</div>
+      <div class="checks" id="joinGroup" role="group" aria-label="Joining">
+        <label class="check"><input type="checkbox" data-group="join" data-toggle value="on"><span class="box"></span>Join digits</label>
       </div></div>
     </div>
   </div>
@@ -298,14 +301,17 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     <p>Use all four digits to make 10.</p>
     <h3>Difficulty</h3>
     <ul>
-      <li><b>Easy:</b> any order, and you can join digits (1 and 2 make 12)</li>
-      <li><b>Normal:</b> any order</li>
+      <li><b>Easy:</b> any order</li>
       <li><b>Hard:</b> in the order given</li>
     </ul>
     <h3>Operators</h3>
     <ul>
       <li><b>Simple:</b> + − × ÷ ( )</li>
       <li><b>Advanced:</b> adds powers, square roots, and factorials</li>
+    </ul>
+    <h3>Joining</h3>
+    <ul>
+      <li><b>Join digits:</b> put digits side by side (1 and 2 make 12)</li>
     </ul>
     <h3>Daily</h3>
     <p>Resets at midnight, Sydney time.</p>
@@ -447,7 +453,7 @@ function evaluate(tokens, digits, mode, hard) {
     if (tk.t === 'd') {
       const last = items[items.length - 1];
       if (last && last.t === 'n') {
-        if (!mode.join) throw new Error('Put an operator between digits (joining digits is Easy mode)');
+        if (!mode.join) throw new Error('Put an operator between digits, or turn on Join digits');
         if (last.s === '0') throw new Error('Numbers can\'t start with 0');
         last.s += tk.v; last.v = Number(last.s); continue;
       }
@@ -566,40 +572,53 @@ if (typeof document !== 'undefined') (function () {
     },
     set(k, v) { mem[k] = JSON.stringify(v); try { localStorage.setItem('m10_' + k, mem[k]); } catch (e) {} },
   };
+  // Settings: diff easy|hard (any order / in order), ops simple|advanced, join on|off.
+  // Older saves used diff easy|normal|hard, where Easy also meant joining digits.
+  function cfg(r) {
+    let {diff, ops, join} = r || {};
+    if (join !== 'on' && join !== 'off') join = diff === 'easy' || diff == null ? 'on' : 'off';
+    if (diff !== 'hard') diff = 'easy';
+    if (ops !== 'simple') ops = 'advanced';
+    return {diff, ops, join};
+  }
   const S = {
-    tab: 'daily', diff: store.get('diff', 'easy'), ops: store.get('ops', 'advanced'),
+    tab: 'daily', ...cfg({diff: store.get('diff', 'easy'), ops: store.get('ops', 'advanced'), join: store.get('join', undefined)}),
     get hard() { return this.diff === 'hard'; },
     get m() { return modeOf(this); },
     digits: [], tokens: [], active: false, start: 0, tries: 0, tick: null,
     sessSolved: 0, sessStreak: 0, today: sydneyDate(),
   };
-  if (!['easy', 'normal', 'hard'].includes(S.diff)) S.diff = 'easy';
-  if (!['simple', 'advanced'].includes(S.ops)) S.ops = 'advanced';
-  function modeOf(r) { return {adv: r.ops === 'advanced', join: r.diff === 'easy'}; }
+  function modeOf(r) { r = cfg(r); return {adv: r.ops === 'advanced', join: r.join === 'on'}; }
   const cap = s => s[0].toUpperCase() + s.slice(1);
-  function label(r) { return cap(r.diff) + ' | ' + cap(r.ops); }
+  function label(r) { r = cfg(r); return cap(r.diff) + ' | ' + cap(r.ops) + (r.join === 'on' ? ' | Join' : ''); }
+  function setCfg(r) { Object.assign(S, cfg(r)); }
+  saveCfg(); // store settings in the current format
+  function saveCfg() { store.set('diff', S.diff); store.set('ops', S.ops); store.set('join', S.join); }
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2000); }
   function feedback(msg, cls) { const f = $('feedback'); f.innerHTML = richExpr(msg || ''); f.className = 'feedback' + (msg ? ' show ' + cls : ''); }
 
   // options
   // difficulty ranks: higher is harder (Simple is harder than Advanced: fewer tools)
-  const DR = {easy: 0, normal: 1, hard: 2}, OR = {advanced: 0, simple: 1};
-  const ALL_SETTINGS = ['easy', 'normal', 'hard'].flatMap(d => ['simple', 'advanced'].map(o => ({diff: d, ops: o})));
+  const DR = {easy: 0, hard: 1}, OR = {advanced: 0, simple: 1}, JR = {on: 0, off: 1};
+  const rank = c => DR[c.diff] + OR[c.ops] + JR[c.join];
+  const ALL_SETTINGS = ['easy', 'hard'].flatMap(d => ['simple', 'advanced'].flatMap(o => ['on', 'off'].map(j => ({diff: d, ops: o, join: j}))));
   function stricter(c, b) {
-    return DR[c.diff] >= DR[b.diff] && OR[c.ops] >= OR[b.ops] && (DR[c.diff] > DR[b.diff] || OR[c.ops] > OR[b.ops]);
+    c = cfg(c); b = cfg(b);
+    return DR[c.diff] >= DR[b.diff] && OR[c.ops] >= OR[b.ops] && JR[c.join] >= JR[b.join] && rank(c) > rank(b);
   }
   function harderOptions(b) { return ALL_SETTINGS.filter(c => stricter(c, b) && solve(S.digits, modeOf(c), c.diff === 'hard')); }
   function allowedNow(c) { // during a Go harder run, only stricter solvable settings
     if (!(S.tab === 'daily' && S.active && S.base)) return true;
-    return harderOptions(S.base).some(x => x.diff === c.diff && x.ops === c.ops);
+    return harderOptions(S.base).some(x => x.diff === c.diff && x.ops === c.ops && x.join === c.join);
   }
   function modeLocked() { return S.tab === 'daily' && !S.active && !!dailyRecord(); } // switchable mid-run; fixed once today's daily is done
   function renderOptions() {
     const locked = modeLocked();
     document.querySelectorAll('.checks input').forEach(c => {
       c.checked = c.value === S[c.dataset.group];
-      c.disabled = locked || (!c.checked && !allowedNow({diff: S.diff, ops: S.ops, [c.dataset.group]: c.value}));
+      const alt = 'toggle' in c.dataset ? (c.checked ? 'off' : 'on') : c.value; // the value a tap would switch to
+      c.disabled = locked || ((!c.checked || 'toggle' in c.dataset) && !allowedNow({diff: S.diff, ops: S.ops, join: S.join, [c.dataset.group]: alt}));
       c.closest('.check').classList.toggle('off', c.disabled && !locked);
     });
     document.querySelectorAll('.checks').forEach(g => g.classList.toggle('locked', locked));
@@ -607,16 +626,17 @@ if (typeof document !== 'undefined') (function () {
     $('carriageMode').textContent = label(S);
   }
   document.querySelectorAll('.checks input').forEach(c => c.addEventListener('change', () => {
-    if (!modeLocked() && allowedNow({diff: S.diff, ops: S.ops, [c.dataset.group]: c.value})) { S[c.dataset.group] = c.value; store.set(c.dataset.group, c.value); }
+    const v = 'toggle' in c.dataset ? (c.checked ? 'on' : 'off') : c.value;
+    if (!modeLocked() && allowedNow({diff: S.diff, ops: S.ops, join: S.join, [c.dataset.group]: v})) { S[c.dataset.group] = v; store.set(c.dataset.group, v); }
     onOptionsChanged(); // re-ticks exactly one box per group
   }));
   function onOptionsChanged() {
     renderOptions();
     if (S.tab === 'unlimited') { // keep the same carriage; just clear the expression
       if (S.revealed) return;
-      S.tokens = []; S.cur = 0; S.active = true; renderExpr();
-      if (solve(S.digits, S.m, S.hard)) feedback('');
-      else feedback('No answer with these settings.', 'incorrect');
+      // no hint about whether this carriage works with the new settings: if it doesn't, quietly deal a new one
+      if (!solve(S.digits, S.m, S.hard)) { newUnlimited(); return; }
+      S.tokens = []; S.cur = 0; S.active = true; feedback(''); renderExpr();
     }
     else if (S.active) { // switch mode mid-run: same clock, fresh expression
       S.tokens = []; S.cur = 0; saveProgress(); renderExpr();
@@ -689,7 +709,7 @@ if (typeof document !== 'undefined') (function () {
     }
     clampCur();
     const last = S.tokens[S.cur - 1], after = S.tokens[S.cur];
-    if (((last && last.t === 'd') || (after && after.t === 'd')) && !S.m.join) { feedback('Switch to Easy to join digits.', 'info'); return; }
+    if (((last && last.t === 'd') || (after && after.t === 'd')) && !S.m.join) { feedback('Turn on Join digits to join them.', 'info'); return; }
     const tok = {t: 'd', i, v: S.digits[i]};
     insertTok(tok);
     feedback(''); renderExpr();
@@ -782,7 +802,7 @@ if (typeof document !== 'undefined') (function () {
   // daily results: {date: rec}, one per day; rec records the mode you finished in
   function dailyAll() { return store.get('daily3', {}); }
   function dailyRecord() { return dailyAll()[S.today] || null; }
-  function saveProgress() { if (S.practice) return; store.set('progress', {date: S.today, start: S.start, tries: S.tries, diff: S.diff, ops: S.ops, base: S.base || null}); }
+  function saveProgress() { if (S.practice) return; store.set('progress', {date: S.today, start: S.start, tries: S.tries, diff: S.diff, ops: S.ops, join: S.join, base: S.base || null}); }
   function showDaily() {
     S.digits = dailyDigits(S.today);
     const n = dayNumber(S.today);
@@ -798,11 +818,11 @@ if (typeof document !== 'undefined') (function () {
     S.tokens = []; S.cur = 0; feedback('');
     if (prog && prog.date === S.today) {
       // resume an in-progress run (refreshing doesn't reset the clock)
-      S.diff = prog.diff; S.ops = prog.ops; S.start = prog.start; S.tries = prog.tries; S.base = prog.base || null;
+      setCfg(prog); S.start = prog.start; S.tries = prog.tries; S.base = prog.base || null;
       beginDailyBoard();
     } else if (rec) {
       S.active = false; stopTimer(); S.base = null;
-      S.diff = rec.diff; S.ops = rec.ops;
+      setCfg(rec);
       $('timer').textContent = rec.solved ? fmtTime(rec.time) : '–';
       $('dailyStart').classList.add('hidden-el');
       $('board').classList.add('hidden-el');
@@ -841,7 +861,7 @@ if (typeof document !== 'undefined') (function () {
     if (!solved && (S.base || S.practice)) { // gave up on a harder or replay run: keep the earlier result
       if (S.base) store.set('progress', null);
       S.base = null; S.practice = false; S.active = false; stopTimer();
-      const prev = dailyRecord(); S.diff = prev.diff; S.ops = prev.ops;
+      const prev = dailyRecord(); setCfg(prev);
       $('timer').textContent = prev.solved ? fmtTime(prev.time) : '–';
       $('board').classList.add('hidden-el');
       showResult(prev); renderOptions(); renderStats();
@@ -849,17 +869,17 @@ if (typeof document !== 'undefined') (function () {
     }
     const prev = S.base ? dailyRecord() : null;
     S.base = null;
-    const rec = {solved, time: elapsed != null ? elapsed : Date.now() - S.start, tries: S.tries, diff: S.diff, ops: S.ops, digits: S.digits.join('')};
+    const rec = {solved, time: elapsed != null ? elapsed : Date.now() - S.start, tries: S.tries, diff: S.diff, ops: S.ops, join: S.join, digits: S.digits.join('')};
     if (answer) rec.answer = answer;
     // Go harder: keep every level solved today, each with the clock time it was solved at
-    if (solved && prev && prev.solved) rec.levels = levelsOf(prev).concat([{diff: rec.diff, ops: rec.ops, time: rec.time}]);
+    if (solved && prev && prev.solved) rec.levels = levelsOf(prev).concat([{...cfg(rec), time: rec.time}]);
     const all = dailyAll(); all[S.today] = rec; store.set('daily3', all); store.set('progress', null);
     S.active = false; stopTimer();
     if (solved) $('timer').textContent = fmtTime(rec.time);
     $('board').classList.add('hidden-el');
     showResult(rec); renderOptions(); renderStats();
   }
-  function levelsOf(r) { return r.levels || [{diff: r.diff, ops: r.ops, time: r.time}]; }
+  function levelsOf(r) { return r.levels || [{...cfg(r), time: r.time}]; }
   function showResult(rec) {
     const box = $('dailyResult'); box.classList.remove('hidden-el');
     const canHarder = !rec.solved || harderOptions(rec).length > 0;
@@ -900,7 +920,7 @@ if (typeof document !== 'undefined') (function () {
   }
   function shareText() {
     const rec = dailyRecord(); if (!rec) return '';
-    const lines = rec.solved ? levelsOf(rec).map(l => [fmtTime(l.time), cap(l.diff), cap(l.ops)].join(' | ')) : ['Gave up'];
+    const lines = rec.solved ? levelsOf(rec).map(l => fmtTime(l.time) + ' | ' + label(l)) : ['Gave up'];
     return ['🔟 make10 #' + dayNumber(S.today), ...lines, 'https://jackbuzzie.github.io/quizzes/make10.html'].join('\n');
   }
   function showShareBox(text) {
@@ -939,9 +959,9 @@ if (typeof document !== 'undefined') (function () {
       return;
     }
     const opts = harderOptions(rec); if (!opts.length) return;
-    const next = opts.sort((a, b) => (DR[a.diff] + OR[a.ops]) - (DR[b.diff] + OR[b.ops]))[0];
-    S.base = {diff: rec.diff, ops: rec.ops};
-    S.diff = next.diff; S.ops = next.ops; store.set('diff', S.diff); store.set('ops', S.ops);
+    const next = opts.sort((a, b) => rank(a) - rank(b))[0];
+    S.base = cfg(rec);
+    setCfg(next); saveCfg();
     S.start = Date.now() - rec.time; S.tries = rec.tries || 0;
     S.tokens = []; S.cur = 0; feedback('');
     saveProgress(); beginDailyBoard();
@@ -1025,8 +1045,8 @@ if (typeof document !== 'undefined') (function () {
     if (S.tab === 'daily' && S.active && t !== 'daily') { stopTimer(); S.active = false; S.practice = false; } // progress is saved; clock keeps running in real time
     S.tab = t;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-    if (t === 'daily') { S.diff = store.get('diff', S.diff); S.ops = store.get('ops', S.ops); showDaily(); }
-    else { S.diff = store.get('diff', 'easy'); S.ops = store.get('ops', 'advanced'); showUnlimited(); }
+    if (t === 'daily') { setCfg({diff: store.get('diff', S.diff), ops: store.get('ops', S.ops), join: store.get('join', S.join)}); showDaily(); }
+    else { setCfg({diff: store.get('diff', 'easy'), ops: store.get('ops', 'advanced'), join: store.get('join', undefined)}); showUnlimited(); }
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
   function openStats() { renderStats(); $('statsModal').classList.add('show'); }
