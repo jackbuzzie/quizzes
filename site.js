@@ -5,6 +5,7 @@
 //    Feedback tab of the leaderboard sheet; the Apps Script also rate-limits.
 // 2. tapTwice(button, message): in-page "are you sure?". The first tap shows the
 //    message and returns false; a second tap within 3 seconds returns true.
+// 4. Support button: a Ko-fi link next to Feedback on every page.
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
 
@@ -46,6 +47,22 @@ function toast(message) {
       if (note) { note.textContent = 'No name, so your score won\u2019t be saved.'; note.classList.add('warn'); }
       inp.focus();
     }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+// ── 4. Support (Ko-fi) button, placed just before the Feedback button ──
+(function () {
+  const KOFI = 'https://ko-fi.com/jackbuzzie';
+  const CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c.6.7.6 1.6 0 2.3M12 3.5c.6.7.6 1.6 0 2.3"/></svg>';
+  function init() {
+    const fb = document.getElementById('fbkBtn'); if (!fb || document.getElementById('kofiBtn')) return;
+    const a = document.createElement('a');
+    a.id = 'kofiBtn'; a.className = fb.className; a.href = KOFI; a.target = '_blank'; a.rel = 'noopener';
+    a.title = 'Support on Ko-fi'; a.setAttribute('aria-label', 'Support on Ko-fi');
+    const label = fb.querySelector('span');
+    a.innerHTML = CUP + (label ? '<span class="' + label.className + '">Support</span>' : (fb.textContent.trim() ? 'Support' : ''));
+    fb.parentNode.insertBefore(a, fb);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
