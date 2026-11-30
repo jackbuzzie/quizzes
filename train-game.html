@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>The Train Game 4.0</title>
+<title>The Train Game</title>
 <meta name="description" content="Name every station on the Sydney train and metro network against the clock. Live leaderboards for every line.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Quizzes">
@@ -173,7 +173,7 @@ input:disabled{opacity:.45;}
 .lb-row{display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:8px;background:rgba(58,66,72,.05);font-size:.78em;}
 .lb-row.me{background:rgba(249,157,28,.14);outline:1.5px solid rgba(249,157,28,.5);}
 .lb-rank{width:22px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
-.lb-row:nth-child(1) .lb-rank{color:#C9971C;}
+.lb-row:nth-child(1) .lb-rank{color:#C9971C;}.lb-row:nth-child(2) .lb-rank{color:#9AA3A8;}.lb-row:nth-child(3) .lb-rank{color:#B0703A;}
 .lb-name{flex:1;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lb-hints{font-size:.88em;color:var(--muted);}
 .lb-time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px;text-align:right;}
@@ -703,7 +703,7 @@ document.getElementById('startBtn').addEventListener('click', () => {
 });
 const _endModal = endModal;
 endModal = function(complete){ _endModal(complete); lbAfterGame(complete); };
-lbView('lbStart', 5, 'overall');
+lbView('lbStart', 3, 'overall');
 
 // ── Phone layout helpers ──
 (function(){
