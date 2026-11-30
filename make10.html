@@ -851,12 +851,14 @@ if (typeof document !== 'undefined') (function () {
   }
   $('shareBtn').addEventListener('click', async () => {
     const text = shareText(); if (!text) return;
-    if (navigator.share) {
+    // phones get the share sheet; computers just copy
+    const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (touch && navigator.share) {
       try { await navigator.share({text}); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; } // user closed the share sheet
+      catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    if (await copyText(text)) { toast('Result copied, paste it anywhere'); showShareBox(text); }
-    else { toast('Copy your result below'); showShareBox(text); }
+    if (await copyText(text)) { $('shareBox').classList.add('hidden-el'); toast('Copied'); }
+    else showShareBox(text);
   });
   $('toUnlimitedBtn').addEventListener('click', () => setTab('unlimited'));
 
