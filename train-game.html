@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>The Train Game 4.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
@@ -29,13 +29,6 @@ h1{font-size:1.3em;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
   display:flex;flex-direction:column;gap:13px;padding:16px;overflow-y:auto;
   background:var(--card);
   border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(58,66,72,.08);}
-@media(max-width:820px){
-  body{overflow:auto;height:auto;}
-  .main{height:auto;}
-  .stage{position:relative;height:62vh;}
-  .panel{position:relative;top:auto;left:auto;width:auto;max-height:none;margin:0;background:transparent;
-    border:none;border-radius:0;box-shadow:none;padding:8px 18px 16px;}
-}
 .plabel{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
 input[type=text]{width:100%;padding:12px 14px;font-size:.95em;font-family:'Public Sans',sans-serif;font-weight:500;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;color:var(--ink);}
 input::placeholder{color:var(--muted);}
@@ -174,6 +167,45 @@ input:disabled{opacity:.45;}
 .lb-form input{flex:1;padding:10px 12px;font-size:.88em;}
 .lb-form .btn{width:auto;padding:10px 14px;}
 .lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:var(--accent-deep);line-height:1.5;}
+.sheet-toggle{display:none;}
+/* ── Phones: full-screen map, slim top bar, input pinned to the bottom ── */
+@media(max-width:820px){
+  html,body{height:100%;height:100dvh;}
+  body{overflow:hidden;}
+  header{flex-wrap:nowrap;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));}
+  .h-left{gap:8px;min-width:0;}
+  .h-left > a{width:32px!important;height:32px!important;margin-right:0!important;flex-shrink:0;}
+  .roundels,.subtitle,.timer-label,.lb-txt{display:none;}
+  h1{font-size:1.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header > div:last-child{gap:6px!important;flex-shrink:0;}
+  .lb-open{padding:7px 9px!important;}
+  .viewtoggle button{font-size:0!important;padding:6px 9px!important;}
+  .viewtoggle button svg{margin-right:0!important;width:16px;height:16px;}
+  .timer{font-size:1.05em;min-width:42px;}
+  .main{flex:1;}
+  .stage{position:absolute;inset:0;}
+  .panel{z-index:9;position:absolute;top:auto;left:0;right:0;bottom:var(--kb,0px);width:auto;max-height:none;gap:8px;
+    padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;
+    border:none;border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(58,66,72,.13);}
+  .panel .plabel{display:none;}
+  .panel > div:first-child{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .panel > div:first-child input{flex:1;min-width:0;font-size:16px;padding:11px 12px;}   /* 16px stops iOS zooming in */
+  .panel .feedback{width:100%;margin-top:0;padding:6px 10px;font-size:.78em;}
+  .prog-top{margin-bottom:5px;}
+  .prog-num{font-size:1.05em;}
+  .bar{height:5px;}
+  .sheet-toggle{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-family:'Public Sans',sans-serif;font-weight:700;font-size:.8em;
+    color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 11px;cursor:pointer;}
+  .sheet-toggle .car{transition:transform .2s;}
+  .panel.open .sheet-toggle .car{transform:rotate(180deg);}
+  .panel > div:nth-child(3),.panel .btn-row{display:none;}
+  .panel.open{max-height:72%;overflow-y:auto;}
+  .panel.open > div:nth-child(3){display:block;}
+  .panel.open .btn-row{display:flex;}
+  .zoomctl{bottom:calc(var(--panelH,0px) + var(--kb,0px) + 12px);right:10px;}
+  .boxes{padding-bottom:calc(var(--panelH,0px) + 24px)!important;}
+  #reopenResults{bottom:calc(var(--panelH,0px) + 14px)!important;}
+}
 </style>
 </head>
 <body>
@@ -185,7 +217,7 @@ input:disabled{opacity:.45;}
     <div><h1>The Train Game</h1>
       <div class="subtitle">195 stations · 12 lines</div></div></div>
   <div style="display:flex;align-items:center;gap:18px">
-    <a class="lb-open" id="lbOpenBtn" href="leaderboard.html" title="View the leaderboards">🏆 Leaderboard</a>
+    <a class="lb-open" id="lbOpenBtn" href="leaderboard.html" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a>
     <div class="viewtoggle" id="viewtoggle">
       <button data-view="map" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Map</button>
       <button data-view="boxes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Boxes</button></div>
@@ -226,8 +258,8 @@ input:disabled{opacity:.45;}
 <div class="modal" id="modal"><div class="modal-c">
   <h2 id="mTitle">Complete!</h2><div class="modal-sub" id="mSub"></div>
   <div class="final-score" id="mScore"></div><div class="final-msg" id="mMsg"></div>
-  <div class="fl-rows" id="mLines"></div>
   <div class="lb" id="lbModal"></div>
+  <div class="fl-rows" id="mLines"></div>
   <button class="btn btn-hint" onclick="location.reload()" style="padding:12px;width:100%">Play again</button>
   <button class="btn btn-ghost" onclick="hideResults()" style="padding:11px;width:100%;margin-top:8px">Explore the map</button></div></div>
 <button id="reopenResults" onclick="showResults()">View results</button>
@@ -384,26 +416,29 @@ function useHint(){
   });
 }
 let zoom=1,panX=0,panY=0,fitZoom=1;
+const phone=()=>window.innerWidth<=820;
+const bottomInset=()=>phone()?(document.querySelector('.panel').offsetHeight||0):0;
 function clampPan(){
-  const vw=viewport.clientWidth,vh=viewport.clientHeight;
+  const vw=viewport.clientWidth,vh=viewport.clientHeight,bi=bottomInset();
   const pad=window.innerWidth>820?330:0;
   const mw=NAT_W*zoom,mh=NAT_H*zoom;
   if(mw<=vw-pad){panX=Math.max(pad,Math.min(vw-mw,panX));}
   else{panX=Math.max(vw-mw,Math.min(pad,panX));}
   if(mh<=vh){panY=Math.max(0,Math.min(vh-mh,panY));}
-  else{panY=Math.max(vh-mh,Math.min(0,panY));}
+  else{panY=Math.max(vh-bi-mh,Math.min(0,panY));}
 }
 function apply(){clampPan();canvas.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;}
 function fit(){const vw=viewport.clientWidth,vh=viewport.clientHeight;
   const pad=window.innerWidth>820?330:0;
-  fitZoom=Math.min((vw-pad)/NAT_W,vh/NAT_H);zoom=fitZoom;
-  panX=pad+((vw-pad)-NAT_W*zoom)/2;panY=(vh-NAT_H*zoom)/2;apply();}
+  const bi=bottomInset();
+  fitZoom=Math.min((vw-pad)/NAT_W,(vh-bi)/NAT_H);zoom=fitZoom;
+  panX=pad+((vw-pad)-NAT_W*zoom)/2;panY=((vh-bi)-NAT_H*zoom)/2;apply();}
 function clampZoom(z){return Math.max(fitZoom*0.9,Math.min(fitZoom*14,z));}
 function zoomAt(cx,cy,f){canvas.classList.remove('glide');const nz=clampZoom(zoom*f);panX=cx-(cx-panX)*(nz/zoom);panY=cy-(cy-panY)*(nz/zoom);zoom=nz;apply();}
 function focusOn(st){const vw=viewport.clientWidth,vh=viewport.clientHeight;
   const pad=window.innerWidth>820?330:0;
   if(zoom<fitZoom*2.5) zoom=clampZoom(fitZoom*3.5);
-  panX=pad+(vw-pad)/2-st.x*zoom;panY=vh/2-st.y*zoom;apply();}
+  panX=pad+(vw-pad)/2-st.x*zoom;panY=(vh-bottomInset())/2-st.y*zoom;apply();}
 // After a correct guess, glide the map over to that station (map view only; not mid-drag).
 let glideTimer=null;
 function glideTo(st){
@@ -640,6 +675,31 @@ document.getElementById('startBtn').addEventListener('click', () => {
 const _endModal = endModal;
 endModal = function(complete){ _endModal(complete); lbAfterGame(complete); };
 lbView('lbStart', 5, 'overall');
+
+// ── Phone layout helpers ──
+(function(){
+  const panel = document.querySelector('.panel');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'sheet-toggle'; btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = 'Lines <span class="car">▴</span>';
+  panel.firstElementChild.insertBefore(btn, document.getElementById('feedback'));
+  btn.addEventListener('click', () => {
+    const open = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  });
+  // Track the bottom bar's height and the on-screen keyboard so the map and buttons stay clear of them.
+  const root = document.documentElement;
+  function sync(){
+    const vv = window.visualViewport;
+    const kb = (phone() && vv) ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    root.style.setProperty('--kb', kb + 'px');
+    root.style.setProperty('--panelH', (phone() ? panel.offsetHeight : 0) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(panel);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', sync); visualViewport.addEventListener('scroll', sync); }
+  window.addEventListener('resize', sync);
+  sync();
+})();
 </script>
 </body>
 </html>
