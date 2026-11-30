@@ -10,11 +10,26 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 
 ![The Train Game](screenshot.png)
 
-- **195 stations** across all nine Sydney Trains lines, the M1 Metro, and the two metro lines under construction, drawn on the network map
-- One guess reveals a station on every line it serves
-- Per-line timers that freeze as each line is completed
-- Zoomable, pannable SVG map, plus a "Boxes" list view
-- Hints, give-up/reveal, and a results screen
+- **195 stations** across all nine Sydney Trains lines and three metro lines (M1, plus M2 and M3 under construction), on the network map
+- One guess reveals a station on every line it serves, and the map glides to it
+- Clock starts on your first guess; per-line timers freeze as each line is completed
+- Zoomable, pannable map, plus a "Boxes" list view
+- Shared online [leaderboards](https://jackbuzzie.github.io/quizzes/leaderboard.html): overall and per line, saved as you play
+
+## Patch notes
+
+| Version | Changes |
+|---|---|
+| **1.0** | Text quiz: name the T1, T9 and Metro stations before a 15-minute countdown runs out. |
+| **1.1** | Redesign with a start screen and a timer for each line. |
+| **1.2** | Hints that reveal a station one letter at a time. |
+| **2.0** | First map version: the M1 Metro on a zoomable, pannable map. Found stations pulse, and common nicknames are accepted. |
+| **3.0** | The full network: 176 stations across all nine Sydney Trains lines and the M1. Shared stations only need one guess. |
+| **3.1** | "Boxes" list view as an alternative to the map. |
+| **3.2** | Map redrawn in the style of TripView's network map, with labels angled like the official map. Adds the future metro lines (195 stations), and the map can be explored after the game ends. |
+| **3.3** | Official-style station markers: a dot per line, grey pills at interchanges, and Ⓜ roundels on the metro. |
+| **4.0** | Built on the official Transport for NSW network map artwork, with each answer revealed exactly where its name prints on the real map. |
+| **Since 4.0** | Shared Google Sheets leaderboards (overall and per line, ranked by stations named, then time) that save as you play, plus a [leaderboard page](https://jackbuzzie.github.io/quizzes/leaderboard.html). The clock starts on your first guess, the map glides to each station you name, and the future lines are now M2 and M3. Hints are hidden for now, and the start screen works on phones. The other quizzes got the same leaderboards. |
 
 ## Also in the collection
 
