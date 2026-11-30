@@ -792,16 +792,25 @@ if (typeof document !== 'undefined') (function () {
   // timer
   function startTimer() {
     clearInterval(S.tick);
-    const upd = () => { $('timer').textContent = fmtTime(Date.now() - S.start); };
+    const upd = () => {
+      $('timer').textContent = fmtTime(Date.now() - S.start);
+      if (S.tab === 'daily' && S.active && Date.now() - (S.lastSave || 0) > 5000) { S.lastSave = Date.now(); saveProgress(); }
+    };
     upd(); S.tick = setInterval(upd, 250);
   }
   function stopTimer() { clearInterval(S.tick); S.tick = null; }
+  // The daily clock only runs while the page is open and showing
+  function pauseDaily() { if (S.tab !== 'daily' || !S.active || S.pausedAt) return; S.pausedAt = Date.now(); stopTimer(); saveProgress(); }
+  function resumeDaily() { if (!S.pausedAt) return; S.start += Date.now() - S.pausedAt; S.pausedAt = null; if (S.tab === 'daily' && S.active) startTimer(); saveProgress(); }
+  document.addEventListener('visibilitychange', () => document.hidden ? pauseDaily() : resumeDaily());
+  addEventListener('pagehide', pauseDaily);
+  addEventListener('pageshow', resumeDaily);
 
   // daily
   // daily results: {date: rec}, one per day; rec records the mode you finished in
   function dailyAll() { return store.get('daily3', {}); }
   function dailyRecord() { return dailyAll()[S.today] || null; }
-  function saveProgress() { if (S.practice) return; store.set('progress', {date: S.today, start: S.start, tries: S.tries, diff: S.diff, ops: S.ops, join: S.join, base: S.base || null}); }
+  function saveProgress() { if (S.practice) return; store.set('progress', {date: S.today, elapsed: (S.pausedAt || Date.now()) - S.start, tries: S.tries, diff: S.diff, ops: S.ops, join: S.join, base: S.base || null}); }
   function showDaily() {
     S.digits = dailyDigits(S.today);
     const n = dayNumber(S.today);
@@ -817,7 +826,7 @@ if (typeof document !== 'undefined') (function () {
     S.tokens = []; S.cur = 0; feedback('');
     if (prog && prog.date === S.today) {
       // resume an in-progress run (refreshing doesn't reset the clock)
-      setCfg(prog); S.start = prog.start; S.tries = prog.tries; S.base = prog.base || null;
+      setCfg(prog); S.start = Date.now() - (prog.elapsed != null ? prog.elapsed : Date.now() - prog.start); S.pausedAt = null; S.tries = prog.tries; S.base = prog.base || null;
       beginDailyBoard();
     } else if (rec) {
       S.active = false; stopTimer(); S.base = null;
@@ -1041,7 +1050,7 @@ if (typeof document !== 'undefined') (function () {
 
   // tabs / help / countdown
   function setTab(t) {
-    if (S.tab === 'daily' && S.active && t !== 'daily') { stopTimer(); S.active = false; S.practice = false; } // progress is saved; clock keeps running in real time
+    if (S.tab === 'daily' && S.active && t !== 'daily') { saveProgress(); stopTimer(); S.active = false; S.practice = false; } // the daily clock pauses until you come back
     S.tab = t;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     if (t === 'daily') { setCfg({diff: store.get('diff', S.diff), ops: store.get('ops', S.ops), join: store.get('join', S.join)}); showDaily(); }
