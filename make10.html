@@ -613,7 +613,7 @@ if (typeof document !== 'undefined') (function () {
   }
   function renderExpr() {
     const e = $('expr');
-    if (!S.tokens.length) e.innerHTML = '<span class="ph">' + (S.active ? 'Tap digits and operators' : '') + '</span>';
+    if (!S.tokens.length) e.innerHTML = '';
     else {
       let out = '';
       S.tokens.forEach((t, k) => {
@@ -742,6 +742,7 @@ if (typeof document !== 'undefined') (function () {
     S.digits = dailyDigits(S.today);
     const n = dayNumber(S.today);
     $('carriageLabel').textContent = 'daily carriage #' + n;
+    document.querySelector('.carriage-meta').classList.remove('hidden-el');
     $('dailyStartTitle').textContent = 'daily carriage #' + n;
     $('timerLabel').textContent = 'Daily';
     document.querySelector('.timer-wrap').classList.remove('hidden-el');
@@ -874,7 +875,8 @@ if (typeof document !== 'undefined') (function () {
     $('timerLabel').textContent = 'Solved';
     document.querySelector('.timer-wrap').classList.add('hidden-el');
     $('timer').textContent = String(S.sessSolved);
-    $('carriageLabel').textContent = 'carriage';
+    $('carriageLabel').textContent = '';
+    document.querySelector('.carriage-meta').classList.add('hidden-el');
     $('dailyStart').classList.add('hidden-el');
     $('dailyResult').classList.add('hidden-el');
     $('dailyBtns').classList.add('hidden-el');
