@@ -142,6 +142,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 .result-sub{font-size:.92rem;color:var(--muted);line-height:1.55;}
 .result-sub b{color:var(--text);font-weight:700;}
 .solution{font-size:1.15rem;font-weight:700;background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:14px;word-break:break-word;}
+.share-preview{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:.92rem;line-height:1.55;white-space:pre-wrap;word-break:break-word;}
 .share-box{width:100%;margin-top:14px;font-family:inherit;font-size:.9rem;line-height:1.5;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);resize:none;}
 .modal .stats{margin:6px 0 4px;}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;}
@@ -219,6 +220,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     <div class="result-title" id="resTitle"></div>
     <div class="result-sub" id="resSub"></div>
     <div class="solution hidden-el" id="resSolution"></div>
+    <div class="share-preview hidden-el" id="sharePreview"></div>
     <textarea class="share-box hidden-el" id="shareBox" readonly rows="3"></textarea>
     <div class="row" style="margin-top:18px">
       <button class="btn btn-primary" id="shareBtn">Share result</button>
@@ -858,8 +860,9 @@ if (typeof document !== 'undefined') (function () {
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const ok = await copyText(text);
-    showShareBox(text);
-    if (ok) toast('Copied');
+    $('shareBox').classList.add('hidden-el');
+    if (ok) { $('sharePreview').textContent = text; $('sharePreview').classList.remove('hidden-el'); toast('Copied'); }
+    else showShareBox(text); // couldn't copy: show a selectable box instead
   });
   $('toUnlimitedBtn').addEventListener('click', () => setTab('unlimited'));
 
