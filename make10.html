@@ -204,7 +204,6 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
         <label class="check"><input type="checkbox" data-group="ops" value="simple"><span class="box"></span>Simple</label>
         <label class="check"><input type="checkbox" data-group="ops" value="advanced"><span class="box"></span>Advanced</label>
       </div></div>
-      <div class="mode-note" id="modeNote"></div>
     </div>
   </div>
 
@@ -575,7 +574,6 @@ if (typeof document !== 'undefined') (function () {
     const locked = modeLocked();
     document.querySelectorAll('.checks input').forEach(c => { c.checked = c.value === S[c.dataset.group]; c.disabled = locked; });
     document.querySelectorAll('.checks').forEach(g => g.classList.toggle('locked', locked));
-    $('modeNote').textContent = locked ? 'Today\'s daily is done.' : '';
     $('board').classList.toggle('adv-on', S.m.adv);
     $('carriageMode').textContent = label(S);
   }
@@ -589,7 +587,7 @@ if (typeof document !== 'undefined') (function () {
       if (S.revealed) return;
       S.tokens = []; S.gap = null; S.active = true; renderExpr();
       if (solve(S.digits, S.m, S.hard)) feedback('');
-      else feedback('No answer with these settings. Try others, or a new carriage.', 'incorrect');
+      else feedback('No answer with these settings.', 'incorrect');
     }
     else if (S.active) { // switch mode mid-run: same clock, fresh expression
       S.tokens = []; S.gap = null; saveProgress(); renderExpr();
@@ -681,7 +679,7 @@ if (typeof document !== 'undefined') (function () {
     if (S.hard) {
       const nextIdx = S.digits.findIndex((_, k) => !usedIdx.has(k));
       if (nextIdx >= 0 && S.digits[nextIdx] === d) pushDigit(nextIdx);
-      else if (nextIdx >= 0) feedback('Hard: the next digit is ' + S.digits[nextIdx] + '.', 'info');
+      else if (nextIdx >= 0) feedback('Next digit: ' + S.digits[nextIdx], 'info');
       return;
     }
     const i = S.digits.findIndex((x, k) => x === d && !usedIdx.has(k));
