@@ -229,7 +229,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     <div class="stats">
       <div><div class="stat-num" data-stat="played">0</div><div class="stat-label">Played</div></div>
       <div><div class="stat-num" data-stat="streak">0</div><div class="stat-label">Streak</div></div>
-      <div><div class="stat-num" data-stat="max">0</div><div class="stat-label">Max streak</div></div>
+      <div><div class="stat-num" data-stat="max">0</div><div class="stat-label">Best streak</div></div>
       <div><div class="stat-num" data-stat="best">–</div><div class="stat-label">Best time</div></div>
     </div>
     <div class="next-in">Next carriage in <b data-stat="next">--:--:--</b></div>
@@ -258,7 +258,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     </div>
     <div class="streak-line hidden-el" id="unlimitedLine"><span>Solved <b id="sessSolved">0</b></span><span>Streak <b id="sessStreak">0</b></span><span>Best <b id="bestStreak">0</b></span></div>
     <div class="row" id="unlimitedBtns">
-      <button class="btn btn-secondary" id="skipBtn">New carriage</button>
+      <button class="btn btn-secondary" id="skipBtn">New</button>
       <button class="btn btn-secondary" id="revealBtn">Show answer</button>
     </div>
     <div class="row hidden-el" id="dailyBtns">
@@ -275,7 +275,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     <div class="stats">
       <div><div class="stat-num" data-stat="played">0</div><div class="stat-label">Played</div></div>
       <div><div class="stat-num" data-stat="streak">0</div><div class="stat-label">Streak</div></div>
-      <div><div class="stat-num" data-stat="max">0</div><div class="stat-label">Max streak</div></div>
+      <div><div class="stat-num" data-stat="max">0</div><div class="stat-label">Best streak</div></div>
       <div><div class="stat-num" data-stat="best">–</div><div class="stat-label">Best time</div></div>
     </div>
     <div class="next-in">Next carriage in <b data-stat="next">--:--:--</b></div>
@@ -575,7 +575,7 @@ if (typeof document !== 'undefined') (function () {
     const locked = modeLocked();
     document.querySelectorAll('.checks input').forEach(c => { c.checked = c.value === S[c.dataset.group]; c.disabled = locked; });
     document.querySelectorAll('.checks').forEach(g => g.classList.toggle('locked', locked));
-    $('modeNote').textContent = locked ? 'Today\'s daily is done.' : S.tab === 'daily' && S.active ? 'The clock keeps running if you switch.' : '';
+    $('modeNote').textContent = locked ? 'Today\'s daily is done.' : '';
     $('board').classList.toggle('adv-on', S.m.adv);
     $('carriageMode').textContent = label(S);
   }
