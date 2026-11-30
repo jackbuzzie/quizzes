@@ -74,7 +74,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 .check input:checked + .box::after{content:'';width:4px;height:7px;border:solid var(--on-text);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.5px,-1px);}
 .check:has(input:checked){color:var(--text);border-color:var(--muted);}
 .check:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;}
-.checks.locked .check{opacity:.5;cursor:not-allowed;}
+.checks.locked .check,.check.off{opacity:.5;cursor:not-allowed;}
 .mode-note{font-size:.8rem;color:var(--muted);line-height:1.5;}
 .mode-note:empty{display:none;}
 /* tiles */
@@ -233,6 +233,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
     <textarea class="share-box hidden-el" id="shareBox" readonly rows="3"></textarea>
     <div class="row" style="margin-top:18px">
       <button class="btn btn-primary" id="shareBtn">Share result</button>
+      <button class="btn btn-secondary" id="harderBtn">Go harder</button>
       <button class="btn btn-secondary" id="toUnlimitedBtn">Play unlimited</button>
     </div>
     <div class="divider"></div>
@@ -580,16 +581,31 @@ if (typeof document !== 'undefined') (function () {
   function feedback(msg, cls) { const f = $('feedback'); f.textContent = msg || ''; f.className = 'feedback' + (msg ? ' show ' + cls : ''); }
 
   // options
+  // difficulty ranks: higher is harder (Simple is harder than Advanced: fewer tools)
+  const DR = {easy: 0, normal: 1, hard: 2}, OR = {advanced: 0, simple: 1};
+  const ALL_SETTINGS = ['easy', 'normal', 'hard'].flatMap(d => ['simple', 'advanced'].map(o => ({diff: d, ops: o})));
+  function stricter(c, b) {
+    return DR[c.diff] >= DR[b.diff] && OR[c.ops] >= OR[b.ops] && (DR[c.diff] > DR[b.diff] || OR[c.ops] > OR[b.ops]);
+  }
+  function harderOptions(b) { return ALL_SETTINGS.filter(c => stricter(c, b) && solve(S.digits, modeOf(c), c.diff === 'hard')); }
+  function allowedNow(c) { // during a Go harder run, only stricter solvable settings
+    if (!(S.tab === 'daily' && S.active && S.base)) return true;
+    return harderOptions(S.base).some(x => x.diff === c.diff && x.ops === c.ops);
+  }
   function modeLocked() { return S.tab === 'daily' && !S.active && !!dailyRecord(); } // switchable mid-run; fixed once today's daily is done
   function renderOptions() {
     const locked = modeLocked();
-    document.querySelectorAll('.checks input').forEach(c => { c.checked = c.value === S[c.dataset.group]; c.disabled = locked; });
+    document.querySelectorAll('.checks input').forEach(c => {
+      c.checked = c.value === S[c.dataset.group];
+      c.disabled = locked || (!c.checked && !allowedNow({diff: S.diff, ops: S.ops, [c.dataset.group]: c.value}));
+      c.closest('.check').classList.toggle('off', c.disabled && !locked);
+    });
     document.querySelectorAll('.checks').forEach(g => g.classList.toggle('locked', locked));
     $('board').classList.toggle('adv-on', S.m.adv);
     $('carriageMode').textContent = label(S);
   }
   document.querySelectorAll('.checks input').forEach(c => c.addEventListener('change', () => {
-    if (!modeLocked()) { S[c.dataset.group] = c.value; store.set(c.dataset.group, c.value); }
+    if (!modeLocked() && allowedNow({diff: S.diff, ops: S.ops, [c.dataset.group]: c.value})) { S[c.dataset.group] = c.value; store.set(c.dataset.group, c.value); }
     onOptionsChanged(); // re-ticks exactly one box per group
   }));
   function onOptionsChanged() {
@@ -747,7 +763,7 @@ if (typeof document !== 'undefined') (function () {
   // daily results: {date: rec}, one per day; rec records the mode you finished in
   function dailyAll() { return store.get('daily3', {}); }
   function dailyRecord() { return dailyAll()[S.today] || null; }
-  function saveProgress() { store.set('progress', {date: S.today, start: S.start, tries: S.tries, diff: S.diff, ops: S.ops}); }
+  function saveProgress() { if (S.practice) return; store.set('progress', {date: S.today, start: S.start, tries: S.tries, diff: S.diff, ops: S.ops, base: S.base || null}); }
   function showDaily() {
     S.digits = dailyDigits(S.today);
     const n = dayNumber(S.today);
@@ -761,17 +777,17 @@ if (typeof document !== 'undefined') (function () {
     const rec = dailyRecord();
     const prog = store.get('progress', null);
     S.tokens = []; S.gap = null; feedback('');
-    if (rec) {
-      S.active = false; stopTimer();
+    if (prog && prog.date === S.today) {
+      // resume an in-progress run (refreshing doesn't reset the clock)
+      S.diff = prog.diff; S.ops = prog.ops; S.start = prog.start; S.tries = prog.tries; S.base = prog.base || null;
+      beginDailyBoard();
+    } else if (rec) {
+      S.active = false; stopTimer(); S.base = null;
       S.diff = rec.diff; S.ops = rec.ops;
       $('timer').textContent = rec.solved ? fmtTime(rec.time) : '–';
       $('dailyStart').classList.add('hidden-el');
       $('board').classList.add('hidden-el');
       showResult(rec);
-    } else if (prog && prog.date === S.today) {
-      // resume an in-progress daily (refreshing doesn't reset the clock)
-      S.diff = prog.diff; S.ops = prog.ops; S.start = prog.start; S.tries = prog.tries;
-      beginDailyBoard();
     } else {
       S.active = false; stopTimer(); $('timer').textContent = '0:00';
       $('dailyStart').classList.remove('hidden-el');
@@ -803,6 +819,16 @@ if (typeof document !== 'undefined') (function () {
   });
   function resetGiveUp() { const b = $('giveUpBtn'); clearTimeout(b._t); b.classList.remove('confirm'); b.textContent = 'Give up'; }
   function finishDaily(solved, elapsed, answer) {
+    if (!solved && (S.base || S.practice)) { // gave up on a harder or replay run: keep the earlier result
+      if (S.base) store.set('progress', null);
+      S.base = null; S.practice = false; S.active = false; stopTimer();
+      const prev = dailyRecord(); S.diff = prev.diff; S.ops = prev.ops;
+      $('timer').textContent = prev.solved ? fmtTime(prev.time) : '–';
+      $('board').classList.add('hidden-el');
+      showResult(prev); renderOptions(); renderStats();
+      return;
+    }
+    S.base = null;
     const rec = {solved, time: elapsed != null ? elapsed : Date.now() - S.start, tries: S.tries, diff: S.diff, ops: S.ops, digits: S.digits.join('')};
     if (answer) rec.answer = answer;
     const all = dailyAll(); all[S.today] = rec; store.set('daily3', all); store.set('progress', null);
@@ -813,6 +839,11 @@ if (typeof document !== 'undefined') (function () {
   }
   function showResult(rec) {
     const box = $('dailyResult'); box.classList.remove('hidden-el');
+    const canHarder = !rec.solved || harderOptions(rec).length > 0;
+    $('harderBtn').textContent = rec.solved ? 'Go harder' : 'Play anyway';
+    $('harderBtn').classList.toggle('hidden-el', !canHarder);
+    $('toUnlimitedBtn').classList.toggle('hidden-el', canHarder);
+    $('sharePreview').classList.add('hidden-el'); $('shareBox').classList.add('hidden-el');
     const modeTxt = label(rec);
     if (rec.solved) {
       $('resTitle').textContent = 'you made10';
@@ -874,6 +905,22 @@ if (typeof document !== 'undefined') (function () {
     else showShareBox(text); // couldn't copy: show a selectable box instead
   });
   $('toUnlimitedBtn').addEventListener('click', () => setTab('unlimited'));
+  // same carriage, stricter setting; the clock carries on from your solved time
+  $('harderBtn').addEventListener('click', () => {
+    const rec = dailyRecord(); if (!rec) return;
+    if (!rec.solved) { // replay after giving up; the result stays "gave up"
+      S.practice = true; S.base = null; S.start = Date.now(); S.tries = 0;
+      S.tokens = []; S.gap = null; feedback(''); beginDailyBoard();
+      return;
+    }
+    const opts = harderOptions(rec); if (!opts.length) return;
+    const next = opts.sort((a, b) => (DR[a.diff] + OR[a.ops]) - (DR[b.diff] + OR[b.ops]))[0];
+    S.base = {diff: rec.diff, ops: rec.ops};
+    S.diff = next.diff; S.ops = next.ops; store.set('diff', S.diff); store.set('ops', S.ops);
+    S.start = Date.now() - rec.time; S.tries = rec.tries || 0;
+    S.tokens = []; S.gap = null; feedback('');
+    saveProgress(); beginDailyBoard();
+  });
 
   // unlimited
   let unlimitedRnd = Math.random;
@@ -930,7 +977,13 @@ if (typeof document !== 'undefined') (function () {
     if (S.tab === 'daily') stopTimer();
     document.querySelectorAll('#digits .digit').forEach((b, i) => { b.style.setProperty('--i', i); b.classList.add('win'); b.disabled = true; });
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (S.tab === 'daily') {
+    if (S.tab === 'daily' && S.practice) {
+      setTimeout(() => {
+        S.practice = false; S.active = false;
+        $('board').classList.add('hidden-el'); $('timer').textContent = '–';
+        showResult(dailyRecord()); renderOptions(); toast('Solved');
+      }, reduce ? 300 : 1300);
+    } else if (S.tab === 'daily') {
       const answer = exprText();
       setTimeout(() => finishDaily(true, elapsed, answer), reduce ? 300 : 1300);
     } else {
@@ -944,7 +997,7 @@ if (typeof document !== 'undefined') (function () {
 
   // tabs / help / countdown
   function setTab(t) {
-    if (S.tab === 'daily' && S.active && t !== 'daily') { stopTimer(); S.active = false; } // progress is saved; clock keeps running in real time
+    if (S.tab === 'daily' && S.active && t !== 'daily') { stopTimer(); S.active = false; S.practice = false; } // progress is saved; clock keeps running in real time
     S.tab = t;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     if (t === 'daily') { S.diff = store.get('diff', S.diff); S.ops = store.get('ops', S.ops); showDaily(); }
