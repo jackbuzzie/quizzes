@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Northern Beaches Quiz</title>
+<meta name="description" content="Name all 20 Northern Beaches ocean beaches, north to south, against the clock.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizzes">
+<meta property="og:title" content="Northern Beaches Quiz: can you name every beach?">
+<meta property="og:description" content="Name all 20 Northern Beaches ocean beaches, north to south, against the clock.">
+<meta property="og:url" content="https://jackbuzzie.github.io/quizzes/northern_beaches_game.html">
+<meta property="og:image" content="https://jackbuzzie.github.io/quizzes/previews/beaches.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Northern Beaches Quiz: can you name every beach?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Northern Beaches Quiz: can you name every beach?">
+<meta name="twitter:description" content="Name all 20 Northern Beaches ocean beaches, north to south, against the clock.">
+<meta name="twitter:image" content="https://jackbuzzie.github.io/quizzes/previews/beaches.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌊</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -560,9 +575,11 @@ function lbEntries(){
   return e;
 }
 const lbPayload = () => JSON.stringify({name: lbName, run: lbRun, entries: lbEntries()});
-function lbQueueSave(){ if (!lbOn() || !lbName) return; clearTimeout(lbTimer); lbTimer = setTimeout(lbFlush, 1200); }
+// During play, save at most every 20 seconds; ending the game and leaving the page save straight away.
+const LB_EVERY = 20000;
+function lbQueueSave(){ if (!lbOn() || !lbName || lbTimer) return; lbTimer = setTimeout(() => { lbTimer = null; lbFlush().catch(() => {}); }, LB_EVERY); }
 function lbFlush(){
-  clearTimeout(lbTimer);
+  clearTimeout(lbTimer); lbTimer = null;
   if (!lbOn() || !lbName || !lbEntries().length) return Promise.resolve(null);
   if (lbWaiting) return lbWaiting;
   const p = lbChain.then(() => {
@@ -578,6 +595,13 @@ window.addEventListener('pagehide', () => {
   if (!(gameActive) || !lbOn() || !lbName || !lbEntries().length) return;
   try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
 });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden' || !(gameActive) || !lbOn() || !lbName || !lbEntries().length) return;
+  clearTimeout(lbTimer); lbTimer = null;
+  try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
+});
+let lbBadName = false;   // set when the leaderboard refuses a name
+const lbRank = (d, b) => d.ranks && d.ranks[b] ? `<b>#${d.ranks[b]}</b>` : '<span style="opacity:.6">not saved</span>';
 async function lbFetch(k, limit){
   const r = await fetch(`${LB_URL}?board=${encodeURIComponent(lbId(k))}&limit=${limit}`);
   const d = await r.json(); if (d.error) throw new Error(d.error); return d.rows;
@@ -611,7 +635,7 @@ async function lbAfterGame(){
   if (!entries.length) { msg.textContent = `Name some ${LB_UNIT} to get on the leaderboard.`; lbView('lbBoard', 10, 'overall'); return; }
   if (!lbName) {
     // Played without a name? Let them save the run now.
-    msg.textContent = 'Want this run on the leaderboard? Add your name:';
+    msg.textContent = lbBadName ? 'That name isn\'t allowed on the leaderboard. Try another:' : 'Want this run on the leaderboard? Add your name:';
     msg.insertAdjacentHTML('afterend', `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-primary" id="lbLateSave">Save</button></div>`);
     const late = document.getElementById('lbLateName');
     const go = () => {
@@ -630,9 +654,14 @@ async function lbAfterGame(){
   msg.textContent = `Saving your score as ${lbName}…`;
   try {
     const d = await lbFlush();
-    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} <b>#${d.ranks[x.board]}</b>`; }).join(' · ');
+    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} ${lbRank(d, x.board)}`; }).join(' · ');
     lbView('lbBoard', 10, 'overall');
   } catch (e) {
+    if (e.message === 'name') {
+      lbBadName = true; lbName = '';
+      try { localStorage.removeItem('trainLbName'); } catch (err) {}
+      lbAfterGame(); return;
+    }
     msg.innerHTML = 'Couldn\'t save your score. <button class="btn btn-secondary" id="lbRetry" style="width:auto;padding:5px 10px;margin-left:4px">Retry</button>';
     document.getElementById('lbRetry').onclick = lbAfterGame;
   }

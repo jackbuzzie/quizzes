@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>The Train Game 4.0</title>
+<meta name="description" content="Name every station on the Sydney train and metro network against the clock. Live leaderboards for every line.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quizzes">
+<meta property="og:title" content="The Train Game: can you name all 195 Sydney stations?">
+<meta property="og:description" content="Name every station on the Sydney train and metro network against the clock. Live leaderboards for every line.">
+<meta property="og:url" content="https://jackbuzzie.github.io/quizzes/train-game.html">
+<meta property="og:image" content="https://jackbuzzie.github.io/quizzes/previews/train.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Train Game: can you name all 195 Sydney stations?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Train Game: can you name all 195 Sydney stations?">
+<meta name="twitter:description" content="Name every station on the Sydney train and metro network against the clock. Live leaderboards for every line.">
+<meta name="twitter:image" content="https://jackbuzzie.github.io/quizzes/previews/train.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚆</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -382,7 +397,7 @@ function checkLines(){
     if(!lineDone[id]){
       if(lineStations[id].every(s=>found.has(norm(s.n)))){
         lineSeconds[id]=Math.floor((Date.now()-lineStart[id])/1000);document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);
-        lineDone[id]=true;document.getElementById('row'+id).classList.add('done');
+        lineDone[id]=true;document.getElementById('row'+id).classList.add('done');if(typeof lbFlush==='function'&&active)lbFlush().catch(()=>{});
         const h=document.getElementById('lbhead'+id);if(h)h.classList.add('done');
       }else allDone=false;
     }
@@ -593,15 +608,17 @@ try { lbPlayerName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
 const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 let lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
 const lbPayload = () => JSON.stringify({name: lbPlayerName, run: lbRun, entries: lbEntries(false)});
+// During play, save at most every 20 seconds (it sends whatever progress there is when it fires).
+// Finishing a line, ending the game and leaving the page all save straight away.
+const LB_EVERY = 20000;
 function lbQueueSave(){
-  if (!lbOn() || !lbPlayerName) return;
-  clearTimeout(lbTimer);
-  lbTimer = setTimeout(lbFlush, 1200);
+  if (!lbOn() || !lbPlayerName || lbTimer) return;
+  lbTimer = setTimeout(() => { lbTimer = null; lbFlush().catch(() => {}); }, LB_EVERY);
 }
 // Queues a save. Saves run one at a time and each sends the progress as it is when it starts,
 // so if one is already waiting to start, a new request just joins it.
 function lbFlush(){
-  clearTimeout(lbTimer);
+  clearTimeout(lbTimer); lbTimer = null;
   if (!lbOn() || !lbPlayerName || !found.size) return Promise.resolve(null);
   if (lbWaiting) return lbWaiting;
   const p = lbChain.then(() => {
@@ -620,14 +637,26 @@ window.addEventListener('pagehide', () => {
   if (!active || !lbOn() || !lbPlayerName || !found.size) return;
   try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
 });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden' || !active || !lbOn() || !lbPlayerName || !found.size) return;
+  clearTimeout(lbTimer); lbTimer = null;
+  try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
+});
+let lbBadName = false;   // set when the leaderboard refuses a name
+const lbRank = (d, b) => d.ranks && d.ranks[b] ? `<b>#${d.ranks[b]}</b>` : '<span style="opacity:.6">not saved</span>';
 async function lbSave(entries){
   const msg = document.getElementById('lbMsg');
   msg.textContent = `Saving your times as ${lbPlayerName}…`;
   try {
     const d = await lbFlush();
-    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} <b>#${d.ranks[x.board]}</b>`).join(' · ');
+    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} ${lbRank(d, x.board)}`).join(' · ');
     lbView('lbBoard', 10, entries[0].board);
   } catch (e) {
+    if (e.message === 'name') {
+      lbBadName = true; lbPlayerName = '';
+      try { localStorage.removeItem('trainLbName'); } catch (err) {}
+      lbAfterGame(true); return;
+    }
     msg.innerHTML = `Couldn't save your times. <button class="btn btn-ghost" id="lbRetry" style="width:auto;padding:5px 10px;margin-left:4px">Retry</button>`;
     document.getElementById('lbRetry').onclick = () => lbSave(entries);
   }
@@ -638,7 +667,7 @@ function lbAfterGame(complete){
   const entries = lbEntries(complete);
   let note;
   if (!entries.length) note = 'Name a station to get on the leaderboard.';
-  else if (!lbPlayerName) note = 'Want this run on the leaderboard? Add your name:';
+  else if (!lbPlayerName) note = lbBadName ? 'That name isn\'t allowed on the leaderboard. Try another:' : 'Want this run on the leaderboard? Add your name:';
   box.innerHTML = `<div class="lb-msg" id="lbMsg">${note || ''}</div>` +
     (entries.length && !lbPlayerName ? `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-hint" id="lbLateSave">Save</button></div>` : '') + '<div id="lbBoard"></div>';
   if (entries.length && lbPlayerName) lbSave(entries);
