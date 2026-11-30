@@ -110,8 +110,8 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 .key:hover{background:var(--key-hover);}
 .key:active:not(:disabled){transform:scale(.97);}
 .key.fn{font-size:.9rem;font-weight:600;color:var(--muted);}
-.key.key-back{background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;}
-.key.key-back:hover{filter:brightness(.95);}
+.key.key-back{background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;}
+.key.key-back:hover{filter:brightness(.97);}
 .key.key-back svg{width:26px;height:26px;}
 .key.key-clear{background:var(--bad-soft);color:var(--bad);}
 .key.key-clear:hover{filter:brightness(.97);}
@@ -252,7 +252,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
       <button class="key adv" data-k="^" aria-label="power">xʸ</button>
       <button class="key adv" data-k="r" aria-label="square root">√</button>
       <button class="key adv" data-k="!" aria-label="factorial">x!</button>
-      <button class="key fn key-back" data-k="back" aria-label="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 4.5h10.9A2.5 2.5 0 0 1 22 7v10a2.5 2.5 0 0 1-2.5 2.5H8.6a2 2 0 0 1-1.5-.7l-4.6-5.5a2 2 0 0 1 0-2.6l4.6-5.5a2 2 0 0 1 1.5-.7Z"/><path d="M11.5 9l6 6m0-6-6 6" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="key fn key-back" data-k="back" aria-label="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="bsx"><rect width="24" height="24" fill="#fff"/><path d="M11.5 9l6 6m0-6-6 6" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path fill="currentColor" mask="url(#bsx)" d="M8.6 4.5h10.9A2.5 2.5 0 0 1 22 7v10a2.5 2.5 0 0 1-2.5 2.5H8.6a2 2 0 0 1-1.5-.7l-4.6-5.5a2 2 0 0 1 0-2.6l4.6-5.5a2 2 0 0 1 1.5-.7Z"/></svg></button>
       <button class="key fn key-clear" data-k="clear">Clear</button>
     </div>
     <div class="streak-line hidden-el" id="unlimitedLine"><span>Solved <b id="sessSolved">0</b></span><span>Streak <b id="sessStreak">0</b></span><span>Best <b id="bestStreak">0</b></span></div>
