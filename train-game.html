@@ -40,7 +40,7 @@ h1{font-size:1.3em;font-weight:800;letter-spacing:-.02em;color:var(--ink);}
 .timer{font-size:1.4em;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;}
 .main{flex:1;position:relative;min-height:0;}
 .stage{position:absolute;inset:0;background:var(--map);}
-.panel{position:absolute;top:14px;left:18px;z-index:6;width:300px;max-height:calc(100% - 28px);
+.panel{position:absolute;top:14px;left:18px;z-index:6;width:300px;max-height:calc(100% - 48px);
   display:flex;flex-direction:column;gap:13px;padding:16px;overflow-y:auto;
   background:var(--card);
   border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 4px rgba(58,66,72,.08);}
@@ -85,8 +85,10 @@ input:disabled{opacity:.45;}
 .canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;}
 .canvas.glide{transition:transform .7s cubic-bezier(.25,.8,.25,1);}
 .canvas svg{display:block;}
-.mapcredit{position:absolute;right:66px;bottom:16px;z-index:5;max-width:400px;font-size:10px;line-height:1.35;color:rgba(58,66,72,.62);background:rgba(255,255,255,.72);padding:3px 7px;border-radius:5px;pointer-events:auto;}
+.mapcredit{position:fixed;left:0;right:0;bottom:0;z-index:7;height:20px;line-height:20px;padding:0 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:rgba(58,66,72,.62);background:rgba(236,236,230,.92);border-top:1px solid rgba(58,66,72,.08);}
 .mapcredit a{color:inherit;}
+.mapcredit .short{display:none;}
+.zoomctl{bottom:30px!important;}
 .zoomctl{position:absolute;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;gap:6px;}
 .zb{width:38px;height:38px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:1.15em;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(58,66,72,.1);}
 .zb.small{font-size:.55em;font-weight:800;}
@@ -106,7 +108,7 @@ input:disabled{opacity:.45;}
 .pill{padding:4px 11px;border-radius:6px;font-size:.68em;font-weight:800;color:#fff;}
 .modal{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(58,66,72,.4);}
 .modal.active{display:flex;}
-#reopenResults{display:none;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:8;
+#reopenResults{display:none;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:8;
   font-family:'Public Sans',sans-serif;font-weight:700;font-size:.82em;color:#fff;background:var(--accent);
   border:none;border-radius:99px;padding:11px 22px;cursor:pointer;box-shadow:0 2px 8px rgba(58,66,72,.18);}
 #reopenResults.show{display:block;}
@@ -219,10 +221,12 @@ input:disabled{opacity:.45;}
   .panel.open{max-height:72%;overflow-y:auto;}
   .panel.open > div:nth-child(3){display:block;}
   .panel.open .btn-row{display:flex;}
-  .zoomctl{bottom:calc(var(--panelH,0px) + var(--kb,0px) + 12px);right:10px;}
-  .mapcredit{left:10px;right:auto;bottom:calc(var(--panelH,0px) + var(--kb,0px) + 6px);max-width:55%;font-size:9px;}
+  .zoomctl{bottom:calc(var(--panelH,0px) + var(--kb,0px) + 28px)!important;right:10px;}
+  .mapcredit{bottom:calc(var(--panelH,0px) + var(--kb,0px));font-size:9.5px;height:18px;line-height:18px;}
+  .mapcredit .long{display:none;}
+  .mapcredit .short{display:inline;}
   .boxes{padding-bottom:calc(var(--panelH,0px) + 24px)!important;}
-  #reopenResults{bottom:calc(var(--panelH,0px) + 14px)!important;}
+  #reopenResults{bottom:calc(var(--panelH,0px) + 30px)!important;}
 }
 </style>
 </head>
@@ -260,7 +264,7 @@ input:disabled{opacity:.45;}
   <div class="stage">
     <div class="viewport" id="viewport"><div class="canvas" id="canvas"></div></div>
     <div class="boxes" id="boxes"></div>
-    <div class="mapcredit" id="mapcredit">Map: <a href="https://data.nsw.gov.au/data/dataset/2-network-maps" target="_blank" rel="noopener">Sydney Rail Network Map</a> &copy; Transport for NSW, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>, adapted for this game. Not affiliated with or endorsed by Transport for NSW.</div>
+    <div class="mapcredit" id="mapcredit"><span class="long">Map: <a href="https://data.nsw.gov.au/data/dataset/2-network-maps" target="_blank" rel="noopener">Sydney Rail Network Map</a> &copy; Transport for NSW, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>, adapted for this game. Not affiliated with or endorsed by Transport for NSW.</span><span class="short">Map &copy; <a href="https://data.nsw.gov.au/data/dataset/2-network-maps" target="_blank" rel="noopener">Transport for NSW</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted. Not affiliated with TfNSW.</span></div>
     <div class="zoomctl" id="zoomctl">
       <button class="zb" id="zin">+</button>
       <button class="zb" id="zout">&minus;</button>
