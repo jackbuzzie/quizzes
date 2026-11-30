@@ -871,7 +871,9 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
   const FONT = '600 13px "Public Sans", sans-serif', LH = 24, PAD = 9;
   const meas = document.createElement('canvas').getContext('2d');
   const textW = t => { meas.font = FONT; return Math.ceil(meas.measureText(t).width); };
-  const boxW = it => Math.max(30, textW(it.name) + PAD * 2);
+  // Wide enough for the full name and for the hint version (underscores, spaced .06em apart).
+  const boxW = it => { const h = it.name.replace(/[a-z0-9]/gi, '_');
+    return Math.max(30, textW(it.name), textW(h) + Math.ceil(h.length * 13 * .06)) + PAD * 2; };
   let style = C.style, view = 'map', lmap = null, lineState = null, lastFound = new Set();
   // Phones get the narrower, vertical diagram when the map has one.
   const narrowQ = matchMedia('(max-width:880px)'), isNarrow = () => !!C.lineNarrow && narrowQ.matches;
