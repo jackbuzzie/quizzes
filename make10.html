@@ -689,7 +689,7 @@ if (typeof document !== 'undefined') (function () {
     }
     clampCur();
     const last = S.tokens[S.cur - 1], after = S.tokens[S.cur];
-    if (((last && last.t === 'd') || (after && after.t === 'd')) && !S.m.join) { feedback('Joining digits is Easy only.', 'info'); return; }
+    if (((last && last.t === 'd') || (after && after.t === 'd')) && !S.m.join) { feedback('Switch to Easy to join digits.', 'info'); return; }
     const tok = {t: 'd', i, v: S.digits[i]};
     insertTok(tok);
     feedback(''); renderExpr();
