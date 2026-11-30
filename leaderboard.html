@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="Leaderboards: who knows Sydney best?">
 <meta name="twitter:description" content="Live leaderboards for The Train Game and every quiz.">
 <meta name="twitter:image" content="https://jackbuzzie.github.io/quizzes/previews/leaderboard.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>">
+<link rel="icon" href="icons/trophy.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/trophy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -65,6 +65,7 @@ th{font-size:.75rem;font-weight:600;color:var(--muted);text-align:left;padding:6
 th.r,td.r{text-align:right;}
 td{padding:11px 10px;border-top:1px solid var(--line);}
 td.rank{width:44px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;}
+tbody tr:nth-child(1) td.rank{color:#C9971C;}tbody tr:nth-child(2) td.rank{color:#9AA3A8;}tbody tr:nth-child(3) td.rank{color:#B0703A;}
 td.name{font-weight:600;max-width:0;width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 td.time{font-weight:800;font-variant-numeric:tabular-nums;}
 td.date{color:var(--muted);font-size:.85em;white-space:nowrap;}
@@ -117,7 +118,7 @@ const fmtDate = ms => { if (!ms) return '–'; const d = new Date(ms);
   return d.toLocaleDateString('en-AU', d.getFullYear() === new Date().getFullYear() ? {day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: 'numeric'}); };
 // Very dark board colours (the 'Overall' tabs) use the page's text colour instead, so they show in dark mode too.
 const isDark = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 70; };
-const medal = i => ['🥇','🥈','🥉'][i] || (i + 1);
+const medal = i => i + 1;
 let me = ''; try { me = (localStorage.getItem('trainLbName') || '').trim().toLowerCase(); } catch (e) {}
 
 const params = new URLSearchParams(location.search);
@@ -174,6 +175,6 @@ async function show(k){
 document.getElementById('refresh').onclick = () => show(current);
 show(current);
 </script>
-<script src="feedback.js" defer></script>
+<script src="site.js" defer></script>
 </body>
 </html>

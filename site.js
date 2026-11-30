@@ -1,7 +1,56 @@
-// Feedback box, shared by every page. Load with:
-//   <script src="feedback.js" data-accent="#F99D1C" defer></script>
-// and give the page a button with id="fbkBtn". Messages go to the Feedback tab of
-// the leaderboard sheet; the Apps Script also rate-limits.
+// Shared by every page. Load with:
+//   <script src="site.js" data-accent="#F99D1C" defer></script>
+//
+// 1. Feedback box: opens from any button with id="fbkBtn". Messages go to the
+//    Feedback tab of the leaderboard sheet; the Apps Script also rate-limits.
+// 2. tapTwice(button, message): in-page "are you sure?". The first tap shows the
+//    message and returns false; a second tap within 3 seconds returns true.
+// 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
+//    of Start with no name warns that the score won't be saved.
+
+// ── 2. Tap twice to confirm ──
+(function () {
+window.tapTwice = function (btn, message) {
+  if (btn._armed) { disarm(btn); return true; }
+  btn._armed = true;
+  const iconOnly = !!btn.querySelector('svg');
+  if (iconOnly) toast(message); else { btn._label = btn.textContent; btn.textContent = message; }
+  btn.classList.add('armed');
+  btn._t = setTimeout(() => disarm(btn), 3000);
+  return false;
+  function disarm(b) {
+    clearTimeout(b._t); b._armed = false; b.classList.remove('armed');
+    if (b._label !== undefined) { b.textContent = b._label; b._label = undefined; }
+  }
+};
+function toast(message) {
+  let t = document.getElementById('siteToast');
+  if (!t) { t = document.createElement('div'); t.id = 'siteToast'; t.className = 'site-toast'; document.body.appendChild(t); }
+  t.textContent = message; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3000);
+}
+})();
+
+// ── 3. Starting without a name ──
+(function () {
+  function init() {
+    const btn = document.getElementById('startBtn'), inp = document.getElementById('lbPlayer');
+    if (!btn || !inp) return;
+    const note = inp.parentElement.querySelector('.lb-note'), noteTxt = note ? note.textContent : '', btnTxt = btn.textContent;
+    let ok = false;
+    inp.addEventListener('input', () => { ok = false; btn.textContent = btnTxt; if (note) { note.textContent = noteTxt; note.classList.remove('warn'); } });
+    document.addEventListener('click', e => {
+      if (e.target !== btn || inp.value.trim() || ok) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      ok = true; btn.textContent = 'Play without saving';
+      if (note) { note.textContent = 'No name, so your score won\u2019t be saved.'; note.classList.add('warn'); }
+      inp.focus();
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+// ── 1. Feedback box ──
 (function () {
   const SUB = 'Questions, comments, concerns, ideas.';
   const URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
@@ -27,6 +76,11 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
 .fbk-close{background:transparent;color:#6c757d;border:1px solid rgba(0,0,0,.12);}
 .fbk-send{background:#1a1a1a;color:#fff;border:none;}
 .fbk-send:disabled{opacity:.5;}
+.lb-note.warn{color:#d2544a;font-weight:600;}
+.armed{border-color:#d2544a!important;color:#d2544a!important;}
+.site-toast{position:fixed;left:50%;top:calc(var(--hdrH,60px) + 10px);transform:translate(-50%,-6px);z-index:300;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;
+  background:#1a1a1a;color:#fff;font:600 .85rem 'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;}
+.site-toast.on{opacity:1;transform:translate(-50%,0);}
 @media (prefers-color-scheme:dark){
   .fbk{background:rgba(25,25,25,.8);}
   .fbk-c{background:#202020;color:#ebebeb;box-shadow:0 20px 60px rgba(0,0,0,.5);}
@@ -34,6 +88,7 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
   .fbk-c input,.fbk-c textarea,.fbk-close{border-color:rgba(255,255,255,.12);}
   .fbk-c input:focus,.fbk-c textarea:focus{border-color:rgba(255,255,255,.35);}
   .fbk-send{background:#ebebeb;color:#191919;}
+  .site-toast{background:#ebebeb;color:#191919;}
 }`;
 
   function init() {

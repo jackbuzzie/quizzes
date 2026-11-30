@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="The Train Game: can you name all 195 Sydney stations?">
 <meta name="twitter:description" content="Name every station on the Sydney train and metro network against the clock. Live leaderboards for every line.">
 <meta name="twitter:image" content="https://jackbuzzie.github.io/quizzes/previews/train.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚆</text></svg>">
+<link rel="icon" href="icons/train.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/train.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
@@ -361,7 +361,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
     <div><div class="plabel">Lines</div><div class="line-rows" id="lineRows"></div></div>
     <div class="btn-row">
       <button class="btn btn-hint" id="hintBtn" disabled style="display:none">Hint (<span id="hintCount">0</span> used)</button>
-      <button class="btn btn-danger" id="giveUpBtn" disabled>Give up, save &amp; reveal</button>
+      <button class="btn btn-danger" id="giveUpBtn" disabled>Give up</button>
       <button class="btn btn-ghost" id="resetBtn">Reset</button></div>
   </aside>
   <div class="stage">
@@ -544,11 +544,11 @@ function submit(){
   startClock();
   inp.value='';
   const st=matchStation(g);if(st)g=norm(st.n);
-  if(st&&found.has(g)){fb('incorrect','✓ Already revealed — '+st.n);return;}
+  if(st&&found.has(g)){fb('incorrect','Already found '+st.n);return;}
   if(st){found.add(g);lastFound=Date.now();st.L.forEach(id=>{if(!lineStart[id])lineStart[id]=lastFound;lineLast[id]=lastFound;});reveal(st,false);updateProgress();lbQueueSave();glideTo(st);
     const tag=st.L.length>1?' ('+st.L.join(' + ')+')':' ('+st.L[0]+')';
-    fb('correct','✓ '+st.n+tag);checkLines();}
-  else{fb('incorrect','✗ Not on the network');inp.classList.add('shake');
+    fb('correct',st.n+tag);checkLines();}
+  else{fb('incorrect','Not on the network');inp.classList.add('shake');
     setTimeout(()=>inp.classList.remove('shake'),300);}
 }
 function useHint(){
@@ -628,20 +628,20 @@ function howToSync(){}
 function start(){active=true;gameStarted=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
   document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;if(!timerOn){timerOn=true;startTimer();setInterval(howToSync,300);}howToSync();}
-function giveUp(){if(!active)return;if(!confirm('Give up? The remaining stations will be revealed. Your progress is already saved to the leaderboard.'))return;tick();active=false;
+function giveUp(){if(!active)return;if(!tapTwice(document.getElementById('giveUpBtn'),'Tap again to give up'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
 function win(){tick();active=false;endModal(true);}
 function endModal(complete){
   document.getElementById('guess').disabled=true;document.getElementById('hintBtn').disabled=true;document.getElementById('giveUpBtn').disabled=true;
   const sc=found.size,t=STATIONS.length,p=Math.round(sc/t*100);
-  document.getElementById('mTitle').textContent=complete?'🎉 Network complete!':'Revealed';
+  document.getElementById('mTitle').textContent=complete?'Complete':'Revealed';
   document.getElementById('mSub').textContent=fmt(seconds);
   document.getElementById('mScore').textContent=sc+' / '+t;
-  let m;if(complete&&hints===0)m='🌟 The entire Sydney network from memory. Legendary.';
-  else if(complete)m='🎉 All ten lines uncovered. Seriously impressive.';
-  else if(p>=70)m='💪 Deep network knowledge — so close!';
-  else if(p>=40)m='😊 Solid effort across the network.';
-  else m='🗺️ Plenty of network left to learn — try again!';
+  let m;if(complete)m='Every station.';
+  else if(complete)m='Every station.';
+  else if(p>=70)m='Most of the network.';
+  else if(p>=40)m='About half the network.';
+  else m='Plenty left to find.';
   document.getElementById('mMsg').textContent=m;
   const wrap=document.getElementById('mLines');wrap.innerHTML='';
   ORDER.forEach(id=>{
@@ -690,7 +690,7 @@ function setView(v){
 document.querySelectorAll('#viewtoggle button').forEach(b=>{
   b.onclick=()=>setView(b.dataset.view);
 });
-document.getElementById('resetBtn').onclick=()=>location.reload();
+document.getElementById('resetBtn').onclick=e=>{if(tapTwice(e.currentTarget,'Tap again to reset'))location.reload();};
 
 // ── Shared leaderboards (Google Sheets via Apps Script) ───────────────
 // One overall board plus one per line. Paste the Apps Script web app URL here.
@@ -700,7 +700,6 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const lbBoards = ['overall', ...ORDER];
 const lbLabel = b => b === 'overall' ? 'Overall' : b;
 const lbColor = b => b === 'overall' ? 'var(--ink)' : LINES[b].color;
-const lbTitle = b => b === 'overall' ? 'Whole network' : `${b} line`;
 const lbTotal = b => b === 'overall' ? STATIONS.length : lineStations[b].length;
 let lbMine = {};   // board -> id of the row this player just saved
 
@@ -835,7 +834,7 @@ function lbAfterGame(complete){
 }
 if (!lbOn()) document.getElementById('lbOpenBtn').style.display = 'none';
 document.getElementById('lbOpenBtn').addEventListener('click', e => {
-  if (active && !confirm('Leave this game? Your progress so far is saved to the leaderboard.')) e.preventDefault();
+  if (active && !tapTwice(e.currentTarget, 'Tap again to leave. Progress is saved.')) e.preventDefault();
 });
 // Name box on the start screen
 const lbPlayerIn = document.getElementById('lbPlayer');
@@ -875,18 +874,6 @@ lbView('lbStart', 3, 'overall');
   sync();
 })();
 </script>
-<script>
-// No name: ask once before starting, since the score won't be saved.
-(function(){const btn=document.getElementById('startBtn'),inp=document.getElementById('lbPlayer');if(!btn||!inp)return;
-  const note=inp.parentElement.querySelector('.lb-note'),noteTxt=note?note.textContent:'',btnTxt=btn.textContent;let ok=false;
-  function reset(){ok=false;btn.textContent=btnTxt;if(note){note.textContent=noteTxt;note.classList.remove('warn');}}
-  inp.addEventListener('input',reset);
-  document.addEventListener('click',e=>{if(e.target!==btn||inp.value.trim()||ok)return;
-    e.stopImmediatePropagation();e.preventDefault();ok=true;btn.textContent='Play without saving';
-    if(note){note.textContent='No name, so your score won’t be saved.';note.classList.add('warn');}inp.focus();},true);
-})();
-</script>
-<style>.lb-note.warn{color:#d2544a;font-weight:600;}</style>
-<script src="feedback.js" data-accent="#F99D1C" defer></script>
+<script src="site.js" data-accent="#F99D1C" defer></script>
 </body>
 </html>
