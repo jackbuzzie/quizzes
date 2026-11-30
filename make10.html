@@ -835,7 +835,7 @@ if (typeof document !== 'undefined') (function () {
   function shareText() {
     const rec = dailyRecord(); if (!rec) return '';
     return ['🔟 make10 #' + dayNumber(S.today),
-      [rec.solved ? fmtTime(rec.time) : 'Gave up', cap(rec.diff), cap(rec.ops)].join(' | '),
+      rec.solved ? [fmtTime(rec.time), cap(rec.diff), cap(rec.ops)].join(' | ') : 'Gave up',
       'https://jackbuzzie.github.io/quizzes/make10.html'].join('\n');
   }
   function showShareBox(text) {
