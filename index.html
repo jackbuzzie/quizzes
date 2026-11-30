@@ -24,190 +24,63 @@
     <style>
         :root {
             --bg: #f8f9fa;
-            --surface: #ffffff;
             --text: #1a1a1a;
-            --text-muted: #6c757d;
-            --border: rgba(0, 0, 0, 0.08);
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-            
-            /* Game Themes */
-            --train-color: #F99D1C;
-            --taylor-color: #9c80a6;
-            --mountains-color: #3f7894;
-            --beaches-color: #2b8fa3;
-            --make10-color: #2f3437;
+            --muted: #5f666d;
+            --train: #F99D1C;
+            --taylor: #9c80a6;
+            --mountains: #3f7894;
+            --beaches: #2b8fa3;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg);
+            background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 2rem;
+            padding: 3.5rem 2rem 4rem;
         }
+        .container { max-width: 860px; margin: 0 auto; }
+        header { margin-bottom: 2rem; }
+        header h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.035em; }
 
-        .container {
-            max-width: 900px;
-            width: 100%;
-            text-align: center;
-        }
-
-        header {
-            margin-bottom: 3.5rem;
-        }
-
-        header h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #1a1a1a 0%, #4a4a4a 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            font-weight: 500;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 2rem;
-        }
-
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .card.wide { grid-column: 1 / -1; }
-
-        @media (max-width: 720px) {
-            .grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
 
         .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 2.5rem;
-            text-decoration: none;
-            color: inherit;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            text-align: left;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--shadow);
+            display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
+            min-height: 150px; padding: 22px 24px;
+            border-radius: 18px; text-decoration: none; color: inherit;
+            transition: filter .15s;
         }
+        .card:hover { filter: brightness(.97); }
+        .card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+        .kind { font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .card h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 6px; }
+        .card p { font-size: .95rem; line-height: 1.5; color: var(--muted); max-width: 46ch; }
 
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 6px;
-        }
+        .card.make10 { background: #1f2326; color: #fff; }
+        .card.make10 .kind, .card.make10 p { color: rgba(255,255,255,.62); }
+        .card.make10:hover { filter: brightness(1.12); }
+        .card.train { background: rgba(249,157,28,.14); }
+        .card.mountains { background: rgba(63,120,148,.12); }
+        .card.beaches { background: rgba(43,143,163,.12); }
+        .card.taylor { background: rgba(156,128,166,.15); }
 
-        /* Train Game Card Specifics */
-        .card.train::before {
-            background: var(--train-color);
+        .tiles { display: flex; gap: 6px; flex-shrink: 0; }
+        .tiles span {
+            width: 40px; height: 50px; border-radius: 10px; background: #fff; color: #1a1a1a;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.35rem; border-top: 4px solid var(--train);
         }
-        .card.train .badge {
-            background: rgba(249, 157, 28, 0.1);
-            color: #d17b05;
-        }
-
-        /* Taylor Game Card Specifics */
-        .card.taylor::before {
-            background: var(--taylor-color);
-        }
-        .card.taylor .badge {
-            background: rgba(156, 128, 166, 0.1);
-            color: #765980;
-        }
-
-        /* Blue Mountains + Beaches Card Specifics */
-        .card.mountains::before { background: var(--mountains-color); }
-        .card.mountains .badge { background: rgba(63, 120, 148, 0.1); color: #2f5d73; }
-        .card.mountains .btn-play { color: var(--mountains-color); }
-        .card.beaches::before { background: var(--beaches-color); }
-        .card.beaches .badge { background: rgba(43, 143, 163, 0.1); color: #1f6e7e; }
-        .card.beaches .btn-play { color: var(--beaches-color); }
-        .card.make10::before { background: linear-gradient(90deg, var(--train-color) 0 50%, var(--make10-color) 50%); }
-        .card.make10 .badge { background: rgba(47, 52, 55, 0.08); color: var(--make10-color); }
-        .card.make10 .btn-play { color: var(--make10-color); }
-
-        .card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-            border-color: rgba(0, 0, 0, 0.15);
-        }
-
-        .badge {
-            padding: 0.4rem 0.8rem;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 1.5rem;
-        }
-
-        .card h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            line-height: 1.3;
-            margin-bottom: 0.75rem;
-            letter-spacing: -0.01em;
-        }
-
-        .card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            line-height: 1.5;
-            margin-bottom: 2rem;
-            flex-grow: 1;
-        }
-
-        .btn-play {
-            display: inline-flex;
-            align-items: center;
-            font-size: 0.95rem;
-            font-weight: 600;
-            gap: 0.5rem;
-            transition: transform 0.2s ease;
-        }
-
-        .card.train .btn-play { color: var(--train-color); }
-        .card.taylor .btn-play { color: var(--taylor-color); }
-
-        .card:hover .btn-play {
-            transform: translateX(4px);
-        }
-
-        .btn-play svg {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
-        }
+        .lines { display: flex; gap: 5px; flex-shrink: 0; }
+        .lines i { width: 12px; height: 12px; border-radius: 50%; }
 
         @media (max-width: 480px) {
-            body { padding: 1rem; }
-            header { margin-bottom: 2rem; }
+            body { padding: 2rem 1rem 3rem; }
             header h1 { font-size: 2rem; }
-            .card { padding: 1.5rem; }
+            .card { flex-direction: column; align-items: flex-start; min-height: 0; }
+            .tiles span { width: 34px; height: 44px; font-size: 1.15rem; }
         }
     </style>
 </head>
@@ -220,52 +93,44 @@
 
         <main class="grid">
             <a href="make10.html" class="card make10 wide">
-                <div class="badge">Numbers</div>
-                <h2>make10</h2>
-                <p>Use all four digits to make 10. New daily puzzle, or play unlimited.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                <div>
+                    <div class="kind">Numbers</div>
+                    <h2>make10</h2>
+                    <p>Use all four digits to make 10. New daily puzzle, or play unlimited.</p>
                 </div>
+                <div class="tiles" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
             </a>
 
             <a href="train-game.html" class="card train wide">
-                <div class="badge">Transport</div>
-                <h2>The Train Game</h2>
-                <p>How much do you love trains? Name every station across all 12 lines.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                <div>
+                    <div class="kind">Transport</div>
+                    <h2>The Train Game</h2>
+                    <p>How much do you love trains? Name every station across all 12 lines.</p>
                 </div>
+                <div class="lines" aria-hidden="true"><i style="background:#F99D1C"></i><i style="background:#0098CD"></i><i style="background:#F37021"></i><i style="background:#005AA3"></i><i style="background:#C4258F"></i><i style="background:#456CAA"></i><i style="background:#00954C"></i><i style="background:#D11F2F"></i><i style="background:#168388"></i></div>
             </a>
 
             <a href="blue_mountains_game.html" class="card mountains">
-                <div class="badge">Geography</div>
-                <h2>Blue Mountains Suburbs Quiz</h2>
-                <p>Name every suburb from the bottom of the Great Western Highway to the top.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                <div>
+                    <div class="kind">Geography</div>
+                    <h2>Blue Mountains Suburbs Quiz</h2>
+                    <p>Name every suburb from the bottom of the Great Western Highway to the top.</p>
                 </div>
             </a>
 
             <a href="northern_beaches_game.html" class="card beaches">
-                <div class="badge">Geography</div>
-                <h2>Northern Beaches Quiz</h2>
-                <p>Hit the coast! Name every major Northern Beaches ocean beach, north to south.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                <div>
+                    <div class="kind">Geography</div>
+                    <h2>Northern Beaches Quiz</h2>
+                    <p>Hit the coast! Name every major Northern Beaches ocean beach, north to south.</p>
                 </div>
             </a>
 
             <a href="taylor_discography_game.html" class="card taylor wide">
-                <div class="badge">Music</div>
-                <h2>Taylor Swift Discography Quiz</h2>
-                <p>Are you a true Swiftie? Name every track from all her studio albums.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                <div>
+                    <div class="kind">Music</div>
+                    <h2>Taylor Swift Discography Quiz</h2>
+                    <p>Are you a true Swiftie? Name every track from all her studio albums.</p>
                 </div>
             </a>
         </main>
