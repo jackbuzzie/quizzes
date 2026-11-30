@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Northern Beaches Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -157,6 +157,46 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .lb-name-in input:focus{outline:none;border-color:var(--theme,#3f7894);}
 .lb-name-top{margin:10px 0 16px;}
 .lb-note{font-size:.7em;color:var(--muted,#7f878b);text-align:center;margin-top:5px;}
+
+/* ── Phones: answer box pinned to the bottom ── */
+.sheet-toggle,.mini-prog{display:none;}
+@media (hover:none){ .tag:not(.guessed):not(.missed) .hint-btn{opacity:.75;width:22px;height:22px;top:4px;right:4px;font-size:11px;} .tag:not(.guessed):not(.missed){padding-right:30px;} }
+@media(max-width:880px){
+  body{padding-bottom:calc(var(--panelH,0px) + var(--kb,0px));}
+  .left-panel{position:fixed!important;top:auto!important;left:0;right:0;bottom:var(--kb,0px);z-index:30!important;max-height:none!important;
+    gap:8px!important;padding:10px 12px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
+    border-top:1px solid var(--border)!important;border-bottom:none!important;border-radius:14px 14px 0 0;
+    background:var(--surface,#fff)!important;box-shadow:0 -4px 18px rgba(30,40,45,.13);overflow:visible;}
+  .left-panel > div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .left-panel > div:first-child .panel-label{display:none;}
+  .left-panel > div:first-child input{flex:1;min-width:0;font-size:16px!important;padding:11px 12px;}
+  .left-panel > div:first-child > div:not(.panel-label){width:100%;margin-top:0!important;}
+  .left-panel .feedback{margin-top:0;padding:6px 10px;font-size:.78em;}
+  .left-panel > :not(:first-child){display:none!important;}
+  .left-panel.open{max-height:75%!important;overflow-y:auto;}
+  .left-panel.open > :not(:first-child){display:block!important;}
+  .left-panel.open > .btn-group{display:flex!important;}
+  .left-panel.open .album-summaries,.left-panel.open .summaries,.left-panel.open .legend,.left-panel.open .panel-label.lines-lbl{display:none!important;}
+  .mini-prog{display:inline-block;font-size:.78em;font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .sheet-toggle{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;font-family:inherit;font-weight:700;font-size:.8em;
+    color:var(--text);background:var(--surface,#fff);border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:8px;padding:10px 11px;cursor:pointer;}
+  .sheet-toggle .car{transition:transform .2s;display:inline-block;}
+  .left-panel.open .sheet-toggle .car{transform:rotate(180deg);}
+  #reopenResults{bottom:calc(var(--panelH,0px) + 14px)!important;}
+  header{flex-wrap:nowrap!important;gap:8px!important;padding:8px 10px!important;padding-top:max(8px,env(safe-area-inset-top))!important;}
+  .header-left{min-width:0;gap:8px!important;}
+  .header-left > div{min-width:0;}
+  .header-left > a{flex-shrink:0;width:32px!important;height:32px!important;}
+  .logo-icon,.subtitle,.timer-label,.global-timer-label,.lb-txt{display:none!important;}
+  header h1{font-size:1em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header > div:last-child{gap:8px!important;flex-shrink:0;}
+  .lb-open{padding:7px 9px!important;}
+  .timer,.global-timer{font-size:1.1em!important;}
+  .main,.right-panel{min-width:0;}
+  .app{grid-template-columns:minmax(0,1fr)!important;}
+  header,.app > *{min-width:0;}
+  html,body{overflow-x:hidden;}
+}
 </style>
 </head>
 <body>
@@ -167,7 +207,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="logo-icon">🌊</div>
     <div><h1>Northern Beaches Quiz</h1><div class="subtitle">North → South</div></div>
   </div>
-  <div style="display:flex;align-items:center;gap:16px"><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=beaches" title="View the leaderboards">🏆 Leaderboard</a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
+  <div style="display:flex;align-items:center;gap:16px"><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=beaches" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
 </header>
 <div class="main">
   <div class="left-panel">
@@ -611,6 +651,33 @@ async function lbAfterGame(){
     if ((gameActive) && !confirm('Leave this game? Your progress so far is saved to the leaderboard.')) e.preventDefault();
   });
   lbView('lbStart', 5, 'overall');
+})();
+
+// ── Phone layout helpers ──
+(function(){
+  const panel = document.querySelector('.left-panel');
+  const row = panel.firstElementChild;
+  const input = row.querySelector('input');
+  const mini = document.createElement('span'); mini.className = 'mini-prog';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sheet-toggle';
+  btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = 'Menu <span class="car">▴</span>';
+  input.after(mini, btn);
+  btn.addEventListener('click', () => btn.setAttribute('aria-expanded', panel.classList.toggle('open')));
+  const found = document.getElementById('totalScore'), left = document.getElementById('remaining');
+  const upd = () => { const f = +found.textContent || 0, l = +left.textContent || 0; mini.textContent = f + ' / ' + (f + l); };
+  new MutationObserver(upd).observe(found, {childList: true, characterData: true, subtree: true});
+  new MutationObserver(upd).observe(left, {childList: true, characterData: true, subtree: true});
+  upd();
+  const phone = () => window.innerWidth <= 880, root = document.documentElement;
+  function sync(){
+    const vv = window.visualViewport;
+    const kb = (phone() && vv) ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    root.style.setProperty('--kb', kb + 'px');
+    root.style.setProperty('--panelH', (phone() ? panel.offsetHeight : 0) + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(panel);
+  if (window.visualViewport) { visualViewport.addEventListener('resize', sync); visualViewport.addEventListener('scroll', sync); }
+  window.addEventListener('resize', sync); sync();
 })();
 </script>
 </body>
