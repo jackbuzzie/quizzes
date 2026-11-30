@@ -291,6 +291,12 @@ input[type=text]{border:1px solid var(--line)!important;border-radius:12px!impor
 .lb-tab.on{background:var(--text)!important;color:#fff!important;}
 .tag{border-radius:10px!important;}
 .mapcredit{background:rgba(248,249,250,.92)!important;}
+
+/* stop the page behind a pop-up from scrolling */
+html:has(.modal.active),html:has(.fbk.on){overflow:hidden;}
+body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
+.modal,.fbk{overscroll-behavior:contain;}
+.modal-content,.modal-c,.fbk-c{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -301,7 +307,7 @@ input[type=text]{border:1px solid var(--line)!important;border-radius:12px!impor
 
     <div class="roundels"><div class="roundel t">T</div><div class="roundel m">M</div></div>
     <div><h1>The Train Game</h1>
-      <div class="subtitle">195 stations · 12 lines</div></div></div>
+      <div class="subtitle">195 stations | 12 lines</div></div></div>
   <div style="display:flex;align-items:center;gap:4px">
     <button class="icon-btn" id="fbBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="ib-txt">Feedback</span></button>
     <button class="icon-btn" id="howToBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg><span class="ib-txt">How to play</span></button>
@@ -457,7 +463,7 @@ function buildUI(){
   const pl=document.getElementById('startPills');
   ORDER.forEach(id=>{
     const p=document.createElement('span');p.className='pill';
-    p.style.background=LINES[id].color;p.textContent=id+' · '+lineStations[id].length;
+    p.style.background=LINES[id].color;p.textContent=id+' | '+lineStations[id].length;
     pl.appendChild(p);
   });
 }
@@ -713,7 +719,7 @@ function lbView(elId, limit, board){
   board = board || lbSel[elId] || 'overall';
   lbSel[elId] = board;
   const tabs = lbBoards.map(b => `<button class="lb-tab${b === board ? ' on' : ''}" data-b="${b}" style="${b === board ? 'background:' + lbColor(b) : ''}">${lbLabel(b)}</button>`).join('');
-  box.innerHTML = `<div class="lb-title">Leaderboard · ${lbTitle(board)}</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
+  box.innerHTML = `<div class="lb-title">Leaderboard | ${lbTitle(board)}</div><div class="lb-tabs">${tabs}</div><div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
     `<a class="lb-all" href="leaderboard.html${board === 'overall' ? '' : '?board=' + board}">See the full leaderboard</a>`;
   box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
   lbFetch(board, limit)
@@ -782,7 +788,7 @@ async function lbSave(entries){
   msg.textContent = `Saving your times as ${lbPlayerName}…`;
   try {
     const d = await lbFlush();
-    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} ${lbRank(d, x.board)}`).join(' · ');
+    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} ${lbRank(d, x.board)}`).join(' | ');
     lbView('lbBoard', 10, entries[0].board);
   } catch (e) {
     if (e.message === 'name') {

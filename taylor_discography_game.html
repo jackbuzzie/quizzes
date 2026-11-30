@@ -553,7 +553,7 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
 }
 
 /* ── Narrow single column, like make10 ── */
-header.hs-hdr{background:transparent!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0;padding:14px 20px 10px!important;}
+header.hs-hdr{background:color-mix(in srgb,var(--hs-bg) 92%,transparent)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px);display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0;padding:14px 20px 10px!important;}
 .hs-hdr .hdr-side{display:flex;gap:2px;align-items:center;}
 .hs-hdr .hdr-side.right{justify-content:flex-end;}
 .hs-hdr .hdr-mid{text-align:center;min-width:0;}
@@ -573,6 +573,30 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
 .hs-help .modal-content p{color:var(--hs-muted);line-height:1.6;margin:8px 0 18px;}
 .hs-help .btn{width:100%;}
 @media(max-width:880px){header.hs-hdr{grid-template-columns:76px minmax(0,1fr) 76px;padding:12px 10px 8px!important;}.hs-hdr h1{font-size:1rem!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}}
+
+/* ── Feedback box ── */
+.fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);}
+.fbk.on{display:flex;}
+.fbk-c{position:relative;overflow:hidden;width:min(440px,100%);background:var(--hs-surface,var(--surface,#fff));color:var(--hs-text,var(--text,#1a1a1a));border-radius:20px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+.fbk-c::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:#8a6c95;}
+.fbk-c h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
+.fbk-sub{font-size:.85rem;color:var(--hs-muted,var(--muted,#6c757d));margin-bottom:14px;}
+.fbk-c input,.fbk-c textarea{display:block;width:100%;font:inherit;font-size:.92rem;padding:10px 12px;margin-bottom:8px;border:1px solid var(--hs-line,var(--line,rgba(0,0,0,.12)));border-radius:12px;background:transparent;color:inherit;}
+.fbk-c textarea{min-height:120px;resize:vertical;}
+.fbk-meta{display:flex;justify-content:flex-end;font-size:.72rem;color:var(--hs-muted,var(--muted,#6c757d));margin:-2px 0 10px;}
+.fbk-msg{min-height:1.2em;font-size:.82rem;font-weight:600;text-align:center;margin-bottom:10px;}
+.fbk-row{display:flex;gap:8px;}
+.fbk-row button{flex:1;font:inherit;font-weight:700;font-size:.9rem;padding:12px;border-radius:12px;cursor:pointer;}
+.fbk-close{background:transparent;color:var(--hs-muted,var(--muted,#6c757d));border:1px solid var(--hs-line,var(--line,rgba(0,0,0,.12)));}
+.fbk-send{background:var(--hs-text,var(--text,#1a1a1a));color:var(--hs-surface,var(--surface,#fff));border:none;}
+.fbk-send:disabled{opacity:.5;}
+@media (prefers-color-scheme:dark){.fbk{background:rgba(25,25,25,.8);}}
+
+/* stop the page behind a pop-up from scrolling */
+html:has(.modal.active),html:has(.fbk.on){overflow:hidden;}
+body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
+.modal,.fbk{overscroll-behavior:contain;}
+.modal-content,.modal-c,.fbk-c{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -582,7 +606,7 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
 <header class="hs-hdr">
   <div class="hdr-side"><a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div>
   <div class="hdr-mid"><h1>Taylor Swift Discography Quiz</h1><div class="hdr-time" id="globalTimer">0:00</div></div>
-  <div class="hdr-side right"><button class="icon-btn" id="hsHelpBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg><span class="ib-txt">How to play</span></button><a class="icon-btn" id="lbOpenBtn" href="leaderboard.html?game=taylor" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span class="ib-txt">Leaderboard</span></a></div>
+  <div class="hdr-side right"><button class="icon-btn" id="fbkBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="ib-txt">Feedback</span></button><button class="icon-btn" id="hsHelpBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg><span class="ib-txt">How to play</span></button><a class="icon-btn" id="lbOpenBtn" href="leaderboard.html?game=taylor" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span class="ib-txt">Leaderboard</span></a></div>
 </header>
 
     <div class="main">
@@ -661,27 +685,27 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
     // ── Album + track data ───────────────────────────────────────────────
     const albums = [
         {
-            key: "debut", name: "Taylor Swift", badge: "TS", meta: "Debut · 2006",
+            key: "debut", name: "Taylor Swift", badge: "TS", meta: "Debut | 2006",
             accent: "#4a9d6b", accentSoft: "#e7f3ec",
             tracks: ["Tim McGraw","Picture to Burn","Teardrops on My Guitar","A Place in This World","Cold as You","The Outside","Tied Together with a Smile","Stay Beautiful","Should've Said No","Mary's Song (Oh My My My)","Our Song","I'm Only Me When I'm with You","Invisible","A Perfectly Good Heart"]
         },
         {
-            key: "fearless", name: "Fearless", badge: "FL", meta: "2008 · Platinum + Vault",
+            key: "fearless", name: "Fearless", badge: "FL", meta: "2008 | Platinum + Vault",
             accent: "#c39a2e", accentSoft: "#f8f1dd",
             tracks: ["Fearless","Fifteen","Love Story","Hey Stephen","White Horse","You Belong with Me","Breathe","Tell Me Why","You're Not Sorry","The Way I Loved You","Forever & Always","The Best Day","Change","Jump Then Fall","Untouchable","Come In with the Rain","Superstar","The Other Side of the Door","Today Was a Fairytale","You All Over Me","Mr. Perfectly Fine","We Were Happy","That's When","Don't You","Bye Bye Baby"]
         },
         {
-            key: "speakNow", name: "Speak Now", badge: "SN", meta: "2010 · Deluxe + Vault",
+            key: "speakNow", name: "Speak Now", badge: "SN", meta: "2010 | Deluxe + Vault",
             accent: "#8a5fb0", accentSoft: "#f1eaf7",
             tracks: ["Mine","Sparks Fly","Back to December","Speak Now","Dear John","Mean","The Story of Us","Never Grow Up","Enchanted","Better Than Revenge","Innocent","Haunted","Last Kiss","Long Live","Ours","Superman","If This Was a Movie","Electric Touch","When Emma Falls in Love","I Can See You","Castles Crumbling","Foolish One","Timeless"]
         },
         {
-            key: "red", name: "Red", badge: "R", meta: "2012 · Deluxe + Vault",
+            key: "red", name: "Red", badge: "R", meta: "2012 | Deluxe + Vault",
             accent: "#c8392b", accentSoft: "#fae6e3",
             tracks: ["State of Grace","Red","Treacherous","I Knew You Were Trouble","All Too Well","22","I Almost Do","We Are Never Ever Getting Back Together","Stay Stay Stay","The Last Time","Holy Ground","Sad Beautiful Tragic","The Lucky One","Everything Has Changed","Starlight","Begin Again","The Moment I Knew","Come Back... Be Here","Girl at Home","Better Man","Nothing New","Babe","Message in a Bottle","I Bet You Think About Me","Forever Winter","Run","The Very First Night","All Too Well (10 Minute Version)"]
         },
         {
-            key: "i1989", name: "1989", badge: "89", meta: "2014 · Deluxe + Vault",
+            key: "i1989", name: "1989", badge: "89", meta: "2014 | Deluxe + Vault",
             accent: "#3a8fc4", accentSoft: "#e4f1f9",
             tracks: ["Welcome to New York","Blank Space","Style","Out of the Woods","All You Had to Do Was Stay","Shake It Off","I Wish You Would","Bad Blood","Wildest Dreams","How You Get the Girl","This Love","I Know Places","Clean","Wonderland","You Are in Love","New Romantics","Slut!","Say Don't Go","Now That We Don't Talk","Suburban Legends","Is It Over Now?"]
         },
@@ -696,22 +720,22 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
             tracks: ["I Forgot That You Existed","Cruel Summer","Lover","The Man","The Archer","I Think He Knows","Miss Americana & the Heartbreak Prince","Paper Rings","Cornelia Street","Death by a Thousand Cuts","London Boy","Soon You'll Get Better","False God","You Need to Calm Down","Afterglow","ME!","It's Nice to Have a Friend","Daylight"]
         },
         {
-            key: "folklore", name: "folklore", badge: "fk", meta: "2020 · Deluxe",
+            key: "folklore", name: "folklore", badge: "fk", meta: "2020 | Deluxe",
             accent: "#6f7c7a", accentSoft: "#ecefee",
             tracks: ["the 1","cardigan","the last great american dynasty","exile","my tears ricochet","mirrorball","seven","august","this is me trying","illicit affairs","invisible string","mad woman","epiphany","betty","peace","hoax","the lakes"]
         },
         {
-            key: "evermore", name: "evermore", badge: "ev", meta: "2020 · Deluxe",
+            key: "evermore", name: "evermore", badge: "ev", meta: "2020 | Deluxe",
             accent: "#b5651d", accentSoft: "#f7ebdd",
             tracks: ["willow","champagne problems","gold rush","'tis the damn season","tolerate it","no body, no crime","happiness","dorothea","coney island","ivy","cowboy like me","long story short","marjorie","closure","evermore","right where you left me","it's time to go"]
         },
         {
-            key: "midnights", name: "Midnights", badge: "M", meta: "2022 · 3am + extras",
+            key: "midnights", name: "Midnights", badge: "M", meta: "2022 | 3am + extras",
             accent: "#4753a6", accentSoft: "#e8eaf6",
             tracks: ["Lavender Haze","Maroon","Anti-Hero","Snow on the Beach","You're on Your Own, Kid","Midnight Rain","Question...?","Vigilante Shit","Bejeweled","Labyrinth","Karma","Sweet Nothing","Mastermind","The Great War","Bigger Than the Whole Sky","Paris","High Infidelity","Glitch","Would've, Could've, Should've","Dear Reader","Hits Different","You're Losing Me"]
         },
         {
-            key: "ttpd", name: "The Tortured Poets Department", badge: "TTPD", meta: "2024 · The Anthology",
+            key: "ttpd", name: "The Tortured Poets Department", badge: "TTPD", meta: "2024 | The Anthology",
             accent: "#8a7f6b", accentSoft: "#efece4",
             tracks: ["Fortnight","The Tortured Poets Department","My Boy Only Breaks His Favorite Toys","Down Bad","So Long, London","But Daddy I Love Him","Fresh Out the Slammer","Florida!!!","Guilty as Sin?","Who's Afraid of Little Old Me?","I Can Fix Him (No Really I Can)","loml","I Can Do It with a Broken Heart","The Smallest Man Who Ever Lived","The Alchemy","Clara Bow","The Black Dog","imgonnagetyouback","The Albatross","Chloe or Sam or Sophia or Marcus","How Did It End?","So High School","I Hate It Here","thanK you aIMee","I Look in People's Windows","The Prophecy","Cassandra","Peter","The Bolter","Robin","The Manuscript"]
         },
@@ -757,7 +781,7 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
     const fmt = s => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
 
     // ── Hint text ──────────────────────────────────────────────────────────
-    // level 0 hidden · level 1 all underscores · level 2+ reveal (level-1) letters
+    // level 0 hidden | level 1 all underscores | level 2+ reveal (level-1) letters
     function getHintText(title, level) {
         if (level <= 0) return title;
         const reveal = Math.max(0, level - 1);
@@ -823,7 +847,7 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
                     <div class="album-badge">${a.badge}</div>
                     <div class="album-header-info">
                         <div class="album-title">${a.name}</div>
-                        <div class="album-meta"><span id="hdrCount-${a.key}">0</span>/${a.tracks.length} · ${a.meta}</div>
+                        <div class="album-meta"><span id="hdrCount-${a.key}">0</span>/${a.tracks.length} | ${a.meta}</div>
                     </div>
                     <div class="album-timer" id="cardTimer-${a.key}">0:00</div>
                 </div>
@@ -980,7 +1004,7 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
         const score = guessed.size;
         const pct = Math.round(score / TOTAL * 100);
         document.getElementById('modalTitle').textContent = completed ? '🌟 Discography complete!' : 'Game Over';
-        document.getElementById('modalSub').textContent = `${fmt(globalSeconds)} · ${totalHints} hint${totalHints !== 1 ? 's' : ''} used`;
+        document.getElementById('modalSub').textContent = `${fmt(globalSeconds)} | ${totalHints} hint${totalHints !== 1 ? 's' : ''} used`;
         document.getElementById('finalScore').textContent = `${score} / ${TOTAL}`;
 
         let msg;
@@ -1104,7 +1128,7 @@ function lbView(elId, limit, k){
   k = k || lbSel[elId] || 'overall'; lbSel[elId] = k;
   const tabs = LB_BOARDS.length > 1 ? '<div class="lb-tabs">' + LB_BOARDS.map(b =>
     `<button class="lb-tab${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" style="${b.key === k ? 'background:' + b.color : ''}">${lbEsc(b.label)}</button>`).join('') + '</div>' : '';
-  box.innerHTML = `<div class="lb-title">Leaderboard · ${lbEsc(lbB(k).name)}</div>${tabs}<div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
+  box.innerHTML = `<div class="lb-title">Leaderboard | ${lbEsc(lbB(k).name)}</div>${tabs}<div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
     `<a class="lb-all" href="leaderboard.html?game=${LB_GAME}${k === 'overall' ? '' : '&board=' + k}">See the full leaderboard</a>`;
   box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
   lbFetch(k, limit).then(rows => { if (lbSel[elId] === k) box.querySelector('.lb-body').innerHTML = lbRows(rows, k); })
@@ -1138,7 +1162,7 @@ async function lbAfterGame(){
   msg.textContent = `Saving your score as ${lbName}…`;
   try {
     const d = await lbFlush();
-    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} ${lbRank(d, x.board)}`; }).join(' · ');
+    msg.innerHTML = `Saved for ${lbEsc(lbName)}! ` + entries.map(x => { const k = x.board.split('/')[1]; return `${lbEsc(lbB(k).label)} ${lbRank(d, x.board)}`; }).join(' | ');
     lbView('lbBoard', 10, 'overall');
   } catch (e) {
     if (e.message === 'name') {
@@ -1205,6 +1229,37 @@ b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('clic
 <div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every track across Taylor Swift's twelve studio albums — debut through <em>The Life of a Showgirl</em> — including the deluxe and From&nbsp;the&nbsp;Vault tracks. The clock starts on your first guess.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
 <script>
 (function(){const m=document.getElementById('hsHelp');document.getElementById('hsHelpBtn').addEventListener('click',()=>m.classList.add('active'));document.getElementById('hsHelpOk').addEventListener('click',()=>m.classList.remove('active'));m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('active');});})();
+</script>
+<div class="fbk" id="fbkBox" role="dialog" aria-modal="true" aria-labelledby="fbkTitle"><div class="fbk-c">
+  <h2 id="fbkTitle">Send feedback</h2><div class="fbk-sub">Bugs, mistakes, ideas.</div>
+  <input id="fbkName" maxlength="20" placeholder="Your name (optional)" autocomplete="off">
+  <textarea id="fbkText" maxlength="500" placeholder="What's on your mind?"></textarea>
+  <div class="fbk-meta"><span id="fbkCount">0/500</span></div>
+  <div class="fbk-msg" id="fbkMsg"></div>
+  <div class="fbk-row"><button class="fbk-close" id="fbkClose" type="button">Close</button><button class="fbk-send" id="fbkSend" type="button">Send</button></div></div></div>
+<script>
+// Feedback box: goes to the Feedback tab of the leaderboard sheet; the script rate-limits.
+(function(){const URL='https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec',PAGE='taylor_discography_game.html',GAP=120000,box=document.getElementById('fbkBox'),t=document.getElementById('fbkText'),
+  nm=document.getElementById('fbkName'),msg=document.getElementById('fbkMsg'),btn=document.getElementById('fbkSend');
+  const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);}catch(e){return null;}};
+  function cid(){let c=ls('fbCid')||'';if(!/^[a-z0-9]{6,40}$/i.test(c)){c=Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls('fbCid',c);}return c;}
+  function open(){box.classList.add('on');msg.textContent='';if(!nm.value)nm.value=ls('trainLbName')||'';t.focus();}
+  function close(){box.classList.remove('on');}
+  document.getElementById('fbkBtn').addEventListener('click',open);
+  document.getElementById('fbkClose').addEventListener('click',close);
+  box.addEventListener('pointerdown',e=>{if(e.target===box)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close();});
+  t.addEventListener('input',()=>{document.getElementById('fbkCount').textContent=t.value.length+'/500';});
+  btn.addEventListener('click',async()=>{const text=t.value.trim();if(text.length<3){msg.textContent='Write a bit more first.';return;}
+    if(Date.now()-(+ls('fbLast')||0)<GAP){msg.textContent='Thanks! Please wait a couple of minutes before sending another.';return;}
+    btn.disabled=true;msg.textContent='Sending…';
+    try{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'feedback',cid:cid(),page:PAGE,name:nm.value.trim().slice(0,20),text:text.slice(0,500)})});
+      const d=await r.json();
+      if(d.ok||d.error==='dup'){ls('fbLast',String(Date.now()));t.value='';document.getElementById('fbkCount').textContent='0/500';msg.textContent='Sent, thank you!';setTimeout(close,1400);}
+      else msg.textContent={slow:'Thanks! Please wait a couple of minutes before sending another.',busy:'Lots of feedback right now. Please try again later.',empty:'Write a bit more first.'}[d.error]||'Couldn\'t send. Please try again.';
+    }catch(e){msg.textContent='Couldn\'t send. Please try again.';}
+    btn.disabled=false;});
+})();
 </script>
 </body>
 </html>
