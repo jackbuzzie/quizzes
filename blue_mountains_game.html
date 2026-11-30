@@ -213,6 +213,8 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
   header,.app > *{min-width:0;}
   html,body{overflow-x:hidden;}
 }
+/* start pop-up sits below the header so Back and Leaderboard still work */
+.start-overlay{top:var(--hdrH,0px)!important;}
 </style>
 </head>
 <body>
@@ -669,6 +671,9 @@ async function lbAfterGame(){
   if (window.visualViewport) { visualViewport.addEventListener('resize', sync); visualViewport.addEventListener('scroll', sync); }
   window.addEventListener('resize', sync); sync();
 })();
+</script>
+<script>
+(function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
 </script>
 </body>
 </html>
