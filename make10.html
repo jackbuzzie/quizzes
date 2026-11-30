@@ -634,8 +634,7 @@ if (typeof document !== 'undefined') (function () {
     renderOptions();
     if (S.tab === 'unlimited') { // keep the same carriage; just clear the expression
       if (S.revealed) return;
-      // no hint about whether this carriage works with the new settings: if it doesn't, quietly deal a new one
-      if (!solve(S.digits, S.m, S.hard)) { newUnlimited(); return; }
+      // same carriage, and no hint about whether it works with the new settings
       S.tokens = []; S.cur = 0; S.active = true; feedback(''); renderExpr();
     }
     else if (S.active) { // switch mode mid-run: same clock, fresh expression
