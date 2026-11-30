@@ -349,7 +349,7 @@
     .era-dot { width: 14px; height: 14px; border-radius: 50%; }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 880px) {
+    @media all {
         header { padding: 12px 16px; }
         .main { grid-template-columns: 1fr; }
         .left-panel {
@@ -396,7 +396,7 @@
 /* ── Phones: answer box pinned to the bottom ── */
 .sheet-toggle,.mini-prog{display:none;}
 @media (hover:none){ .song-tag:not(.guessed):not(.missed) .hint-btn{opacity:.75;width:22px;height:22px;top:4px;right:4px;font-size:11px;} .song-tag:not(.guessed):not(.missed){padding-right:30px;} }
-@media(max-width:880px){
+@media all{
   body{padding-bottom:calc(var(--panelH,0px) + var(--kb,0px));}
   .left-panel{position:fixed!important;top:auto!important;left:0;right:0;bottom:var(--kb,0px);z-index:30!important;max-height:none!important;
     gap:8px!important;padding:10px 12px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
@@ -439,7 +439,7 @@
 .guess-wrap{display:flex;gap:6px;}
 .guess-wrap input{flex:1;min-width:0;}
 .guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
-@media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
+@media all{.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
 
 /* ── House style: matches the hub page ── */
 :root{--hs-bg:#f8f9fa;--hs-surface:#fff;--hs-text:#1a1a1a;--hs-muted:#6c757d;--hs-line:rgba(0,0,0,.08);--hs-key:#eceef0;
@@ -491,12 +491,12 @@ input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 
 .lb-tab.on{background:var(--hs-text)!important;color:#fff!important;}
 .lb-title{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:.82rem!important;}
 .sheet-toggle{border:1px solid var(--hs-line)!important;border-radius:12px!important;}
-@media(max-width:880px){.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
+@media all{.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
 .summary-count,.summary-timer{font-family:'Plus Jakarta Sans',sans-serif!important;font-variant-numeric:tabular-nums;}
 .song-tag:not(.guessed):not(.missed):not(.hinted),.tag:not(.guessed):not(.missed):not(.hinted){background:#f1f3f5!important;border-color:transparent!important;}
 .song-tag,.tag{border-radius:10px!important;}
 .legend,.next-box{padding:12px 14px!important;}
-@media(max-width:880px){.mv-svg{min-width:var(--mvminw,0px)!important;}}
+@media all{.mv-svg{min-width:var(--mvminw,0px)!important;}}
 
 /* one font everywhere (the old display fonts looked squashed) */
 body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
@@ -550,29 +550,38 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
   .mv-real{background:#202020;}
   .leaflet-control-zoom a,.leaflet-control-attribution{background:#2a2a2a!important;color:#ccc!important;}
 }
+
+/* ── Narrow single column, like make10 ── */
+.app{max-width:520px!important;margin:0 auto!important;}
+header.hs-hdr{background:transparent!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:80px minmax(0,1fr) 80px;align-items:center;gap:0;padding:16px 12px 8px!important;max-width:520px;margin:0 auto;}
+.hs-hdr .hdr-side{display:flex;gap:2px;align-items:center;}
+.hs-hdr .hdr-side.right{justify-content:flex-end;}
+.hs-hdr .hdr-mid{text-align:center;min-width:0;}
+.hs-hdr h1{font-size:1.2rem!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hs-hdr .hdr-time{font-size:.85rem;font-weight:700;color:var(--hs-muted);font-variant-numeric:tabular-nums;margin-top:2px;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:none;background:transparent;color:var(--hs-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0;}
+.icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn:hover{background:var(--hs-key);color:var(--hs-text);}
+.view-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+.view-row .mv-style{margin:0!important;}
+.right-panel:not(.mv-on) .view-row .mv-style{visibility:hidden;}
+.mv-toggle{display:inline-flex!important;}
+.mv-toggle button{font-size:.78rem!important;padding:6px 12px!important;}
+.mv-toggle button::before{content:none!important;}
+.left-panel{left:max(0px,calc(50% - 260px))!important;right:max(0px,calc(50% - 260px))!important;}
+.hs-help .modal-content{max-width:420px;text-align:left;}
+.hs-help .modal-content p{color:var(--hs-muted);line-height:1.6;margin:8px 0 18px;}
+.hs-help .btn{width:100%;}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app">
 
-<header>
-    <div class="header-left">
-        <a href="index.html" style="text-decoration: none; color: var(--text); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-weight: bold; font-size: 1.1em; box-shadow: 0 2px 8px rgba(40,30,20,0.06); transition: all 0.2s;" onmouseover="this.style.transform='translateX(-2px)'" onmouseout="this.style.transform='none'" title="Back to Arcade Home">←</a>
-        
-        <div class="logo-icon">🎵</div>
-        <div>
-            <h1>Taylor Swift Discography Quiz</h1>
-            <div class="subtitle">Studio Albums</div>
-        </div>
-    </div>
-    <div class="header-right" style="display:flex;align-items:center;gap:16px">
-        <a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=taylor" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a>
-        <div class="global-timer-wrap">
-            <div class="global-timer-label">Elapsed</div>
-            <div class="global-timer" id="globalTimer">0:00</div>
-        </div>
-    </div>
+<header class="hs-hdr">
+  <div class="hdr-side"><a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+  <div class="hdr-mid"><h1>Taylor Swift Discography Quiz</h1><div class="hdr-time" id="globalTimer">0:00</div></div>
+  <div class="hdr-side right"><a class="icon-btn" id="lbOpenBtn" href="leaderboard.html?game=taylor" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a><button class="icon-btn" id="hsHelpBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg></button></div>
 </header>
 
     <div class="main">
@@ -1171,7 +1180,7 @@ async function lbAfterGame(){
   new MutationObserver(upd).observe(found, {childList: true, characterData: true, subtree: true});
   new MutationObserver(upd).observe(left, {childList: true, characterData: true, subtree: true});
   upd();
-  const phone = () => window.innerWidth <= 880, root = document.documentElement;
+  const phone = () => true, root = document.documentElement;
   function sync(){
     const vv = window.visualViewport;
     const kb = (phone() && vv) ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
@@ -1191,6 +1200,10 @@ async function lbAfterGame(){
 (function(){const b=document.getElementById('submitBtn'),i=document.querySelector('.left-panel input[type=text]');if(!b||!i)return;
 const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');
 b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!i.disabled)i.focus();});})();
+</script>
+<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every track across Taylor Swift's twelve studio albums — debut through <em>The Life of a Showgirl</em> — including the deluxe and From&nbsp;the&nbsp;Vault tracks. The clock starts on your first guess.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
+<script>
+(function(){const m=document.getElementById('hsHelp');document.getElementById('hsHelpBtn').addEventListener('click',()=>m.classList.add('active'));document.getElementById('hsHelpOk').addEventListener('click',()=>m.classList.remove('active'));m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('active');});})();
 </script>
 </body>
 </html>

@@ -138,7 +138,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .start-card p{font-size:.86em;color:var(--muted);line-height:1.6;margin-bottom:22px;}
 .dots{display:flex;justify-content:center;gap:6px;margin-bottom:24px;}
 .dots div{width:14px;height:14px;border-radius:50%;}
-@media(max-width:880px){
+@media all{
   header{padding:12px 16px;}
   .main{grid-template-columns:1fr;}
   .left-panel{position:sticky;top:63px;border-right:none;border-bottom:1px solid var(--border);max-height:none;gap:12px;background:color-mix(in srgb,var(--bg) 95%,transparent);z-index:9;}
@@ -178,7 +178,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 /* ── Phones: answer box pinned to the bottom ── */
 .sheet-toggle,.mini-prog{display:none;}
 @media (hover:none){ .tag:not(.guessed):not(.missed) .hint-btn{opacity:.75;width:22px;height:22px;top:4px;right:4px;font-size:11px;} .tag:not(.guessed):not(.missed){padding-right:30px;} }
-@media(max-width:880px){
+@media all{
   body{padding-bottom:calc(var(--panelH,0px) + var(--kb,0px));}
   .left-panel{position:fixed!important;top:auto!important;left:0;right:0;bottom:var(--kb,0px);z-index:30!important;max-height:none!important;
     gap:8px!important;padding:10px 12px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
@@ -250,7 +250,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .mvh.found{border:1.3px solid var(--correct);background:var(--correct-soft);color:#1f6e45;}
 .mvh.missed{border:1.3px solid var(--miss);background:var(--miss-soft);color:var(--miss);}
 .mv-err{padding:40px;text-align:center;color:var(--muted);}
-@media(max-width:880px){
+@media all{
   .mv-stage{height:calc(100vh - 260px);height:calc(100dvh - var(--hdrH,60px) - var(--panelH,120px) - 40px);min-height:300px;border-radius:10px;}
   .mv-toggle button{font-size:0;padding:6px 9px;} .mv-toggle button::before{font-size:15px;}
   .mv-toggle button[data-v=map]::before{content:"🗺️";} .mv-toggle button[data-v=boxes]::before{content:"▦";}
@@ -260,7 +260,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .guess-wrap{display:flex;gap:6px;}
 .guess-wrap input{flex:1;min-width:0;}
 .guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
-@media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
+@media all{.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
 
 /* ── House style: matches the hub page ── */
 :root{--hs-bg:#f8f9fa;--hs-surface:#fff;--hs-text:#1a1a1a;--hs-muted:#6c757d;--hs-line:rgba(0,0,0,.08);--hs-key:#eceef0;
@@ -312,12 +312,12 @@ input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 
 .lb-tab.on{background:var(--hs-text)!important;color:#fff!important;}
 .lb-title{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:.82rem!important;}
 .sheet-toggle{border:1px solid var(--hs-line)!important;border-radius:12px!important;}
-@media(max-width:880px){.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
+@media all{.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
 .summary-count,.summary-timer{font-family:'Plus Jakarta Sans',sans-serif!important;font-variant-numeric:tabular-nums;}
 .song-tag:not(.guessed):not(.missed):not(.hinted),.tag:not(.guessed):not(.missed):not(.hinted){background:#f1f3f5!important;border-color:transparent!important;}
 .song-tag,.tag{border-radius:10px!important;}
 .legend,.next-box{padding:12px 14px!important;}
-@media(max-width:880px){.mv-svg{min-width:var(--mvminw,0px)!important;}}
+@media all{.mv-svg{min-width:var(--mvminw,0px)!important;}}
 
 /* one font everywhere (the old display fonts looked squashed) */
 body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
@@ -371,18 +371,37 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
   .mv-real{background:#202020;}
   .leaflet-control-zoom a,.leaflet-control-attribution{background:#2a2a2a!important;color:#ccc!important;}
 }
+
+/* ── Narrow single column, like make10 ── */
+.app{max-width:520px!important;margin:0 auto!important;}
+header.hs-hdr{background:transparent!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:80px minmax(0,1fr) 80px;align-items:center;gap:0;padding:16px 12px 8px!important;max-width:520px;margin:0 auto;}
+.hs-hdr .hdr-side{display:flex;gap:2px;align-items:center;}
+.hs-hdr .hdr-side.right{justify-content:flex-end;}
+.hs-hdr .hdr-mid{text-align:center;min-width:0;}
+.hs-hdr h1{font-size:1.2rem!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hs-hdr .hdr-time{font-size:.85rem;font-weight:700;color:var(--hs-muted);font-variant-numeric:tabular-nums;margin-top:2px;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:none;background:transparent;color:var(--hs-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0;}
+.icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.icon-btn:hover{background:var(--hs-key);color:var(--hs-text);}
+.view-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+.view-row .mv-style{margin:0!important;}
+.right-panel:not(.mv-on) .view-row .mv-style{visibility:hidden;}
+.mv-toggle{display:inline-flex!important;}
+.mv-toggle button{font-size:.78rem!important;padding:6px 12px!important;}
+.mv-toggle button::before{content:none!important;}
+.left-panel{left:max(0px,calc(50% - 260px))!important;right:max(0px,calc(50% - 260px))!important;}
+.hs-help .modal-content{max-width:420px;text-align:left;}
+.hs-help .modal-content p{color:var(--hs-muted);line-height:1.6;margin:8px 0 18px;}
+.hs-help .btn{width:100%;}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app">
-<header>
-  <div class="header-left">
-    <a href="index.html" class="back" title="Back to Arcade Home">←</a>
-    <div class="logo-icon">🏔️</div>
-    <div><h1>Blue Mountains Suburbs Quiz</h1><div class="subtitle">East → West</div></div>
-  </div>
-  <div style="display:flex;align-items:center;gap:16px"><div class="mv-toggle"><button data-v="map" class="on">Map</button><button data-v="boxes">Boxes</button></div><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=mountains" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
+<header class="hs-hdr">
+  <div class="hdr-side"><a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+  <div class="hdr-mid"><h1>Blue Mountains Suburbs Quiz</h1><div class="hdr-time" id="globalTimer">0:00</div></div>
+  <div class="hdr-side right"><a class="icon-btn" id="lbOpenBtn" href="leaderboard.html?game=mountains" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a><button class="icon-btn" id="hsHelpBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg></button></div>
 </header>
 <div class="main">
   <div class="left-panel">
@@ -408,7 +427,8 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
     <div class="legend">Hover a tile and press <b>?</b> for a hint.</div>
   </div>
   <div class="right-panel">
-    <div class="mv"><div class="mv-style">Map style: <button data-s="line" class="on">Line diagram</button><button data-s="real">Real map</button></div><div class="mv-stage" id="mvStage"></div></div>
+    <div class="view-row"><div class="mv-toggle"><button data-v="map" class="on">Map</button><button data-v="boxes">Boxes</button></div><div class="mv-style"><button data-s="line" class="on">Diagram</button><button data-s="real">Street map</button></div></div>
+    <div class="mv"><div class="mv-stage" id="mvStage"></div></div>
     <div class="route-head"><span>East · Sydney side</span><div class="arrow"></div><span>West</span></div>
     <div class="groups" id="groups"></div>
   </div>
@@ -818,7 +838,7 @@ async function lbAfterGame(){
   new MutationObserver(upd).observe(found, {childList: true, characterData: true, subtree: true});
   new MutationObserver(upd).observe(left, {childList: true, characterData: true, subtree: true});
   upd();
-  const phone = () => window.innerWidth <= 880, root = document.documentElement;
+  const phone = () => true, root = document.documentElement;
   function sync(){
     const vv = window.visualViewport;
     const kb = (phone() && vv) ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
@@ -834,7 +854,7 @@ async function lbAfterGame(){
 (function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
 </script>
 <script>
-const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [1200, 640], "minW": 980, "minH": 520, "startScroll": "right", "waypoints": [[1090, 540], [650, 540], [490, 380], [310, 380], [260, 330], [260, 95]], "obst": [[1098, 528, 95, 24], [150, 30, 100, 22], [780, 580, 240, 20]], "decor": "<path d=\"M-2000 900 L-2000 330 L0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L3200 520 L3200 900Z\" fill=\"#3f7894\" opacity=\".06\"/><text x=\"1104\" y=\"545\" class=\"mv-cap\">&#8594; Sydney</text><text x=\"245\" y=\"46\" text-anchor=\"end\" class=\"mv-cap\">Lithgow &#8593;</text><text x=\"900\" y=\"594\" text-anchor=\"middle\" class=\"mv-cap mv-road\">Great Western Highway</text>"}, "real": {"route": true, "pad": 0.18}};
+const MAPV = {"color": "#3f7894", "prefer": "lr", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [430, 1180], "fitWidth": true, "maxW": 470, "startScroll": "bottom", "waypoints": [[262, 1110], [262, 770], [178, 650], [178, 430], [226, 360], [226, 70]], "obst": [[232, 1130, 90, 24], [200, 20, 110, 24]], "decor": "<text x=\"262\" y=\"1150\" text-anchor=\"middle\" class=\"mv-cap\">Sydney &#8595;</text><text x=\"226\" y=\"40\" text-anchor=\"middle\" class=\"mv-cap\">Lithgow &#8593;</text>"}, "real": {"route": true, "pad": 0.18}};
 // ── Map view (line diagram or real map) ─────────────────────────────
 // Labels mirror the board's tiles, so the game logic is untouched: when a tile is
 // guessed, hinted or revealed, its label on the map updates to match.
@@ -867,6 +887,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
       const { w, h } = sizes[i];
       const dirs = C.prefer === 'left'
         ? ['l', 'lu', 'ld', 'r']
+        : C.prefer === 'lr' ? (i % 2 ? ['r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['l', 'r', 'ul', 'dl', 'ur', 'dr'])
         : (i % 2 ? ['u', 'd', 'r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['d', 'u', 'r', 'l', 'dr', 'ur', 'dl', 'ul']);
       const at = (d, g) => {
         const r = { w, h, d, g };
@@ -1017,7 +1038,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     view = v; panel.classList.toggle('mv-on', v === 'map');
     document.querySelectorAll('.mv-toggle button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     if (v === 'map' && lmap) setTimeout(() => { lmap.invalidateSize(); layoutReal(); }, 0);
-    if (v === 'map' && lineState && C.line.startScroll === 'right' && !lineState.scrolled) requestAnimationFrame(() => { stage.scrollLeft = stage.scrollWidth; lineState.scrolled = true; });
+    if (v === 'map' && lineState && C.line.startScroll && !lineState.scrolled) requestAnimationFrame(() => { if (C.line.startScroll === 'right') stage.scrollLeft = stage.scrollWidth; else stage.scrollTop = stage.scrollHeight; lineState.scrolled = true; });
   }
   document.querySelectorAll('.mv-toggle button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   document.querySelectorAll('.mv-style button').forEach(b => b.addEventListener('click', () => {
@@ -1033,6 +1054,10 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
 (function(){const b=document.getElementById('submitBtn'),i=document.querySelector('.left-panel input[type=text]');if(!b||!i)return;
 const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');
 b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!i.disabled)i.focus();});})();
+</script>
+<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every Blue Mountains suburb, from the foot of the range to the top. Guess in any order; the board fills in from east to west. The clock starts on your first guess.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
+<script>
+(function(){const m=document.getElementById('hsHelp');document.getElementById('hsHelpBtn').addEventListener('click',()=>m.classList.add('active'));document.getElementById('hsHelpOk').addEventListener('click',()=>m.classList.remove('active'));m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('active');});})();
 </script>
 </body>
 </html>
