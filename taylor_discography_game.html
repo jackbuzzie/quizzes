@@ -350,7 +350,7 @@
     .era-dot { width: 14px; height: 14px; border-radius: 50%; }
 
     /* ── RESPONSIVE ── */
-    @media all {
+    @media(max-width:880px) {
         header { padding: 12px 16px; }
         .main { grid-template-columns: 1fr; }
         .left-panel {
@@ -397,7 +397,7 @@
 /* ── Phones: answer box pinned to the bottom ── */
 .sheet-toggle,.mini-prog{display:none;}
 @media (hover:none){ .song-tag:not(.guessed):not(.missed) .hint-btn{opacity:.75;width:22px;height:22px;top:4px;right:4px;font-size:11px;} .song-tag:not(.guessed):not(.missed){padding-right:30px;} }
-@media all{
+@media(max-width:880px){
   body{padding-bottom:calc(var(--panelH,0px) + var(--kb,0px));}
   .left-panel{position:fixed!important;top:auto!important;left:0;right:0;bottom:var(--kb,0px);z-index:30!important;max-height:none!important;
     gap:8px!important;padding:10px 12px!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important;
@@ -440,7 +440,7 @@
 .guess-wrap{display:flex;gap:6px;}
 .guess-wrap input{flex:1;min-width:0;}
 .guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
-@media all{.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
+@media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
 
 /* ── House style: matches the hub page ── */
 :root{--hs-bg:#f8f9fa;--hs-surface:#fff;--hs-text:#1a1a1a;--hs-muted:#6c757d;--hs-line:rgba(0,0,0,.08);--hs-key:#eceef0;
@@ -492,12 +492,12 @@ input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 
 .lb-tab.on{background:var(--hs-text)!important;color:#fff!important;}
 .lb-title{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:.82rem!important;}
 .sheet-toggle{border:1px solid var(--hs-line)!important;border-radius:12px!important;}
-@media all{.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
+@media(max-width:880px){.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
 .summary-count,.summary-timer{font-family:'Plus Jakarta Sans',sans-serif!important;font-variant-numeric:tabular-nums;}
 .song-tag:not(.guessed):not(.missed):not(.hinted),.tag:not(.guessed):not(.missed):not(.hinted){background:#f1f3f5!important;border-color:transparent!important;}
 .song-tag,.tag{border-radius:10px!important;}
 .legend,.next-box{padding:12px 14px!important;}
-@media all{.mv-svg{min-width:var(--mvminw,0px)!important;}}
+@media(max-width:880px){.mv-svg{min-width:var(--mvminw,0px)!important;}}
 
 /* one font everywhere (the old display fonts looked squashed) */
 body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
@@ -553,8 +553,7 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
 }
 
 /* ── Narrow single column, like make10 ── */
-.app{max-width:520px!important;margin:0 auto!important;}
-header.hs-hdr{background:transparent!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:80px minmax(0,1fr) 80px;align-items:center;gap:0;padding:16px 12px 8px!important;max-width:520px;margin:0 auto;}
+header.hs-hdr{background:transparent!important;backdrop-filter:none!important;display:grid!important;grid-template-columns:120px minmax(0,1fr) 120px;align-items:center;gap:0;padding:14px 20px 10px!important;}
 .hs-hdr .hdr-side{display:flex;gap:2px;align-items:center;}
 .hs-hdr .hdr-side.right{justify-content:flex-end;}
 .hs-hdr .hdr-mid{text-align:center;min-width:0;}
@@ -568,11 +567,10 @@ header.hs-hdr{background:transparent!important;backdrop-filter:none!important;di
 .right-panel:not(.mv-on) .view-row .mv-style{visibility:hidden;}
 .mv-toggle{display:inline-flex!important;}
 .mv-toggle button{font-size:.78rem!important;padding:6px 12px!important;}
-.mv-toggle button::before{content:none!important;}
-.left-panel{left:max(0px,calc(50% - 260px))!important;right:max(0px,calc(50% - 260px))!important;}
 .hs-help .modal-content{max-width:420px;text-align:left;}
 .hs-help .modal-content p{color:var(--hs-muted);line-height:1.6;margin:8px 0 18px;}
 .hs-help .btn{width:100%;}
+@media(max-width:880px){header.hs-hdr{grid-template-columns:76px minmax(0,1fr) 76px;padding:12px 10px 8px!important;}.hs-hdr h1{font-size:1rem!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -1181,7 +1179,7 @@ async function lbAfterGame(){
   new MutationObserver(upd).observe(found, {childList: true, characterData: true, subtree: true});
   new MutationObserver(upd).observe(left, {childList: true, characterData: true, subtree: true});
   upd();
-  const phone = () => true, root = document.documentElement;
+  const phone = () => window.innerWidth <= 880, root = document.documentElement;
   function sync(){
     const vv = window.visualViewport;
     const kb = (phone() && vv) ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
