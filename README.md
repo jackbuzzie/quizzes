@@ -40,7 +40,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 
 ## Tech
 
-Each quiz is a single self-contained HTML file using vanilla JavaScript, inline SVG, and CSS. There are no frameworks or build step; `index.html` is the hub page.
+Each quiz is a single self-contained HTML file using vanilla JavaScript, inline SVG, and CSS. The only shared file is `feedback.js`, the feedback box used on every page. There are no frameworks or build step; `index.html` is the hub page.
 
 It's a personal side project. The Train Game went through several versions (1.0 → 4.0), growing from a plain list into a full interactive network map.
 

@@ -7,7 +7,7 @@
 <title>Blue Mountains Suburbs Quiz</title>
 <meta name="description" content="Name all 18 Blue Mountains suburbs along the Great Western Highway, against the clock.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Quizzes">
+<meta property="og:site_name" content="jackbuzzie's quizzes">
 <meta property="og:title" content="Blue Mountains Quiz: can you name every suburb?">
 <meta property="og:description" content="Name all 18 Blue Mountains suburbs along the Great Western Highway, against the clock.">
 <meta property="og:url" content="https://jackbuzzie.github.io/quizzes/blue_mountains_game.html">
@@ -395,29 +395,15 @@ header.hs-hdr{background:color-mix(in srgb,var(--hs-bg) 92%,transparent)!importa
 .hs-help .btn{width:100%;}
 @media(max-width:880px){header.hs-hdr{grid-template-columns:76px minmax(0,1fr) 76px;padding:12px 10px 8px!important;}.hs-hdr h1{font-size:1rem!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}}
 
-/* ── Feedback box ── */
-.fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);}
-.fbk.on{display:flex;}
-.fbk-c{position:relative;overflow:hidden;width:min(440px,100%);background:var(--hs-surface,var(--surface,#fff));color:var(--hs-text,var(--text,#1a1a1a));border-radius:20px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
-.fbk-c::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:#3f7894;}
-.fbk-c h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px;}
-.fbk-sub{font-size:.85rem;color:var(--hs-muted,var(--muted,#6c757d));margin-bottom:14px;}
-.fbk-c input,.fbk-c textarea{display:block;width:100%;font:inherit;font-size:.92rem;padding:10px 12px;margin-bottom:8px;border:1px solid var(--hs-line,var(--line,rgba(0,0,0,.12)));border-radius:12px;background:transparent;color:inherit;}
-.fbk-c textarea{min-height:120px;resize:vertical;}
-.fbk-meta{display:flex;justify-content:flex-end;font-size:.72rem;color:var(--hs-muted,var(--muted,#6c757d));margin:-2px 0 10px;}
-.fbk-msg{min-height:1.2em;font-size:.82rem;font-weight:600;text-align:center;margin-bottom:10px;}
-.fbk-row{display:flex;gap:8px;}
-.fbk-row button{flex:1;font:inherit;font-weight:700;font-size:.9rem;padding:12px;border-radius:12px;cursor:pointer;}
-.fbk-close{background:transparent;color:var(--hs-muted,var(--muted,#6c757d));border:1px solid var(--hs-line,var(--line,rgba(0,0,0,.12)));}
-.fbk-send{background:var(--hs-text,var(--text,#1a1a1a));color:var(--hs-surface,var(--surface,#fff));border:none;}
-.fbk-send:disabled{opacity:.5;}
-@media (prefers-color-scheme:dark){.fbk{background:rgba(25,25,25,.8);}}
 
 /* stop the page behind a pop-up from scrolling */
 html:has(.modal.active),html:has(.fbk.on){overflow:hidden;}
 body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 .modal,.fbk{overscroll-behavior:contain;}
 .modal-content,.modal-c,.fbk-c{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;}
+/* tiles and map labels: tap for a hint, no text selection on double-click */
+.tag,.song-tag,.mv-stage,.mvl,.mvh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
+.tag:not(.guessed):not(.missed),.song-tag:not(.guessed):not(.missed){cursor:pointer;}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -443,13 +429,12 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
         <div class="score-card hints"><div class="score-card-label">Hints Used</div><div class="score-card-num" id="hintCount">0</div></div>
       </div>
     </div>
-    <div class="next-box" id="nextBox"></div>
     <div class="btn-group">
       <button class="btn btn-primary" id="submitBtn">Submit</button>
       <button class="btn btn-danger" id="giveUpBtn">Give up, save &amp; reveal</button>
       <button class="btn btn-secondary" id="resetBtn">Reset Quiz</button>
     </div>
-    <div class="legend">Hover a tile and press <b>?</b> for a hint.</div>
+    <div class="legend">Tap a box for a hint.</div>
   </div>
   <div class="right-panel">
     <div class="view-row"><div class="mv-toggle"><button data-v="map" class="on">Map</button><button data-v="boxes">Boxes</button></div><!-- street map switch removed for now; style "real" still works in the code --></div>
@@ -463,7 +448,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 <div class="start-overlay" id="startOverlay">
   <div class="start-card">
     <h2>🏔️ Ready to climb?</h2>
-    <p>Name every Blue Mountains suburb, from the foot of the range to the top. Guess in any order; the board fills in from east to west. The clock starts on your first guess.</p>
+    <p>Name every Blue Mountains suburb. The clock starts on your first guess. Tap a box for a hint.</p>
     <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <div class="lb" id="lbStart"></div>
     <button class="btn btn-primary" id="startBtn" style="padding:13px;font-size:.9em">Start Quiz</button>
@@ -606,6 +591,7 @@ function buildBoard(){
       hb.className = 'hint-btn'; hb.type = 'button'; hb.title = 'Reveal a letter'; hb.textContent = '?';
       hb.addEventListener('click', e => { e.stopPropagation(); useHint(it.id, tag); });
       tag.appendChild(hb);
+      tag.addEventListener('click', () => useHint(it.id, tag));
       tags.appendChild(tag);
     });
   });
@@ -624,10 +610,6 @@ function updateProgress(){
   });
   document.getElementById('totalScore').textContent = guessed.size;
   document.getElementById('remaining').textContent = TOTAL - guessed.size;
-  const next = items.find(i => !guessed.has(i.id));
-  document.getElementById('nextBox').innerHTML = next
-    ? `First gap in the sequence: <b>#${next.id}</b>` + (next.id > 1 ? ` (after ${byId[next.id-1].name})` : '')
-    : 'Every one found — start to finish!';
 }
 
 function submitGuess(){
@@ -879,7 +861,7 @@ async function lbAfterGame(){
 (function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
 </script>
 <script>
-const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [1200, 640], "minW": 980, "minH": 520, "startScroll": "right", "waypoints": [[1090, 540], [650, 540], [490, 380], [310, 380], [260, 330], [260, 95]], "obst": [[1098, 528, 95, 24], [150, 30, 100, 22], [780, 580, 240, 20]], "decor": "<path d=\"M-2000 900 L-2000 330 L0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L3200 520 L3200 900Z\" fill=\"#3f7894\" opacity=\".06\"/><text x=\"1104\" y=\"545\" class=\"mv-cap\">&#8594; Sydney</text><text x=\"245\" y=\"46\" text-anchor=\"end\" class=\"mv-cap\">Lithgow &#8593;</text><text x=\"900\" y=\"594\" text-anchor=\"middle\" class=\"mv-cap mv-road\">Great Western Highway</text>"}, "real": {"route": true, "pad": 0.18}};
+const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [1200, 640], "minW": 980, "minH": 520, "startScroll": "right", "waypoints": [[1090, 540], [650, 540], [490, 380], [310, 380], [260, 330], [260, 95]], "obst": [[1098, 528, 95, 24], [150, 30, 100, 22], [780, 580, 240, 20]], "decor": "<path d=\"M-2000 900 L-2000 330 L0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L3200 520 L3200 900Z\" fill=\"#3f7894\" opacity=\".06\"/><text x=\"1104\" y=\"545\" class=\"mv-cap\">&#8594; Sydney</text><text x=\"245\" y=\"46\" text-anchor=\"end\" class=\"mv-cap\">Lithgow &#8593;</text><text x=\"900\" y=\"594\" text-anchor=\"middle\" class=\"mv-cap mv-road\">Great Western Highway</text>"}, "preferNarrow": "lr", "lineNarrow": {"size": [430, 1180], "fitWidth": true, "maxW": 470, "startScroll": "bottom", "waypoints": [[262, 1110], [262, 770], [178, 650], [178, 430], [226, 360], [226, 70]], "obst": [[232, 1130, 90, 24], [200, 20, 110, 24]], "decor": "<text x=\"262\" y=\"1150\" text-anchor=\"middle\" class=\"mv-cap\">Sydney &#8595;</text><text x=\"226\" y=\"40\" text-anchor=\"middle\" class=\"mv-cap\">Lithgow &#8593;</text>"}, "real": {"route": true, "pad": 0.18}};
 // ── Map view (line diagram or real map) ─────────────────────────────
 // Labels mirror the board's tiles, so the game logic is untouched: when a tile is
 // guessed, hinted or revealed, its label on the map updates to match.
@@ -891,6 +873,9 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
   const textW = t => { meas.font = FONT; return Math.ceil(meas.measureText(t).width); };
   const boxW = it => Math.max(30, textW(it.name) + PAD * 2);
   let style = C.style, view = 'map', lmap = null, lineState = null, lastFound = new Set();
+  // Phones get the narrower, vertical diagram when the map has one.
+  const narrowQ = matchMedia('(max-width:880px)'), isNarrow = () => !!C.lineNarrow && narrowQ.matches;
+  const LC = () => isNarrow() ? C.lineNarrow : C.line, PREF = () => isNarrow() ? (C.preferNarrow || C.prefer) : C.prefer;
 
   // Tile state, read from the board
   function state(it){
@@ -910,9 +895,9 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     const inB = r => !bounds || (r.x >= bounds.x && r.y >= bounds.y && r.x + r.w <= bounds.x + bounds.w && r.y + r.h <= bounds.y + bounds.h);
     return pts.map((p, i) => {
       const { w, h } = sizes[i];
-      const dirs = C.prefer === 'left'
+      const dirs = PREF() === 'left'
         ? ['l', 'lu', 'ld', 'r']
-        : C.prefer === 'lr' ? (i % 2 ? ['r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['l', 'r', 'ul', 'dl', 'ur', 'dr'])
+        : PREF() === 'lr' ? (i % 2 ? ['r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['l', 'r', 'ul', 'dl', 'ur', 'dr'])
         : (i % 2 ? ['u', 'd', 'r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['d', 'u', 'r', 'l', 'dr', 'ur', 'dl', 'ul']);
       const at = (d, g) => {
         const r = { w, h, d, g };
@@ -960,7 +945,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     });
   }
   function drawLine(){
-    const L = C.line, [VW, VH] = L.size;
+    const L = LC(), [VW, VH] = L.size;
     const pts = along(L.waypoints, items.length);
     const sizes = items.map(it => ({ w: boxW(it), h: LH }));
     const rects = place(pts, sizes, { x: 6, y: 6, w: VW - 12, h: VH - 12 }, L.obst);
@@ -1063,7 +1048,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     view = v; panel.classList.toggle('mv-on', v === 'map');
     document.querySelectorAll('.mv-toggle button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     if (v === 'map' && lmap) setTimeout(() => { lmap.invalidateSize(); layoutReal(); }, 0);
-    if (v === 'map' && lineState && C.line.startScroll && !lineState.scrolled) requestAnimationFrame(() => { if (C.line.startScroll === 'right') stage.scrollLeft = stage.scrollWidth; else stage.scrollTop = stage.scrollHeight; lineState.scrolled = true; });
+    if (v === 'map' && lineState && LC().startScroll && !lineState.scrolled) requestAnimationFrame(() => { if (LC().startScroll === 'right') stage.scrollLeft = stage.scrollWidth; else stage.scrollTop = stage.scrollHeight; lineState.scrolled = true; });
   }
   document.querySelectorAll('.mv-toggle button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
   document.querySelectorAll('.mv-style button').forEach(b => b.addEventListener('click', () => {
@@ -1071,6 +1056,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
   }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (style === 'line') draw(); });
   draw(); setView('map');
+  narrowQ.addEventListener('change', () => { if (style === 'line' && C.lineNarrow) { draw(); setView(view); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setView(view));
 })();
 </script>
@@ -1080,40 +1066,10 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
 const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');
 b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!i.disabled)i.focus();});})();
 </script>
-<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every Blue Mountains suburb, from the foot of the range to the top. Guess in any order; the board fills in from east to west. The clock starts on your first guess.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
+<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every Blue Mountains suburb. The clock starts on your first guess. Tap a box for a hint.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
 <script>
 (function(){const m=document.getElementById('hsHelp');document.getElementById('hsHelpBtn').addEventListener('click',()=>m.classList.add('active'));document.getElementById('hsHelpOk').addEventListener('click',()=>m.classList.remove('active'));m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('active');});})();
 </script>
-<div class="fbk" id="fbkBox" role="dialog" aria-modal="true" aria-labelledby="fbkTitle"><div class="fbk-c">
-  <h2 id="fbkTitle">Send feedback</h2><div class="fbk-sub">Bugs, mistakes, ideas.</div>
-  <input id="fbkName" maxlength="20" placeholder="Your name (optional)" autocomplete="off">
-  <textarea id="fbkText" maxlength="500" placeholder="What's on your mind?"></textarea>
-  <div class="fbk-meta"><span id="fbkCount">0/500</span></div>
-  <div class="fbk-msg" id="fbkMsg"></div>
-  <div class="fbk-row"><button class="fbk-close" id="fbkClose" type="button">Close</button><button class="fbk-send" id="fbkSend" type="button">Send</button></div></div></div>
-<script>
-// Feedback box: goes to the Feedback tab of the leaderboard sheet; the script rate-limits.
-(function(){const URL='https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec',PAGE='blue_mountains_game.html',GAP=120000,box=document.getElementById('fbkBox'),t=document.getElementById('fbkText'),
-  nm=document.getElementById('fbkName'),msg=document.getElementById('fbkMsg'),btn=document.getElementById('fbkSend');
-  const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);}catch(e){return null;}};
-  function cid(){let c=ls('fbCid')||'';if(!/^[a-z0-9]{6,40}$/i.test(c)){c=Math.random().toString(36).slice(2,12)+Date.now().toString(36);ls('fbCid',c);}return c;}
-  function open(){box.classList.add('on');msg.textContent='';if(!nm.value)nm.value=ls('trainLbName')||'';t.focus();}
-  function close(){box.classList.remove('on');}
-  document.getElementById('fbkBtn').addEventListener('click',open);
-  document.getElementById('fbkClose').addEventListener('click',close);
-  box.addEventListener('pointerdown',e=>{if(e.target===box)close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))close();});
-  t.addEventListener('input',()=>{document.getElementById('fbkCount').textContent=t.value.length+'/500';});
-  btn.addEventListener('click',async()=>{const text=t.value.trim();if(text.length<3){msg.textContent='Write a bit more first.';return;}
-    if(Date.now()-(+ls('fbLast')||0)<GAP){msg.textContent='Thanks! Please wait a couple of minutes before sending another.';return;}
-    btn.disabled=true;msg.textContent='Sending…';
-    try{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'feedback',cid:cid(),page:PAGE,name:nm.value.trim().slice(0,20),text:text.slice(0,500)})});
-      const d=await r.json();
-      if(d.ok||d.error==='dup'){ls('fbLast',String(Date.now()));t.value='';document.getElementById('fbkCount').textContent='0/500';msg.textContent='Sent, thank you!';setTimeout(close,1400);}
-      else msg.textContent={slow:'Thanks! Please wait a couple of minutes before sending another.',busy:'Lots of feedback right now. Please try again later.',empty:'Write a bit more first.'}[d.error]||'Couldn\'t send. Please try again.';
-    }catch(e){msg.textContent='Couldn\'t send. Please try again.';}
-    btn.disabled=false;});
-})();
-</script>
+<script src="feedback.js" data-accent="#3f7894" defer></script>
 </body>
 </html>

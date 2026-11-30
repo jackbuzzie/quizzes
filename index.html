@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quizzes</title>
+    <title>jackbuzzie's quizzes</title>
 <meta name="description" content="The Train Game, make10, Blue Mountains, Northern Beaches and Taylor Swift quizzes, with live leaderboards.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Quizzes">
+<meta property="og:site_name" content="jackbuzzie's quizzes">
 <meta property="og:title" content="Quizzes: how well do you know Sydney?">
 <meta property="og:description" content="The Train Game, make10, Blue Mountains, Northern Beaches and Taylor Swift quizzes, with live leaderboards.">
 <meta property="og:url" content="https://jackbuzzie.github.io/quizzes/">
@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Quizzes: how well do you know Sydney?">
 <meta name="twitter:description" content="The Train Game, make10, Blue Mountains, Northern Beaches and Taylor Swift quizzes, with live leaderboards.">
 <meta name="twitter:image" content="https://jackbuzzie.github.io/quizzes/previews/quizzes.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚆</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❓</text></svg>">
 <link rel="apple-touch-icon" href="icons/train.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -41,7 +41,10 @@
             padding: 3.5rem 2rem 4rem;
         }
         .container { max-width: 860px; margin: 0 auto; }
-        header { margin-bottom: 2rem; }
+        header { margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .fbk-open { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+        .fbk-open:hover { color: var(--text); background: rgba(0,0,0,.05); }
+        .fbk-open svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         header h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.035em; }
 
         .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -91,6 +94,7 @@
             .card.beaches { background: rgba(43,143,163,.2); }
             .card.taylor { background: rgba(156,128,166,.2); }
             .card:hover { filter: brightness(1.12); }
+            .fbk-open:hover { background: rgba(255,255,255,.07); }
         }
     </style>
 </head>
@@ -99,6 +103,7 @@
     <div class="container">
         <header>
             <h1>jackbuzzie's quizzes</h1>
+            <button class="fbk-open" id="fbkBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg>Feedback</button>
         </header>
 
         <main class="grid">
@@ -132,7 +137,7 @@
                 <div>
                     <div class="kind">Geography</div>
                     <h2>Northern Beaches Quiz</h2>
-                    <p>Hit the coast! Name every major Northern Beaches ocean beach, north to south.</p>
+                    <p>Name every major Northern Beaches beach.</p>
                 </div>
             </a>
 
@@ -146,5 +151,6 @@
         </main>
     </div>
 
+<script src="feedback.js" defer></script>
 </body>
 </html>

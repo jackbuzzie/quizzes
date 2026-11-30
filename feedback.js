@@ -1,0 +1,85 @@
+// Feedback box, shared by every page. Load with:
+//   <script src="feedback.js" data-accent="#F99D1C" defer></script>
+// and give the page a button with id="fbkBtn". Messages go to the Feedback tab of
+// the leaderboard sheet; the Apps Script also rate-limits.
+(function () {
+  const SUB = 'Questions, comments, concerns, ideas.';
+  const URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+  const GAP = 120000;
+  const accent = (document.currentScript && document.currentScript.dataset.accent) || '#1a1a1a';
+  const PAGE = location.pathname.split('/').pop() || 'index.html';
+
+  const css = `
+.fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overscroll-behavior:contain;}
+.fbk.on{display:flex;}
+html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
+.fbk-c{position:relative;overflow:hidden;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+.fbk-c::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:${accent};}
+.fbk-c h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;margin:0 0 4px;}
+.fbk-sub{font-size:.85rem;color:#6c757d;margin-bottom:14px;}
+.fbk-c input,.fbk-c textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:.92rem;padding:10px 12px;margin:0 0 8px;border:1px solid rgba(0,0,0,.12);border-radius:12px;background:transparent;color:inherit;}
+.fbk-c input:focus,.fbk-c textarea:focus{outline:none;border-color:rgba(0,0,0,.35);}
+.fbk-c textarea{min-height:120px;resize:vertical;}
+.fbk-meta{display:flex;justify-content:flex-end;font-size:.72rem;color:#6c757d;margin:-2px 0 10px;}
+.fbk-msg{min-height:1.2em;font-size:.82rem;font-weight:600;text-align:center;margin-bottom:10px;}
+.fbk-row{display:flex;gap:8px;}
+.fbk-row button{flex:1;font:inherit;font-weight:700;font-size:.9rem;padding:12px;border-radius:12px;cursor:pointer;}
+.fbk-close{background:transparent;color:#6c757d;border:1px solid rgba(0,0,0,.12);}
+.fbk-send{background:#1a1a1a;color:#fff;border:none;}
+.fbk-send:disabled{opacity:.5;}
+@media (prefers-color-scheme:dark){
+  .fbk{background:rgba(25,25,25,.8);}
+  .fbk-c{background:#202020;color:#ebebeb;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  .fbk-sub,.fbk-meta,.fbk-close{color:#9b9b9b;}
+  .fbk-c input,.fbk-c textarea,.fbk-close{border-color:rgba(255,255,255,.12);}
+  .fbk-c input:focus,.fbk-c textarea:focus{border-color:rgba(255,255,255,.35);}
+  .fbk-send{background:#ebebeb;color:#191919;}
+}`;
+
+  function init() {
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    const box = document.createElement('div');
+    box.className = 'fbk'; box.id = 'fbkBox';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'fbkTitle');
+    box.innerHTML = `<div class="fbk-c">
+  <h2 id="fbkTitle">Send feedback</h2><div class="fbk-sub">${SUB}</div>
+  <input id="fbkName" maxlength="20" placeholder="Your name (optional)" autocomplete="off">
+  <textarea id="fbkText" maxlength="500" placeholder="What's on your mind?"></textarea>
+  <div class="fbk-meta"><span id="fbkCount">0/500</span></div>
+  <div class="fbk-msg" id="fbkMsg"></div>
+  <div class="fbk-row"><button class="fbk-close" id="fbkClose" type="button">Close</button><button class="fbk-send" id="fbkSend" type="button">Send</button></div></div>`;
+    document.body.appendChild(box);
+
+    const $ = id => document.getElementById(id);
+    const t = $('fbkText'), nm = $('fbkName'), msg = $('fbkMsg'), btn = $('fbkSend'), count = $('fbkCount');
+    const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+    function cid() {
+      let c = ls('fbCid') || '';
+      if (!/^[a-z0-9]{6,40}$/i.test(c)) { c = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls('fbCid', c); }
+      return c;
+    }
+    function open() { box.classList.add('on'); msg.textContent = ''; if (!nm.value) nm.value = ls('trainLbName') || ''; t.focus(); }
+    function close() { box.classList.remove('on'); }
+
+    document.querySelectorAll('#fbkBtn,[data-feedback]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(); }));
+    $('fbkClose').addEventListener('click', close);
+    box.addEventListener('pointerdown', e => { if (e.target === box) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) close(); });
+    t.addEventListener('input', () => { count.textContent = t.value.length + '/500'; });
+    btn.addEventListener('click', async () => {
+      const text = t.value.trim();
+      if (text.length < 3) { msg.textContent = 'Write a bit more first.'; return; }
+      if (Date.now() - (+ls('fbLast') || 0) < GAP) { msg.textContent = 'Thanks! Please wait a couple of minutes before sending another.'; return; }
+      btn.disabled = true; msg.textContent = 'Sending…';
+      try {
+        const r = await fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'feedback', cid: cid(), page: PAGE, name: nm.value.trim().slice(0, 20), text: text.slice(0, 500) }) });
+        const d = await r.json();
+        if (d.ok || d.error === 'dup') { ls('fbLast', String(Date.now())); t.value = ''; count.textContent = '0/500'; msg.textContent = 'Sent, thank you!'; setTimeout(close, 1400); }
+        else msg.textContent = { slow: 'Thanks! Please wait a couple of minutes before sending another.', busy: 'Lots of feedback right now. Please try again later.', empty: 'Write a bit more first.' }[d.error] || 'Couldn\'t send. Please try again.';
+      } catch (e) { msg.textContent = 'Couldn\'t send. Please try again.'; }
+      btn.disabled = false;
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
