@@ -857,8 +857,9 @@ if (typeof document !== 'undefined') (function () {
       try { await navigator.share({text}); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    if (await copyText(text)) { $('shareBox').classList.add('hidden-el'); toast('Copied'); }
-    else showShareBox(text);
+    const ok = await copyText(text);
+    showShareBox(text);
+    if (ok) toast('Copied');
   });
   $('toUnlimitedBtn').addEventListener('click', () => setTab('unlimited'));
 
