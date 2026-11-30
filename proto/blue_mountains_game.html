@@ -717,7 +717,7 @@ async function lbAfterGame(){
 (function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
 </script>
 <script>
-const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [1200, 640], "minW": 980, "minH": 520, "startScroll": "right", "waypoints": [[1090, 540], [650, 540], [490, 380], [310, 380], [260, 330], [260, 95]], "obst": [[1098, 528, 95, 24], [150, 30, 100, 22], [780, 580, 240, 20]], "decor": "<path d=\"M-2000 900 L-2000 330 L0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L3200 520 L3200 900Z\" fill=\"#3f7894\" opacity=\".06\"/><text x=\"1104\" y=\"545\" class=\"mv-cap\">&#8594; Sydney</text><text x=\"245\" y=\"46\" text-anchor=\"end\" class=\"mv-cap\">Lithgow &#8593;</text><text x=\"900\" y=\"594\" text-anchor=\"middle\" class=\"mv-cap mv-road\">Great Western Highway</text>"}, "real": {"route": true, "pad": 0.08}};
+const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{"lat": -33.7718, "lng": 150.6402}, {"lat": -33.768, "lng": 150.6215}, {"lat": -33.7465, "lng": 150.608}, {"lat": -33.7222, "lng": 150.6016}, {"lat": -33.707, "lng": 150.585}, {"lat": -33.698, "lng": 150.564}, {"lat": -33.6935, "lng": 150.5355}, {"lat": -33.713, "lng": 150.5025}, {"lat": -33.7325, "lng": 150.482}, {"lat": -33.7245, "lng": 150.453}, {"lat": -33.7195, "lng": 150.43}, {"lat": -33.723, "lng": 150.4135}, {"lat": -33.71, "lng": 150.376}, {"lat": -33.715, "lng": 150.33}, {"lat": -33.7145, "lng": 150.312}, {"lat": -33.6725, "lng": 150.286}, {"lat": -33.6345, "lng": 150.284}, {"lat": -33.588, "lng": 150.256}], "line": {"size": [1200, 640], "minW": 980, "minH": 520, "startScroll": "right", "waypoints": [[1090, 540], [650, 540], [490, 380], [310, 380], [260, 330], [260, 95]], "obst": [[1098, 528, 95, 24], [150, 30, 100, 22], [780, 580, 240, 20]], "decor": "<path d=\"M-2000 900 L-2000 330 L0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L3200 520 L3200 900Z\" fill=\"#3f7894\" opacity=\".06\"/><text x=\"1104\" y=\"545\" class=\"mv-cap\">&#8594; Sydney</text><text x=\"245\" y=\"46\" text-anchor=\"end\" class=\"mv-cap\">Lithgow &#8593;</text><text x=\"900\" y=\"594\" text-anchor=\"middle\" class=\"mv-cap mv-road\">Great Western Highway</text>"}, "real": {"route": true, "pad": 0.18}};
 // ── Map view (line diagram or real map) ─────────────────────────────
 // Labels mirror the board's tiles, so the game logic is untouched: when a tile is
 // guessed, hinted or revealed, its label on the map updates to match.
@@ -770,11 +770,16 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
   }
   // A tidy column of labels to the left of the points (used for a coastline)
   function column(pts, sizes){
-    const x0 = Math.min(...pts.map(p => p.x)) - 34, gap = 4;
-    const rs = pts.map((p, i) => ({ x: x0 - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
-    for (let i = 1; i < rs.length; i++) if (rs[i].y < rs[i-1].y + rs[i-1].h + gap) rs[i].y = rs[i-1].y + rs[i-1].h + gap;
-    const over = rs.length ? (rs[rs.length-1].y + rs[rs.length-1].h) - (pts[pts.length-1].y + 60) : 0;
-    if (over > 0) { for (let i = rs.length - 1; i >= 0; i--) { rs[i].y -= over; if (i && rs[i-1].y + rs[i-1].h + gap > rs[i].y) rs[i-1].y = rs[i].y - gap - rs[i-1].h; } }
+    // Two tidy columns either side of the coast: odd stops on the land side, even stops out to sea.
+    const xl = Math.min(...pts.map(p => p.x)) - 30, xr = Math.max(...pts.map(p => p.x)) + 30, gap = 4;
+    const rs = pts.map((p, i) => ({ x: i % 2 ? xr : xl - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
+    [0, 1].forEach(side => {
+      const col = rs.filter((_, i) => i % 2 === side);
+      for (let k = 1; k < col.length; k++) if (col[k].y < col[k-1].y + col[k-1].h + gap) col[k].y = col[k-1].y + col[k-1].h + gap;
+      const lastP = pts[rs.indexOf(col[col.length - 1])], over = col.length ? col[col.length-1].y - lastP.y : 0;
+      if (over > 0) { const shift = over / 2; col.forEach(r => r.y -= shift);
+        for (let k = col.length - 2; k >= 0; k--) if (col[k].y + col[k].h + gap > col[k+1].y) col[k].y = col[k+1].y - gap - col[k].h; }
+    });
     return rs;
   }
   // Point on the label edge nearest the dot, for leader lines
@@ -825,7 +830,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     stage.innerHTML = '<div class="mv-real" id="mvReal"></div>';
     loadLeaflet(() => {
       const el = document.getElementById('mvReal');
-      lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true });
+      lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true }); window.__mvmap = lmap;
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16, attribution: 'Map tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
       }).addTo(lmap);
@@ -873,7 +878,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     const lab = stage.querySelector(`.mvl[data-id="${it.id}"]`); if (!lab) return;
     lab.classList.remove('pulse'); void lab.getBoundingClientRect(); lab.classList.add('pulse');
     if (style === 'real' && lmap) {
-      const p = PLACES[items.indexOf(it)], b = lmap.getBounds().pad(-.08);
+      const p = PLACES[items.indexOf(it)], b = lmap.getBounds();
       if (!b.contains([p.lat, p.lng])) lmap.panTo([p.lat, p.lng]);
     } else if (lineState) {
       const r = lab.getBoundingClientRect(), s = stage.getBoundingClientRect();

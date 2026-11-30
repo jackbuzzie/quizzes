@@ -810,11 +810,16 @@ const MAPV = {"color": "#2b8fa3", "prefer": "left", "style": "line", "places": [
   }
   // A tidy column of labels to the left of the points (used for a coastline)
   function column(pts, sizes){
-    const x0 = Math.min(...pts.map(p => p.x)) - 34, gap = 4;
-    const rs = pts.map((p, i) => ({ x: x0 - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
-    for (let i = 1; i < rs.length; i++) if (rs[i].y < rs[i-1].y + rs[i-1].h + gap) rs[i].y = rs[i-1].y + rs[i-1].h + gap;
-    const over = rs.length ? (rs[rs.length-1].y + rs[rs.length-1].h) - (pts[pts.length-1].y + 60) : 0;
-    if (over > 0) { for (let i = rs.length - 1; i >= 0; i--) { rs[i].y -= over; if (i && rs[i-1].y + rs[i-1].h + gap > rs[i].y) rs[i-1].y = rs[i].y - gap - rs[i-1].h; } }
+    // Two tidy columns either side of the coast: odd stops on the land side, even stops out to sea.
+    const xl = Math.min(...pts.map(p => p.x)) - 30, xr = Math.max(...pts.map(p => p.x)) + 30, gap = 4;
+    const rs = pts.map((p, i) => ({ x: i % 2 ? xr : xl - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
+    [0, 1].forEach(side => {
+      const col = rs.filter((_, i) => i % 2 === side);
+      for (let k = 1; k < col.length; k++) if (col[k].y < col[k-1].y + col[k-1].h + gap) col[k].y = col[k-1].y + col[k-1].h + gap;
+      const lastP = pts[rs.indexOf(col[col.length - 1])], over = col.length ? col[col.length-1].y - lastP.y : 0;
+      if (over > 0) { const shift = over / 2; col.forEach(r => r.y -= shift);
+        for (let k = col.length - 2; k >= 0; k--) if (col[k].y + col[k].h + gap > col[k+1].y) col[k].y = col[k+1].y - gap - col[k].h; }
+    });
     return rs;
   }
   // Point on the label edge nearest the dot, for leader lines
@@ -865,7 +870,7 @@ const MAPV = {"color": "#2b8fa3", "prefer": "left", "style": "line", "places": [
     stage.innerHTML = '<div class="mv-real" id="mvReal"></div>';
     loadLeaflet(() => {
       const el = document.getElementById('mvReal');
-      lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true });
+      lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true }); window.__mvmap = lmap;
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16, attribution: 'Map tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
       }).addTo(lmap);
@@ -913,7 +918,7 @@ const MAPV = {"color": "#2b8fa3", "prefer": "left", "style": "line", "places": [
     const lab = stage.querySelector(`.mvl[data-id="${it.id}"]`); if (!lab) return;
     lab.classList.remove('pulse'); void lab.getBoundingClientRect(); lab.classList.add('pulse');
     if (style === 'real' && lmap) {
-      const p = PLACES[items.indexOf(it)], b = lmap.getBounds().pad(-.08);
+      const p = PLACES[items.indexOf(it)], b = lmap.getBounds();
       if (!b.contains([p.lat, p.lng])) lmap.panTo([p.lat, p.lng]);
     } else if (lineState) {
       const r = lab.getBoundingClientRect(), s = stage.getBoundingClientRect();
