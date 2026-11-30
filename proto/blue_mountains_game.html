@@ -768,6 +768,15 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
       return pick;
     });
   }
+  // A tidy column of labels to the left of the points (used for a coastline)
+  function column(pts, sizes){
+    const x0 = Math.min(...pts.map(p => p.x)) - 34, gap = 4;
+    const rs = pts.map((p, i) => ({ x: x0 - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
+    for (let i = 1; i < rs.length; i++) if (rs[i].y < rs[i-1].y + rs[i-1].h + gap) rs[i].y = rs[i-1].y + rs[i-1].h + gap;
+    const over = rs.length ? (rs[rs.length-1].y + rs[rs.length-1].h) - (pts[pts.length-1].y + 60) : 0;
+    if (over > 0) { for (let i = rs.length - 1; i >= 0; i--) { rs[i].y -= over; if (i && rs[i-1].y + rs[i-1].h + gap > rs[i].y) rs[i-1].y = rs[i].y - gap - rs[i-1].h; } }
+    return rs;
+  }
   // Point on the label edge nearest the dot, for leader lines
   const edge = (r, p) => ({ x: Math.max(r.x, Math.min(p.x, r.x + r.w)), y: Math.max(r.y, Math.min(p.y, r.y + r.h)) });
 
@@ -817,9 +826,8 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     loadLeaflet(() => {
       const el = document.getElementById('mvReal');
       lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16, attribution: 'Map tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
       }).addTo(lmap);
       const ll = PLACES.map(p => [p.lat, p.lng]);
       if (C.real.route) L.polyline(ll, { color: C.color, weight: 5, opacity: .85, lineJoin: 'round' }).addTo(lmap);
@@ -839,7 +847,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     const el = document.getElementById('mvReal'); if (!el) return;
     const pts = PLACES.map(p => lmap.latLngToContainerPoint([p.lat, p.lng]));
     const sizes = items.map(it => ({ w: boxW(it), h: LH }));
-    const rects = place(pts, sizes, null);
+    const rects = C.prefer === 'left' ? column(pts, sizes) : place(pts, sizes, null);
     let lead = '';
     items.forEach((it, i) => {
       const r = rects[i], p = pts[i], lab = el.querySelector(`.mvl[data-id="${it.id}"]`);
