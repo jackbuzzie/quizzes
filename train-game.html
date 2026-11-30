@@ -87,6 +87,8 @@ input:disabled{opacity:.45;}
 @keyframes pls{from{transform:scale(.6);opacity:1}to{transform:scale(4.5);opacity:0}}
 .start{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:rgba(236,237,231,.8);}
 .start-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:26px 30px;max-width:460px;text-align:center;box-shadow:0 4px 20px rgba(58,66,72,.15);}
+/* phones: the stage sits below the side panel, so show the start card over the whole screen */
+@media(max-width:820px){.start{position:fixed;z-index:50;padding:16px;overflow-y:auto;align-items:flex-start;}.start-card{margin:auto 0;padding:22px 20px;width:100%;}}
 .start-card h2{font-size:1.25em;font-weight:800;color:var(--ink);margin-bottom:10px;}
 .start-card p{font-size:.85em;color:var(--muted);line-height:1.55;margin-bottom:14px;}
 .start-card p b{color:var(--text);}
@@ -151,6 +153,7 @@ input:disabled{opacity:.45;}
 .lb-open:hover{border-color:var(--accent);}
 .lb-name-in{margin-bottom:12px;text-align:left;}
 .lb-name-in input{text-align:center;}
+.lb-name-top{margin:10px 0 16px;}
 .lb-note{font-size:.7em;color:var(--muted);text-align:center;margin-top:5px;}
 .lb-all{display:block;text-align:center;font-size:.78em;font-weight:700;color:var(--accent-deep);margin-top:8px;}
 .lb{margin:4px 0 16px;text-align:left;}
@@ -213,10 +216,10 @@ input:disabled{opacity:.45;}
       <button class="zb small" id="zfit">FIT</button></div>
     <div class="start" id="start">
       <div class="start-card"><h2>The Train Game</h2>
+        <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <p>How much do you love trains? The Sydney rail network - 195 stations, 9 train lines, and 3 metro lines. The clock starts on your first guess. Good luck!</p>
         <div class="pills" id="startPills"></div>
         <div class="lb" id="lbStart"></div>
-        <div class="lb-name-in"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
   </div>
 </div>

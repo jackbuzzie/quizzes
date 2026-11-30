@@ -373,6 +373,7 @@
 .lb-form .btn{width:auto;padding:10px 16px;}
 .lb-name-in input{width:100%;text-align:center;padding:11px 14px;font-size:.95em;font-family:inherit;font-weight:500;background:var(--surface,#fff);border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;color:var(--text,#2b3338);}
 .lb-name-in input:focus{outline:none;border-color:var(--theme,#3f7894);}
+.lb-name-top{margin:10px 0 16px;}
 .lb-note{font-size:.7em;color:var(--muted,#7f878b);text-align:center;margin-top:5px;}
 </style>
 </head>
@@ -449,10 +450,10 @@
 <div class="start-overlay" id="startOverlay">
     <div class="start-card">
         <h2>🎤 Ready to play?</h2>
+        <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <p>Name every track across Taylor Swift's twelve studio albums — debut through <em>The Life of a Showgirl</em> — including the deluxe and From&nbsp;the&nbsp;Vault tracks. The clock starts on your first guess.</p>
         <div class="era-dots" id="eraDots"></div>
         <div class="lb" id="lbStart"></div>
-        <div class="lb-name-in"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
         <button class="btn btn-primary" id="startBtn" style="width:100%;padding:13px;font-size:0.9em">Start Quiz</button>
     </div>
 </div>
