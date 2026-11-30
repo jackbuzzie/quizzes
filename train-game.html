@@ -600,10 +600,26 @@ function lbAfterGame(complete){
   const entries = lbEntries(complete);
   let note;
   if (!entries.length) note = 'Name a station to get on the leaderboard.';
-  else if (!lbPlayerName) note = 'You played without a name, so this run wasn\'t saved.';
-  box.innerHTML = `<div class="lb-msg" id="lbMsg">${note || ''}</div><div id="lbBoard"></div>`;
+  else if (!lbPlayerName) note = 'Want this run on the leaderboard? Add your name:';
+  box.innerHTML = `<div class="lb-msg" id="lbMsg">${note || ''}</div>` +
+    (entries.length && !lbPlayerName ? `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-hint" id="lbLateSave">Save</button></div>` : '') + '<div id="lbBoard"></div>';
   if (entries.length && lbPlayerName) lbSave(entries);
   else lbView('lbBoard', 10, entries.length ? entries[0].board : 'overall');
+  // Played without a name? Let them save the run now.
+  const late = document.getElementById('lbLateName');
+  if (late) {
+    const go = () => {
+      const n = late.value.trim().slice(0, 20);
+      if (!n) { late.focus(); return; }
+      lbPlayerName = n;
+      try { localStorage.setItem('trainLbName', n); } catch (e) {}
+      document.getElementById('lbForm').remove();
+      lbSave(entries);
+    };
+    document.getElementById('lbLateSave').onclick = go;
+    late.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    late.focus();
+  }
 }
 if (!lbOn()) document.getElementById('lbOpenBtn').style.display = 'none';
 document.getElementById('lbOpenBtn').addEventListener('click', e => {

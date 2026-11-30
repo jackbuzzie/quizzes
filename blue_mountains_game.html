@@ -150,6 +150,9 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .lb-msg{font-size:.78em;font-weight:600;text-align:center;margin-bottom:8px;color:#9A6400;line-height:1.5;}
 .lb-all{display:block;text-align:center;font-size:.78em;font-weight:700;color:#9A6400;margin-top:8px;}
 .lb-name-in{margin:0 0 12px;text-align:left;}
+.lb-form{display:flex;gap:6px;margin-bottom:10px;}
+.lb-form input{flex:1;min-width:0;padding:10px 12px;font-size:.9em;font-family:inherit;border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:8px;background:var(--surface,#fff);color:var(--text,#2b3338);}
+.lb-form .btn{width:auto;padding:10px 16px;}
 .lb-name-in input{width:100%;text-align:center;padding:11px 14px;font-size:.95em;font-family:inherit;font-weight:500;background:var(--surface,#fff);border:1.5px solid var(--border-strong,rgba(30,40,45,.18));border-radius:9px;color:var(--text,#2b3338);}
 .lb-name-in input:focus{outline:none;border-color:var(--theme,#3f7894);}
 .lb-note{font-size:.7em;color:var(--muted,#7f878b);text-align:center;margin-top:5px;}
@@ -525,7 +528,24 @@ async function lbAfterGame(){
   box.innerHTML = '<div class="lb-msg" id="lbMsg"></div><div id="lbBoard"></div>';
   const msg = document.getElementById('lbMsg');
   if (!entries.length) { msg.textContent = `Name some ${LB_UNIT} to get on the leaderboard.`; lbView('lbBoard', 10, 'overall'); return; }
-  if (!lbName) { msg.textContent = 'You played without a name, so this run wasn\'t saved.'; lbView('lbBoard', 10, 'overall'); return; }
+  if (!lbName) {
+    // Played without a name? Let them save the run now.
+    msg.textContent = 'Want this run on the leaderboard? Add your name:';
+    msg.insertAdjacentHTML('afterend', `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-primary" id="lbLateSave">Save</button></div>`);
+    const late = document.getElementById('lbLateName');
+    const go = () => {
+      const n = late.value.trim().slice(0, 20);
+      if (!n) { late.focus(); return; }
+      lbName = n;
+      try { localStorage.setItem('trainLbName', n); } catch (e) {}
+      lbAfterGame();
+    };
+    document.getElementById('lbLateSave').onclick = go;
+    late.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    late.focus();
+    lbView('lbBoard', 10, 'overall');
+    return;
+  }
   msg.textContent = `Saving your score as ${lbName}…`;
   try {
     const d = await lbFlush();
