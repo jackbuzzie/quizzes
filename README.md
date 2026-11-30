@@ -42,3 +42,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 Each quiz is a single self-contained HTML file using vanilla JavaScript, inline SVG, and CSS. There are no frameworks or build step; `index.html` is the hub page.
 
 It's a personal side project. The Train Game went through several versions (1.0 → 4.0), growing from a plain list into a full interactive network map.
+
+## Credits
+
+The Train Game map is adapted from the [Sydney Rail Network Map](https://data.nsw.gov.au/data/dataset/2-network-maps) © Transport for NSW, used under [CC BY](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by Transport for NSW.
