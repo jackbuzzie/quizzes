@@ -109,6 +109,7 @@ input:disabled{opacity:.45;}
 .pill{padding:4px 11px;border-radius:6px;font-size:.68em;font-weight:800;color:#fff;}
 .modal{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(58,66,72,.4);}
 .modal.active{display:flex;}
+.how-modal{position:fixed;z-index:60;}
 #reopenResults{display:none;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:8;
   font-family:'Public Sans',sans-serif;font-weight:700;font-size:.82em;color:#fff;background:var(--accent);
   border:none;border-radius:99px;padding:11px 22px;cursor:pointer;box-shadow:0 2px 8px rgba(58,66,72,.18);}
@@ -380,6 +381,10 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
         <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
   </div>
 </div>
+<div class="modal how-modal" id="howModal"><div class="modal-c">
+  <h2>How to play</h2>
+  <p class="final-msg">Name every Sydney train and metro station. The clock starts on your first guess.</p>
+  <button class="btn btn-hint" id="howOk" style="padding:12px;width:100%">Got it</button></div></div>
 <div class="modal" id="modal"><div class="modal-c">
   <h2 id="mTitle">Complete!</h2><div class="modal-sub" id="mSub"></div>
   <div class="final-score" id="mScore"></div><div class="final-msg" id="mMsg"></div>
@@ -619,7 +624,7 @@ function fmt(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStar
 let gameStarted=false,timerOn=false;
 // How to play: reopens the start pop-up, only before the first guess.
 function howToOk(){return !clockStart&&!found.size&&!(gameStarted&&!active);}
-function howToSync(){document.getElementById('howToBtn').disabled=!howToOk();}
+function howToSync(){}
 function start(){active=true;gameStarted=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
   document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;if(!timerOn){timerOn=true;startTimer();setInterval(howToSync,300);}howToSync();}
@@ -662,7 +667,11 @@ document.getElementById('modal').addEventListener('pointerdown',e=>{if(e.target.
 build();buildUI();buildBoxes();updateProgress();
 requestAnimationFrame(fit);
 document.getElementById('startBtn').onclick=start;
-document.getElementById('howToBtn').onclick=()=>{if(!howToOk())return;active=false;document.getElementById('start').style.display='';lbView('lbStart',3,'overall');};
+// After the first guess, How to play opens a small pop-up instead; the clock keeps running.
+function howClose(){document.getElementById('howModal').classList.remove('active');if(active)document.getElementById('guess').focus();}
+document.getElementById('howOk').onclick=howClose;
+document.getElementById('howModal').addEventListener('pointerdown',e=>{if(e.target.id==='howModal')howClose();});
+document.getElementById('howToBtn').onclick=()=>{if(!howToOk()){document.getElementById('howModal').classList.add('active');return;}active=false;document.getElementById('start').style.display='';lbView('lbStart',3,'overall');};
 document.getElementById('guess').addEventListener('keypress',e=>{if(e.key==='Enter')submit();});
 // Enter button: keep the keyboard open on phones by not stealing focus from the input
 (function(){const b=document.getElementById('goBtn'),i=document.getElementById('guess');b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{submit();i.focus();});new MutationObserver(()=>{b.disabled=i.disabled;}).observe(i,{attributes:true,attributeFilter:['disabled']});})();
