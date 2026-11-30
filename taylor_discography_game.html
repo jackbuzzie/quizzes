@@ -1217,6 +1217,18 @@ b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('clic
 <script>
 (function(){const m=document.getElementById('hsHelp');document.getElementById('hsHelpBtn').addEventListener('click',()=>m.classList.add('active'));document.getElementById('hsHelpOk').addEventListener('click',()=>m.classList.remove('active'));m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('active');});})();
 </script>
+<script>
+// No name: ask once before starting, since the score won't be saved.
+(function(){const btn=document.getElementById('startBtn'),inp=document.getElementById('lbPlayer');if(!btn||!inp)return;
+  const note=inp.parentElement.querySelector('.lb-note'),noteTxt=note?note.textContent:'',btnTxt=btn.textContent;let ok=false;
+  function reset(){ok=false;btn.textContent=btnTxt;if(note){note.textContent=noteTxt;note.classList.remove('warn');}}
+  inp.addEventListener('input',reset);
+  document.addEventListener('click',e=>{if(e.target!==btn||inp.value.trim()||ok)return;
+    e.stopImmediatePropagation();e.preventDefault();ok=true;btn.textContent='Play without saving';
+    if(note){note.textContent='No name, so your score won’t be saved.';note.classList.add('warn');}inp.focus();},true);
+})();
+</script>
+<style>.lb-note.warn{color:#d2544a;font-weight:600;}</style>
 <script src="feedback.js" data-accent="#8a6c95" defer></script>
 </body>
 </html>
