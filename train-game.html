@@ -163,6 +163,8 @@ input:disabled{opacity:.45;}
 /* leaderboard */
 .lb-open{text-decoration:none;font-family:'Public Sans',sans-serif;font-weight:700;font-size:.78em;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 13px;cursor:pointer;}
 .lb-open:hover{border-color:var(--accent);}
+.howto-btn{font-size:.78em;}
+.howto-btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--line);}
 .lb-name-in{margin-bottom:12px;text-align:left;}
 .lb-name-in input{text-align:center;}
 .lb-name-top{margin:10px 0 16px;}
@@ -239,6 +241,7 @@ input:disabled{opacity:.45;}
     <div><h1>The Train Game</h1>
       <div class="subtitle">195 stations · 12 lines</div></div></div>
   <div style="display:flex;align-items:center;gap:18px">
+    <button class="lb-open howto-btn" id="howToBtn" title="How to play">❔<span class="lb-txt"> How to play</span></button>
     <a class="lb-open" id="lbOpenBtn" href="leaderboard.html" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a>
     <div class="viewtoggle" id="viewtoggle">
       <button data-view="map" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Map</button>
@@ -496,9 +499,13 @@ function tick(){if(!active||!clockStart)return;const now=Date.now();
     document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);}});}
 function startTimer(){setInterval(tick,250);}
 function fmt(s){const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStart(2,'0');}
-function start(){active=true;document.getElementById('start').style.display='none';
+let gameStarted=false,timerOn=false;
+// How to play: reopens the start pop-up, only before the first guess.
+function howToOk(){return !clockStart&&!found.size&&!(gameStarted&&!active);}
+function howToSync(){document.getElementById('howToBtn').disabled=!howToOk();}
+function start(){active=true;gameStarted=true;document.getElementById('start').style.display='none';
   const inp=document.getElementById('guess');inp.disabled=false;inp.focus();
-  document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;startTimer();}
+  document.getElementById('hintBtn').disabled=false;document.getElementById('giveUpBtn').disabled=false;if(!timerOn){timerOn=true;startTimer();setInterval(howToSync,300);}howToSync();}
 function giveUp(){if(!active)return;if(!confirm('Give up? The remaining stations will be revealed. Your progress is already saved to the leaderboard.'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
 function win(){tick();active=false;endModal(true);}
@@ -538,6 +545,7 @@ document.getElementById('modal').addEventListener('pointerdown',e=>{if(e.target.
 build();buildUI();buildBoxes();updateProgress();
 requestAnimationFrame(fit);
 document.getElementById('startBtn').onclick=start;
+document.getElementById('howToBtn').onclick=()=>{if(!howToOk())return;active=false;document.getElementById('start').style.display='';lbView('lbStart',3,'overall');};
 document.getElementById('guess').addEventListener('keypress',e=>{if(e.key==='Enter')submit();});
 document.getElementById('hintBtn').onclick=useHint;
 document.getElementById('giveUpBtn').onclick=giveUp;
