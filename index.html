@@ -82,6 +82,15 @@
             .card { flex-direction: column; align-items: flex-start; min-height: 0; }
             .tiles span { width: 34px; height: 44px; font-size: 1.15rem; }
         }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #191919; --text: #ebebeb; --muted: #9b9b9b; color-scheme: dark; }
+            .card.make10 { background: #2a2e31; }
+            .card.train { background: rgba(249,157,28,.16); }
+            .card.mountains { background: rgba(63,120,148,.22); }
+            .card.beaches { background: rgba(43,143,163,.2); }
+            .card.taylor { background: rgba(156,128,166,.2); }
+            .card:hover { filter: brightness(1.12); }
+        }
     </style>
 </head>
 <body>

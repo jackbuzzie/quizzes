@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Northern Beaches Quiz</title>
 <meta name="description" content="Name all 20 Northern Beaches ocean beaches, north to south, against the clock.">
@@ -317,6 +318,59 @@ input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 
 .song-tag,.tag{border-radius:10px!important;}
 .legend,.next-box{padding:12px 14px!important;}
 @media(max-width:880px){.mv-svg{min-width:var(--mvminw,0px)!important;}}
+
+/* one font everywhere (the old display fonts looked squashed) */
+body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
+.album-title,.group-title{letter-spacing:-.01em!important;font-weight:700!important;line-height:1.2!important;}
+.album-badge,.group-badge{letter-spacing:0!important;font-weight:700!important;}
+
+/* ── Dark mode (follows the phone/computer setting, like make10) ── */
+@media (prefers-color-scheme:dark){
+  :root{--hs-bg:#191919;--hs-surface:#202020;--hs-text:#ebebeb;--hs-muted:#9b9b9b;--hs-line:rgba(255,255,255,.08);--hs-key:#2c2c2c;
+    --hs-shadow:0 1px 0 rgba(255,255,255,.03);--border-strong:rgba(255,255,255,.16);--surface-2:#2a2a2a;color-scheme:dark;
+    --correct-soft:rgba(47,158,99,.18);--miss-soft:rgba(210,84,74,.18);--hint-soft:rgba(217,162,27,.16);}
+  header{background:rgba(25,25,25,.85)!important;}
+  .btn-primary{background:var(--hs-text)!important;color:#191919!important;}
+  .btn-primary:hover:not(:disabled){background:#d6d6d6!important;}
+  .btn-danger{color:#ef7b70!important;border-color:rgba(239,123,112,.35)!important;}
+  .btn-danger:hover{background:rgba(210,84,74,.18)!important;}
+  .mv-toggle button.on,.mv-style button.on,.lb-tab.on{background:var(--hs-text)!important;color:#191919!important;}
+  .song-tag:not(.guessed):not(.missed):not(.hinted),.tag:not(.guessed):not(.missed):not(.hinted){background:#2a2a2a!important;}
+  .song-tag.guessed,.tag.guessed{background:rgba(47,158,99,.18)!important;border-color:rgba(47,158,99,.5)!important;}
+  .song-tag.guessed .song-text,.tag.guessed .txt{color:#7fd3a5!important;}
+  .song-tag.missed,.tag.missed{background:rgba(210,84,74,.16)!important;border-color:rgba(210,84,74,.45)!important;}
+  .song-tag.missed .song-text,.tag.missed .txt{color:#ef9a91!important;}
+  .song-tag.hinted,.tag.hinted{background:rgba(217,162,27,.14)!important;border-color:rgba(217,162,27,.45)!important;}
+  .song-tag.hinted .song-text,.tag.hinted .txt{color:#e7c25f!important;}
+  .hint-btn{background:#333!important;color:#bbb!important;border-color:transparent!important;}
+  .feedback.correct{background:rgba(47,158,99,.16)!important;color:#7fd3a5!important;border-color:rgba(47,158,99,.35)!important;}
+  .feedback.incorrect{background:rgba(210,84,74,.16)!important;color:#ef9a91!important;border-color:rgba(210,84,74,.35)!important;}
+  .score-card.hints,.score-card[style*="f8f1dd"]{background:rgba(217,162,27,.10)!important;border-color:rgba(217,162,27,.25)!important;}
+  .score-card.hints *,.score-card[style*="f8f1dd"] *{color:#e0b84f!important;}
+  .next-box b,.legend b{color:var(--hs-text);}
+  .modal,.start-overlay{background:rgba(25,25,25,.8)!important;}
+  .modal-content,.start-card{background:var(--hs-surface)!important;color:var(--hs-text);}
+  .lb-row{background:#262626!important;}
+  .lb-tab{background:#2a2a2a!important;color:var(--hs-muted)!important;}
+  .album-summary{background:var(--hs-surface)!important;border-color:var(--hs-line)!important;}
+  .summary-name{color:var(--hs-text)!important;}
+  .progress-bar{background:#2c2c2c!important;}
+  a{color:#ffb347;}
+  /* maps */
+  .mvl rect{fill:#262626;stroke:#555;} .mvl text{fill:#8a8a8a;}
+  .mvl.found rect{fill:rgba(47,158,99,.22);stroke:#2f9e63;} .mvl.found text{fill:#7fd3a5;}
+  .mvl.missed rect{fill:rgba(210,84,74,.2);stroke:#d2544a;} .mvl.missed text{fill:#ef9a91;}
+  .mvl.hinted rect{fill:rgba(217,162,27,.16);stroke:#d9a21b;} .mvl.hinted text{fill:#e7c25f;}
+  .mv-svg circle{fill:#202020;}
+  .mv-svg path[fill="#d4eaf7"]{fill:#16313d;}
+  .mv-sea{fill:#5f8aa3;} .mv-cap{fill:#8a8a8a;}
+  .mvh{background:#262626;border-color:#555;color:#8a8a8a;}
+  .mvh.found{background:rgba(47,158,99,.22);color:#7fd3a5;} .mvh.missed{background:rgba(210,84,74,.2);color:#ef9a91;}
+  .mvh.hinted{background:rgba(217,162,27,.16);color:#e7c25f;}
+  .mv-real .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9);}
+  .mv-real{background:#202020;}
+  .leaflet-control-zoom a,.leaflet-control-attribution{background:#2a2a2a!important;color:#ccc!important;}
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -351,7 +405,7 @@ input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 
       <button class="btn btn-danger" id="giveUpBtn">Give up, save &amp; reveal</button>
       <button class="btn btn-secondary" id="resetBtn">Reset Quiz</button>
     </div>
-    <div class="legend">Beaches are numbered north → south along the ocean coast. You can leave off the word "Beach". Hover a tile and press <b>?</b> for a hint.</div>
+    <div class="legend">Hover a tile and press <b>?</b> for a hint.</div>
   </div>
   <div class="right-panel">
     <div class="mv"><div class="mv-style">Map style: <button data-s="line" class="on">Line diagram</button><button data-s="real">Real map</button></div><div class="mv-stage" id="mvStage"></div></div>
