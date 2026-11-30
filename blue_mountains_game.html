@@ -260,7 +260,65 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 .guess-wrap input{flex:1;min-width:0;}
 .guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
 @media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
+
+/* ── House style: matches the hub page ── */
+:root{--hs-bg:#f8f9fa;--hs-surface:#fff;--hs-text:#1a1a1a;--hs-muted:#6c757d;--hs-line:rgba(0,0,0,.08);--hs-key:#eceef0;
+  --hs-shadow:0 10px 30px rgba(0,0,0,.05);--hs-accent:#3f7894;--hs-accent-soft:rgba(63,120,148,.12);
+  --bg:var(--hs-bg);--surface:var(--hs-surface);--text:var(--hs-text);--muted:var(--hs-muted);--border:var(--hs-line);--border-strong:rgba(0,0,0,.14);
+  --theme:var(--hs-accent);--theme-soft:var(--hs-accent-soft);--surface-2:#f1f3f5;}
+html,body{background:var(--hs-bg)!important;}
+body{font-family:'Plus Jakarta Sans',sans-serif!important;color:var(--hs-text);-webkit-font-smoothing:antialiased;}
+body::before,body::after{display:none!important;}
+button,input,textarea,select,.btn,.timer,.global-timer,.score-card-num,[class*="meta"],[class*="timer"],.lb-time,.lb-found,.mini-prog,.mono{font-family:'Plus Jakarta Sans',sans-serif!important;}
+header{background:rgba(248,249,250,.85)!important;border-bottom:1px solid transparent!important;box-shadow:none!important;}
+header h1,h1{font-weight:800!important;letter-spacing:-.035em!important;color:var(--hs-text)!important;}
+.logo-icon{display:none!important;}
+.subtitle{color:var(--hs-muted)!important;font-weight:500;}
+.back{background:transparent!important;border:none!important;box-shadow:none!important;color:var(--hs-muted)!important;font-size:1.25em!important;}
+.back:hover{background:var(--hs-key)!important;color:var(--hs-text)!important;transform:none!important;}
+.lb-open,.mv-toggle{background:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:12px!important;box-shadow:none!important;}
+.mv-toggle button.on{background:var(--hs-text)!important;}
+.timer,.global-timer{font-weight:800!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums;color:var(--hs-text)!important;}
+.timer-label,.global-timer-label{font-weight:600!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--hs-muted)!important;}
+.left-panel{background:transparent;border-right:none!important;}
+.panel-label{font-size:.8rem!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--hs-muted)!important;}
+input[type=text]{border:1px solid var(--hs-line)!important;border-radius:12px!important;background:var(--hs-surface)!important;font-weight:500!important;}
+input[type=text]:focus{border-color:var(--hs-accent)!important;box-shadow:0 0 0 3px var(--hs-accent-soft)!important;}
+.btn{border-radius:12px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important;}
+.btn-primary{background:var(--hs-text)!important;color:#fff!important;border:none!important;}
+.btn-primary:hover:not(:disabled){background:#333!important;}
+.btn-danger{background:transparent!important;color:#d2544a!important;border:1px solid rgba(210,84,74,.3)!important;}
+.btn-danger:hover{background:#fcebe9!important;}
+.btn-secondary{background:transparent!important;color:var(--hs-muted)!important;border:1px solid var(--hs-line)!important;}
+.btn-secondary:hover{background:var(--hs-key)!important;color:var(--hs-text)!important;}
+.score-card{background:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:16px!important;box-shadow:none!important;}
+.score-card-label{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;}
+.score-card-num{font-weight:800!important;letter-spacing:-.03em;}
+.next-box,.summaries,.album-summaries,.legend{border-radius:16px!important;border:1px solid var(--hs-line)!important;background:var(--hs-surface)!important;box-shadow:none!important;}
+.group-card,.album-card{background:var(--hs-surface)!important;border:1px solid var(--hs-line)!important;border-radius:18px!important;box-shadow:var(--hs-shadow)!important;}
+.group-title,.album-title{font-weight:800!important;letter-spacing:-.02em!important;}
+.group-badge,.album-badge{border-radius:12px!important;}
+.progress-bar{background:var(--hs-key)!important;border-radius:99px!important;}
+.mv-stage{border-radius:18px!important;border:1px solid var(--hs-line)!important;box-shadow:var(--hs-shadow);}
+.mv-style button{border-radius:999px!important;border:1px solid var(--hs-line)!important;}
+.mv-style button.on{background:var(--hs-text)!important;border-color:var(--hs-text)!important;}
+.modal,.start-overlay{background:rgba(248,249,250,.8)!important;backdrop-filter:blur(6px);}
+.modal-content,.start-card{position:relative;overflow:hidden;border:none!important;border-radius:20px!important;box-shadow:0 20px 60px rgba(0,0,0,.12)!important;}
+.modal-content::before,.start-card::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:var(--hs-accent);}
+.modal-content h2,.start-card h2{font-weight:800!important;letter-spacing:-.03em!important;}
+.modal-sub,.start-card p{color:var(--hs-muted)!important;}
+.lb-tab{border-radius:999px!important;}
+.lb-tab.on{background:var(--hs-text)!important;color:#fff!important;}
+.lb-title{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:.82rem!important;}
+.sheet-toggle{border:1px solid var(--hs-line)!important;border-radius:12px!important;}
+@media(max-width:880px){.left-panel{background:var(--hs-surface)!important;border-radius:18px 18px 0 0;}}
+.summary-count,.summary-timer{font-family:'Plus Jakarta Sans',sans-serif!important;font-variant-numeric:tabular-nums;}
+.song-tag:not(.guessed):not(.missed):not(.hinted),.tag:not(.guessed):not(.missed):not(.hinted){background:#f1f3f5!important;border-color:transparent!important;}
+.song-tag,.tag{border-radius:10px!important;}
+.legend,.next-box{padding:12px 14px!important;}
+@media(max-width:880px){.mv-svg{min-width:var(--mvminw,0px)!important;}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app">
@@ -807,7 +865,7 @@ const MAPV = {"color": "#3f7894", "prefer": "alt", "style": "line", "places": [{
     const sizes = items.map(it => ({ w: boxW(it), h: LH }));
     const rects = place(pts, sizes, { x: 6, y: 6, w: VW - 12, h: VH - 12 }, L.obst);
     const d = 'M' + L.waypoints.map(p => p.join(' ')).join(' L');
-    let s = `<svg class="mv-svg${L.fitWidth ? ' fitw' : ''}" viewBox="0 0 ${VW} ${VH}" style="min-width:${L.minW || 0}px;max-width:${L.maxW ? L.maxW + 'px' : 'none'}">` + (L.decor || '') +
+    let s = `<svg class="mv-svg${L.fitWidth ? ' fitw' : ''}" viewBox="0 0 ${VW} ${VH}" style="--mvminw:${L.minW || 0}px;max-width:${L.maxW ? L.maxW + 'px' : 'none'}">` + (L.decor || '') +
       `<path d="${d}" fill="none" stroke="${C.color}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
     items.forEach((it, i) => {
       const r = rects[i], p = pts[i];
