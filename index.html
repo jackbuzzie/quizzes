@@ -84,8 +84,14 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 2rem;
+        }
+
+        .card.wide { grid-column: 1 / -1; }
+
+        @media (max-width: 720px) {
+            .grid { grid-template-columns: 1fr; }
         }
 
         .card {
@@ -213,7 +219,7 @@
         </header>
 
         <main class="grid">
-            <a href="make10.html" class="card make10">
+            <a href="make10.html" class="card make10 wide">
                 <div class="badge">Daily puzzle</div>
                 <h2>make10</h2>
                 <p>Use all four digits to make 10. New daily puzzle, or play unlimited.</p>
@@ -223,7 +229,7 @@
                 </div>
             </a>
 
-            <a href="train-game.html" class="card train">
+            <a href="train-game.html" class="card train wide">
                 <div class="badge">Transport</div>
                 <h2>The Train Game</h2>
                 <p>How much do you love trains? Name every station across all 12 lines.</p>
@@ -233,15 +239,6 @@
                 </div>
             </a>
 
-            <a href="taylor_discography_game.html" class="card taylor">
-                <div class="badge">Music</div>
-                <h2>Taylor Swift Discography Quiz</h2>
-                <p>Are you a true Swiftie? Name every track from all her studio albums.</p>
-                <div class="btn-play">
-                    Play Game 
-                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
-                </div>
-            </a>
             <a href="blue_mountains_game.html" class="card mountains">
                 <div class="badge">Geography</div>
                 <h2>Blue Mountains Suburbs Quiz</h2>
@@ -256,6 +253,16 @@
                 <div class="badge">Geography</div>
                 <h2>Northern Beaches Quiz</h2>
                 <p>Hit the coast! Name every major Northern Beaches ocean beach, north to south.</p>
+                <div class="btn-play">
+                    Play Game 
+                    <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
+                </div>
+            </a>
+
+            <a href="taylor_discography_game.html" class="card taylor wide">
+                <div class="badge">Music</div>
+                <h2>Taylor Swift Discography Quiz</h2>
+                <p>Are you a true Swiftie? Name every track from all her studio albums.</p>
                 <div class="btn-play">
                     Play Game 
                     <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21.14 12l-8.29-8.29-1.42 1.42L16.86 11H5v2z"/></svg>
