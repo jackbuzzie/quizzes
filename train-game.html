@@ -177,6 +177,9 @@ input:disabled{opacity:.45;}
 .icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .icon-btn:hover:not(:disabled){background:rgba(0,0,0,.06);color:var(--ink);}
 .icon-btn:disabled{opacity:.35;cursor:not-allowed;}
+.icon-btn:has(.ib-txt){width:auto;padding:0 10px;gap:6px;font-size:.82rem;font-weight:600;}
+.icon-btn .ib-txt{white-space:nowrap;}
+@media(max-width:880px){.icon-btn .ib-txt{display:none;}.icon-btn:has(.ib-txt){width:26px;padding:0;}}
 .lb-name-in{margin-bottom:12px;text-align:left;}
 .lb-name-in input{text-align:center;}
 .lb-name-top{margin:10px 0 16px;}
@@ -252,7 +255,44 @@ input:disabled{opacity:.45;}
   .boxes{padding-bottom:calc(var(--panelH,0px) + 24px)!important;}
   #reopenResults{bottom:calc(var(--panelH,0px) + 30px)!important;}
 }
+
+/* ── House style: matches the hub page and the other quizzes ── */
+:root{--bg:#f8f9fa;--surface:#fff;--card:#fff;--border:rgba(0,0,0,.08);--line:rgba(0,0,0,.12);--text:#1a1a1a;--ink:#1a1a1a;--muted:#6c757d;}
+body,body *:not(svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
+body{-webkit-font-smoothing:antialiased;}
+header{background:var(--bg)!important;border-bottom:1px solid var(--border)!important;}
+h1{letter-spacing:-.035em!important;}
+.timer-label{text-transform:none!important;letter-spacing:.02em!important;font-weight:600!important;}
+.timer{font-weight:800!important;letter-spacing:-.02em;}
+.panel{border-radius:18px!important;border:1px solid var(--border)!important;box-shadow:0 10px 30px rgba(0,0,0,.06)!important;}
+.plabel,.lb-title{font-size:.8rem!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;}
+input[type=text]{border:1px solid var(--line)!important;border-radius:12px!important;}
+.btn{border-radius:12px!important;}
+.go-btn{background:var(--text)!important;border-radius:12px!important;}
+.go-btn:hover:not(:disabled){background:#333!important;filter:none!important;}
+.btn-hint{background:var(--text)!important;}
+.btn-hint:hover:not(:disabled){background:#333!important;}
+.btn-danger{background:transparent!important;color:#d2544a!important;border:1px solid rgba(210,84,74,.3)!important;}
+.btn-danger:hover:not(:disabled){background:#fcebe9!important;}
+.btn-ghost{background:transparent!important;border:1px solid var(--border)!important;}
+.btn-ghost:hover:not(:disabled){background:#eceef0!important;color:var(--text)!important;}
+.line-row{border-radius:10px!important;border-color:var(--border)!important;}
+.bar{background:#eceef0!important;}
+.viewtoggle{border:1px solid var(--border)!important;border-radius:12px!important;}
+.viewtoggle button{border-radius:9px!important;}
+.viewtoggle button.active{background:var(--text)!important;color:#fff!important;}
+.sheet-toggle{border:1px solid var(--border)!important;border-radius:12px!important;}
+.start{background:rgba(248,249,250,.8)!important;backdrop-filter:blur(6px);}
+.modal{background:rgba(248,249,250,.8)!important;backdrop-filter:blur(6px);}
+.start-card,.modal-c{position:relative;overflow:hidden;border:none!important;border-radius:20px!important;box-shadow:0 20px 60px rgba(0,0,0,.12)!important;}
+.start-card::before,.modal-c::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:var(--accent);}
+.start-card h2,.modal-c h2{letter-spacing:-.03em!important;}
+.lb-tab{border-radius:999px!important;}
+.lb-tab.on{background:var(--text)!important;color:#fff!important;}
+.tag{border-radius:10px!important;}
+.mapcredit{background:rgba(248,249,250,.92)!important;}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
@@ -263,9 +303,9 @@ input:disabled{opacity:.45;}
     <div><h1>The Train Game</h1>
       <div class="subtitle">195 stations · 12 lines</div></div></div>
   <div style="display:flex;align-items:center;gap:4px">
-    <button class="icon-btn" id="fbBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg></button>
-    <button class="icon-btn" id="howToBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg></button>
-    <a class="icon-btn" id="lbOpenBtn" href="leaderboard.html" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></a>
+    <button class="icon-btn" id="fbBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="ib-txt">Feedback</span></button>
+    <button class="icon-btn" id="howToBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg><span class="ib-txt">How to play</span></button>
+    <a class="icon-btn" id="lbOpenBtn" href="leaderboard.html" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span class="ib-txt">Leaderboard</span></a>
     <div class="viewtoggle" id="viewtoggle">
       <button data-view="map" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Map</button>
       <button data-view="boxes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Boxes</button></div>
