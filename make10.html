@@ -51,17 +51,10 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 .tab{border:none;background:none;padding:6px 2px;font-size:.95rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;}
 .tab.active{color:var(--text);border-bottom-color:var(--accent);}
 .timer{font-weight:700;color:var(--text);}
-/* settings popover */
-.settings{position:relative;display:flex;justify-content:center;z-index:20;}
-.settings-btn{display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;border-radius:8px;padding:5px 6px 5px 10px;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;}
-.settings-btn:hover,.settings-btn[aria-expanded=true]{background:var(--key);color:var(--text);}
-.settings-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;}
-.settings-btn[aria-expanded=true] svg{transform:rotate(180deg);}
-.settings-panel{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(15,15,15,.12),0 0 0 1px rgba(15,15,15,.03);display:flex;flex-direction:column;gap:8px;animation:pop .14s ease-out;}
-@keyframes pop{from{opacity:0;transform:translateX(-50%) translateY(-4px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.set-label{font-size:.78rem;font-weight:600;color:var(--muted);}
-.set-label + .checks{margin-bottom:6px;}
-.settings-panel .checks{justify-content:flex-start;}
+/* settings: always visible, two quiet rows */
+.settings-panel{display:flex;flex-direction:column;gap:8px;align-items:center;}
+.set-row{display:grid;grid-template-columns:74px auto;align-items:center;gap:8px;}
+.set-label{font-size:.8rem;font-weight:600;color:var(--muted);text-align:right;}
 .divider{height:1px;background:var(--line);margin:22px 0 18px;}
 /* settings */
 .checks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
@@ -198,19 +191,18 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
   </div>
 
   <div class="settings" id="settings">
-    <button class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel"><span id="settingsLabel">Normal | Simple</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-    <div class="settings-panel hidden-el" id="settingsPanel">
-      <div class="set-label">Difficulty</div>
+    <div class="settings-panel" id="settingsPanel">
+      <div class="set-row"><div class="set-label">Difficulty</div>
       <div class="checks" id="diffGroup" role="group" aria-label="Difficulty">
         <label class="check"><input type="checkbox" data-group="diff" value="easy"><span class="box"></span>Easy</label>
         <label class="check"><input type="checkbox" data-group="diff" value="normal"><span class="box"></span>Normal</label>
         <label class="check"><input type="checkbox" data-group="diff" value="hard"><span class="box"></span>Hard</label>
-      </div>
-      <div class="set-label">Operators</div>
+      </div></div>
+      <div class="set-row"><div class="set-label">Operators</div>
       <div class="checks" id="opsGroup" role="group" aria-label="Operators">
         <label class="check"><input type="checkbox" data-group="ops" value="simple"><span class="box"></span>Simple</label>
         <label class="check"><input type="checkbox" data-group="ops" value="advanced"><span class="box"></span>Advanced</label>
-      </div>
+      </div></div>
       <div class="mode-note" id="modeNote"></div>
     </div>
   </div>
@@ -568,7 +560,6 @@ if (typeof document !== 'undefined') (function () {
     document.querySelectorAll('.checks input').forEach(c => { c.checked = c.value === S[c.dataset.group]; c.disabled = locked; });
     document.querySelectorAll('.checks').forEach(g => g.classList.toggle('locked', locked));
     $('modeNote').textContent = locked ? 'Today\'s daily is done.' : S.tab === 'daily' && S.active ? 'The clock keeps running if you switch.' : '';
-    $('settingsLabel').textContent = label(S);
     $('board').classList.toggle('adv-on', S.m.adv);
     $('carriageMode').textContent = label(S);
   }
@@ -708,7 +699,6 @@ if (typeof document !== 'undefined') (function () {
   document.addEventListener('keydown', e => {
     if ($('helpModal').classList.contains('show')) { if (e.key === 'Escape') closeHelp(); return; }
     if ($('statsModal').classList.contains('show')) { if (e.key === 'Escape') closeStats(); return; }
-    if (!$('settingsPanel').classList.contains('hidden-el') && e.key === 'Escape') { setPanel(false); return; }
     if (!S.active || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if (/^[0-9]$/.test(k)) typeDigit(Number(k));
@@ -926,13 +916,6 @@ if (typeof document !== 'undefined') (function () {
     else { S.diff = store.get('diff', 'normal'); S.ops = store.get('ops', 'simple'); showUnlimited(); }
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  function setPanel(open) {
-    $('settingsPanel').classList.toggle('hidden-el', !open);
-    $('settingsBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  $('settingsBtn').addEventListener('click', e => { e.stopPropagation(); setPanel($('settingsPanel').classList.contains('hidden-el')); });
-  $('settingsPanel').addEventListener('click', e => e.stopPropagation());
-  document.addEventListener('click', () => setPanel(false));
   function openStats() { renderStats(); $('statsModal').classList.add('show'); }
   function closeStats() { $('statsModal').classList.remove('show'); }
   $('statsBtn').addEventListener('click', openStats);
