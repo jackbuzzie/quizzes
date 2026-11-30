@@ -45,4 +45,4 @@ It's a personal side project. The Train Game went through several versions (1.0 
 
 ## Credits
 
-The Train Game map is adapted from the [Sydney Rail Network Map](https://data.nsw.gov.au/data/dataset/2-network-maps) © Transport for NSW, used under [CC BY](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by Transport for NSW.
+The Train Game map is adapted from the [Sydney Rail Network Map](https://transportnsw.info/sydney-trains-network-map) © Transport for NSW, used under [CC BY](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by Transport for NSW.
