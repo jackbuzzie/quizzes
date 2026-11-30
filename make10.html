@@ -88,14 +88,9 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 .digit.hidden,.digit.blank{color:transparent;cursor:default;}
 .digit.blank::after{content:'?';color:var(--faint);font-size:2.4rem;}
 .digit:disabled{cursor:default;}
-.digit.win{opacity:1;animation:flip .5s ease-in-out forwards;animation-delay:calc(var(--i) * 110ms);}
-@keyframes flip{
-  0%{transform:rotateX(0)}
-  49%{transform:rotateX(90deg)}
-  50%{transform:rotateX(90deg);background:var(--good);color:#fff;border-color:var(--good)}
-  100%{transform:rotateX(0);background:var(--good);color:#fff;border-color:var(--good)}
-}
-.digit.win::before{opacity:0;transition:opacity .2s .25s;}
+.digit.win{opacity:1;animation:winfade .4s ease forwards;}
+@keyframes winfade{to{background:var(--good);color:#fff;border-color:var(--good)}}
+.digit.win::before{opacity:0;transition:opacity .3s;}
 /* expression */
 .expr-box{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;padding:8px 12px;transition:background .2s;}
 .expr-box.ok{background:var(--good-soft);}
@@ -103,6 +98,10 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .expr{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;text-align:center;word-break:break-word;}
 .expr .ph{color:var(--muted);font-size:.95rem;font-weight:500;}
+.res-level{margin-top:2px;}
+.rad{display:inline-block;height:.95em;width:.72em;vertical-align:-.1em;overflow:visible;}
+.key .rad{height:1em;}
+.expr .tk{cursor:text;}
 .expr .caret{display:inline-block;width:2px;height:1.15em;background:var(--accent);vertical-align:-.15em;margin-left:3px;animation:blink 1s steps(1) infinite;}
 @keyframes blink{50%{opacity:0}}
 .preview{font-size:.95rem;font-weight:600;color:var(--muted);min-height:1.3em;}
@@ -262,7 +261,7 @@ main{width:100%;max-width:460px;padding:6px 16px 40px;display:flex;flex-directio
       <button class="key" data-k="(">(</button>
       <button class="key" data-k=")">)</button>
       <button class="key adv" data-k="^" aria-label="power">xʸ</button>
-      <button class="key adv" data-k="r" aria-label="square root">√</button>
+      <button class="key adv" data-k="r" aria-label="square root"><svg class="rad" viewBox="0 0 12 16" aria-hidden="true"><path d="M.8 9.6l2.4-1.1 3 6.6L10 1.2h1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="key adv" data-k="!" aria-label="factorial">x!</button>
       <button class="key fn key-back" data-k="back" aria-label="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="bsx"><rect width="24" height="24" fill="#fff"/><path d="M11.5 9l6 6m0-6-6 6" stroke="#000" stroke-width="2" stroke-linecap="round"/></mask></defs><path fill="currentColor" mask="url(#bsx)" d="M8.6 4.5h10.9A2.5 2.5 0 0 1 22 7v10a2.5 2.5 0 0 1-2.5 2.5H8.6a2 2 0 0 1-1.5-.7l-4.6-5.5a2 2 0 0 1 0-2.6l4.6-5.5a2 2 0 0 1 1.5-.7Z"/></svg></button>
       <button class="key fn key-clear" data-k="clear">Clear</button>
@@ -326,6 +325,9 @@ const MODES = {
   advanced: {name: 'Advanced', adv: true,  join: false},
   join:     {name: 'Join',     adv: false, join: true},
 };
+const RAD = '<svg class="rad" viewBox="0 0 12 16" aria-label="square root"><path d="M.8 9.6l2.4-1.1 3 6.6L10 1.2h1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// expression text as HTML, with the drawn square root
+const richExpr = s => s.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c])).replace(/√/g, RAD);
 const SYM = {'+': '+', '-': '−', '*': '×', '/': '÷', '^': '^', 'r': '√', '!': '!', '(': '(', ')': ')'};
 
 // solver: one way to make 10 from digits in a fixed order (sub-ranges cached)
@@ -565,20 +567,20 @@ if (typeof document !== 'undefined') (function () {
     set(k, v) { mem[k] = JSON.stringify(v); try { localStorage.setItem('m10_' + k, mem[k]); } catch (e) {} },
   };
   const S = {
-    tab: 'daily', diff: store.get('diff', 'normal'), ops: store.get('ops', 'simple'),
+    tab: 'daily', diff: store.get('diff', 'easy'), ops: store.get('ops', 'advanced'),
     get hard() { return this.diff === 'hard'; },
     get m() { return modeOf(this); },
     digits: [], tokens: [], active: false, start: 0, tries: 0, tick: null,
     sessSolved: 0, sessStreak: 0, today: sydneyDate(),
   };
-  if (!['easy', 'normal', 'hard'].includes(S.diff)) S.diff = 'normal';
-  if (!['simple', 'advanced'].includes(S.ops)) S.ops = 'simple';
+  if (!['easy', 'normal', 'hard'].includes(S.diff)) S.diff = 'easy';
+  if (!['simple', 'advanced'].includes(S.ops)) S.ops = 'advanced';
   function modeOf(r) { return {adv: r.ops === 'advanced', join: r.diff === 'easy'}; }
   const cap = s => s[0].toUpperCase() + s.slice(1);
   function label(r) { return cap(r.diff) + ' | ' + cap(r.ops); }
 
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2000); }
-  function feedback(msg, cls) { const f = $('feedback'); f.textContent = msg || ''; f.className = 'feedback' + (msg ? ' show ' + cls : ''); }
+  function feedback(msg, cls) { const f = $('feedback'); f.innerHTML = richExpr(msg || ''); f.className = 'feedback' + (msg ? ' show ' + cls : ''); }
 
   // options
   // difficulty ranks: higher is harder (Simple is harder than Advanced: fewer tools)
@@ -612,12 +614,12 @@ if (typeof document !== 'undefined') (function () {
     renderOptions();
     if (S.tab === 'unlimited') { // keep the same carriage; just clear the expression
       if (S.revealed) return;
-      S.tokens = []; S.gap = null; S.active = true; renderExpr();
+      S.tokens = []; S.cur = 0; S.active = true; renderExpr();
       if (solve(S.digits, S.m, S.hard)) feedback('');
       else feedback('No answer with these settings.', 'incorrect');
     }
     else if (S.active) { // switch mode mid-run: same clock, fresh expression
-      S.tokens = []; S.gap = null; saveProgress(); renderExpr();
+      S.tokens = []; S.cur = 0; saveProgress(); renderExpr();
       feedback('');
     } else showDaily();
   }
@@ -637,20 +639,26 @@ if (typeof document !== 'undefined') (function () {
       box.appendChild(b);
     });
   }
+  // S.cur is the cursor: where the next digit or operator goes (0 = before the first token)
+  function clampCur() { if (S.cur == null || S.cur > S.tokens.length) S.cur = S.tokens.length; if (S.cur < 0) S.cur = 0; }
+  function insertTok(tok) { clampCur(); S.tokens.splice(S.cur, 0, tok); S.cur++; }
+  function backspace() { clampCur(); if (S.cur > 0) { S.tokens.splice(S.cur - 1, 1); S.cur--; } feedback(''); renderExpr(); }
+  function moveCur(to) { if (!S.active) return; S.cur = to; clampCur(); renderExpr(); }
   function renderExpr() {
+    clampCur();
     const e = $('expr');
     if (!S.tokens.length) e.innerHTML = '';
     else {
       let out = '';
       S.tokens.forEach((t, k) => {
-        const prev = S.tokens[k - 1];
-        const sym = t.t === 'd' ? String(t.v) : SYM[t.v];
+        if (S.active && k === S.cur) out += '<span class="caret"></span>';
+        const sym = t.t === 'd' ? String(t.v) : t.v === 'r' ? RAD : SYM[t.v];
         const spaced = t.t === 'o' && '+-*/'.includes(t.v);
-        out += (spaced ? ' ' : '') + sym + (spaced ? ' ' : '');
+        out += '<span class="tk" data-k="' + k + '">' + (spaced ? '&nbsp;' : '') + sym + (spaced ? '&nbsp;' : '') + '</span>';
       });
-      e.textContent = out;
+      e.innerHTML = out;
     }
-    if (S.active) e.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
+    if (S.active && S.cur >= S.tokens.length) e.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
     // live preview
     // auto-check: win on 10, red if complete but wrong
     const p = $('preview'); p.textContent = ''; p.className = 'preview';
@@ -679,12 +687,11 @@ if (typeof document !== 'undefined') (function () {
       const nextIdx = S.digits.findIndex((_, k) => !usedIdx.has(k));
       if (i !== nextIdx) return;
     }
-    const last = S.gap != null ? S.tokens[S.gap - 1] : S.tokens[S.tokens.length - 1];
-    const after = S.gap != null ? S.tokens[S.gap] : null;
+    clampCur();
+    const last = S.tokens[S.cur - 1], after = S.tokens[S.cur];
     if (((last && last.t === 'd') || (after && after.t === 'd')) && !S.m.join) { feedback('Joining digits is Easy only.', 'info'); return; }
     const tok = {t: 'd', i, v: S.digits[i]};
-    if (S.gap != null && S.gap <= S.tokens.length) { S.tokens.splice(S.gap, 0, tok); S.gap = null; }
-    else S.tokens.push(tok);
+    insertTok(tok);
     feedback(''); renderExpr();
   }
   // tap a used digit to remove it (in Hard, also remove everything after it)
@@ -692,14 +699,14 @@ if (typeof document !== 'undefined') (function () {
     if (!S.active) return;
     const k = S.tokens.findIndex(t => t.t === 'd' && t.i === i);
     if (k < 0) return;
-    if (S.hard) { S.tokens = S.tokens.slice(0, k); S.gap = null; }
-    else { S.tokens.splice(k, 1); S.gap = k; } // the next digit tapped fills this gap
+    if (S.hard) { S.tokens = S.tokens.slice(0, k); S.cur = k; }
+    else { S.tokens.splice(k, 1); S.cur = k; } // the next digit tapped fills this gap
     feedback(''); renderExpr();
   }
   function pushOp(v) {
     if (!S.active) return;
     if ((v === '^' || v === 'r' || v === '!') && !S.m.adv) return;
-    S.gap = null; S.tokens.push({t: 'o', v}); feedback(''); renderExpr();
+    insertTok({t: 'o', v}); feedback(''); renderExpr();
   }
   function typeDigit(d) {
     const usedIdx = new Set(S.tokens.filter(t => t.t === 'd').map(t => t.i));
@@ -728,10 +735,17 @@ if (typeof document !== 'undefined') (function () {
   }
   function bad(msg) { const b = $('exprBox'); b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); feedback(msg, 'incorrect'); }
 
+  $('exprBox').addEventListener('click', e => {
+    if (!S.active) return;
+    const tk = e.target.closest('.tk');
+    if (!tk) { moveCur(S.tokens.length); return; }
+    const r = tk.getBoundingClientRect(), k = Number(tk.dataset.k);
+    moveCur(e.clientX < r.left + r.width / 2 ? k : k + 1);
+  });
   document.querySelectorAll('#keys .key').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.k;
-    if (k === 'clear') { S.tokens = []; S.gap = null; feedback(''); renderExpr(); }
-    else if (k === 'back') { S.tokens.pop(); S.gap = null; feedback(''); renderExpr(); }
+    if (k === 'clear') { S.tokens = []; S.cur = 0; feedback(''); renderExpr(); }
+    else if (k === 'back') backspace();
     else if (k === 'enter') submit();
     else pushOp(k);
   }));
@@ -744,8 +758,13 @@ if (typeof document !== 'undefined') (function () {
     else if ('+-*/()^!'.includes(k)) pushOp(k);
     else if (k === 'x' || k === 'X') pushOp('*');
     else if (k === 'r' || k === 'R') pushOp('r');
-    else if (k === 'Backspace') { S.tokens.pop(); S.gap = null; feedback(''); renderExpr(); }
-    else if (k === 'Escape') { S.tokens = []; S.gap = null; feedback(''); renderExpr(); }
+    else if (k === 'Backspace') backspace();
+    else if (k === 'Delete') { clampCur(); if (S.cur < S.tokens.length) { S.tokens.splice(S.cur, 1); feedback(''); renderExpr(); } }
+    else if (k === 'ArrowLeft') moveCur(S.cur - 1);
+    else if (k === 'ArrowRight') moveCur(S.cur + 1);
+    else if (k === 'Home' || k === 'ArrowUp') moveCur(0);
+    else if (k === 'End' || k === 'ArrowDown') moveCur(S.tokens.length);
+    else if (k === 'Escape') { S.tokens = []; S.cur = 0; feedback(''); renderExpr(); }
     else if (k === 'Enter') submit();
     else return;
     e.preventDefault();
@@ -776,7 +795,7 @@ if (typeof document !== 'undefined') (function () {
     $('unlimitedBtns').classList.add('hidden-el');
     const rec = dailyRecord();
     const prog = store.get('progress', null);
-    S.tokens = []; S.gap = null; feedback('');
+    S.tokens = []; S.cur = 0; feedback('');
     if (prog && prog.date === S.today) {
       // resume an in-progress run (refreshing doesn't reset the clock)
       S.diff = prog.diff; S.ops = prog.ops; S.start = prog.start; S.tries = prog.tries; S.base = prog.base || null;
@@ -828,15 +847,19 @@ if (typeof document !== 'undefined') (function () {
       showResult(prev); renderOptions(); renderStats();
       return;
     }
+    const prev = S.base ? dailyRecord() : null;
     S.base = null;
     const rec = {solved, time: elapsed != null ? elapsed : Date.now() - S.start, tries: S.tries, diff: S.diff, ops: S.ops, digits: S.digits.join('')};
     if (answer) rec.answer = answer;
+    // Go harder: keep every level solved today, each with the clock time it was solved at
+    if (solved && prev && prev.solved) rec.levels = levelsOf(prev).concat([{diff: rec.diff, ops: rec.ops, time: rec.time}]);
     const all = dailyAll(); all[S.today] = rec; store.set('daily3', all); store.set('progress', null);
     S.active = false; stopTimer();
     if (solved) $('timer').textContent = fmtTime(rec.time);
     $('board').classList.add('hidden-el');
     showResult(rec); renderOptions(); renderStats();
   }
+  function levelsOf(r) { return r.levels || [{diff: r.diff, ops: r.ops, time: r.time}]; }
   function showResult(rec) {
     const box = $('dailyResult'); box.classList.remove('hidden-el');
     const canHarder = !rec.solved || harderOptions(rec).length > 0;
@@ -847,14 +870,17 @@ if (typeof document !== 'undefined') (function () {
     const modeTxt = label(rec);
     if (rec.solved) {
       $('resTitle').textContent = 'you made10';
-      $('resSub').innerHTML = 'Carriage <b>' + S.digits.join(' ') + '</b> in <b>' + fmtTime(rec.time) + '</b> | ' + modeTxt;
+      const lv = levelsOf(rec);
+      $('resSub').innerHTML = lv.length > 1
+        ? 'Carriage <b>' + S.digits.join(' ') + '</b>' + lv.map(l => '<div class="res-level">' + label(l) + ' <b>' + fmtTime(l.time) + '</b></div>').join('')
+        : 'Carriage <b>' + S.digits.join(' ') + '</b> in <b>' + fmtTime(rec.time) + '</b> | ' + modeTxt;
       $('resSolution').classList.toggle('hidden-el', !rec.answer);
-      if (rec.answer) $('resSolution').textContent = rec.answer + ' = 10';
+      if (rec.answer) $('resSolution').innerHTML = richExpr(rec.answer + ' = 10');
     } else {
       $('resTitle').textContent = 'gave up';
       $('resSub').innerHTML = 'Carriage <b>' + S.digits.join(' ') + '</b> | ' + modeTxt;
       $('resSolution').classList.remove('hidden-el');
-      $('resSolution').textContent = prettyExpr(solve(S.digits, modeOf(rec), rec.diff === 'hard') || '') + ' = 10';
+      $('resSolution').innerHTML = richExpr(prettyExpr(solve(S.digits, modeOf(rec), rec.diff === 'hard') || '') + ' = 10');
     }
   }
   function streaks(all) {
@@ -874,9 +900,8 @@ if (typeof document !== 'undefined') (function () {
   }
   function shareText() {
     const rec = dailyRecord(); if (!rec) return '';
-    return ['🔟 make10 #' + dayNumber(S.today),
-      rec.solved ? [fmtTime(rec.time), cap(rec.diff), cap(rec.ops)].join(' | ') : 'Gave up',
-      'https://jackbuzzie.github.io/quizzes/make10.html'].join('\n');
+    const lines = rec.solved ? levelsOf(rec).map(l => [fmtTime(l.time), cap(l.diff), cap(l.ops)].join(' | ')) : ['Gave up'];
+    return ['make10 #' + dayNumber(S.today), ...lines, 'https://jackbuzzie.github.io/quizzes/make10.html'].join('\n');
   }
   function showShareBox(text) {
     const box = $('shareBox'); box.value = text; box.classList.remove('hidden-el');
@@ -910,7 +935,7 @@ if (typeof document !== 'undefined') (function () {
     const rec = dailyRecord(); if (!rec) return;
     if (!rec.solved) { // replay after giving up; the result stays "gave up"
       S.practice = true; S.base = null; S.start = Date.now(); S.tries = 0;
-      S.tokens = []; S.gap = null; feedback(''); beginDailyBoard();
+      S.tokens = []; S.cur = 0; feedback(''); beginDailyBoard();
       return;
     }
     const opts = harderOptions(rec); if (!opts.length) return;
@@ -918,7 +943,7 @@ if (typeof document !== 'undefined') (function () {
     S.base = {diff: rec.diff, ops: rec.ops};
     S.diff = next.diff; S.ops = next.ops; store.set('diff', S.diff); store.set('ops', S.ops);
     S.start = Date.now() - rec.time; S.tries = rec.tries || 0;
-    S.tokens = []; S.gap = null; feedback('');
+    S.tokens = []; S.cur = 0; feedback('');
     saveProgress(); beginDailyBoard();
   });
 
@@ -927,7 +952,7 @@ if (typeof document !== 'undefined') (function () {
   function newUnlimited() {
     const mode = S.m;
     let d; do { d = Array.from({length: 4}, () => Math.floor(unlimitedRnd() * 10)); } while (!solve(d, mode, S.hard));
-    S.digits = d; S.tokens = []; S.gap = null; S.active = true; S.revealed = false;
+    S.digits = d; S.tokens = []; S.cur = 0; S.active = true; S.revealed = false;
     $('revealBtn').textContent = 'Show answer';
     feedback(''); renderOptions(); renderExpr();
   }
@@ -975,7 +1000,7 @@ if (typeof document !== 'undefined') (function () {
     $('exprBox').classList.add('ok');
     const elapsed = Date.now() - S.start;
     if (S.tab === 'daily') stopTimer();
-    document.querySelectorAll('#digits .digit').forEach((b, i) => { b.style.setProperty('--i', i); b.classList.add('win'); b.disabled = true; });
+    document.querySelectorAll('#digits .digit').forEach(b => { b.classList.add('win'); b.disabled = true; });
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (S.tab === 'daily' && S.practice) {
       setTimeout(() => {
@@ -1001,7 +1026,7 @@ if (typeof document !== 'undefined') (function () {
     S.tab = t;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     if (t === 'daily') { S.diff = store.get('diff', S.diff); S.ops = store.get('ops', S.ops); showDaily(); }
-    else { S.diff = store.get('diff', 'normal'); S.ops = store.get('ops', 'simple'); showUnlimited(); }
+    else { S.diff = store.get('diff', 'easy'); S.ops = store.get('ops', 'advanced'); showUnlimited(); }
   }
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
   function openStats() { renderStats(); $('statsModal').classList.add('show'); }
