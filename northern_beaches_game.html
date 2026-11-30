@@ -215,6 +215,51 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
 }
 /* start pop-up sits below the header so Back and Leaderboard still work */
 .start-overlay{top:var(--hdrH,0px)!important;}
+
+/* ── Map view ── */
+.mv-toggle{display:flex;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:3px;gap:2px;}
+.mv-toggle button{font:inherit;font-size:.74em;font-weight:700;border:none;background:none;color:var(--muted);padding:6px 11px;border-radius:7px;cursor:pointer;}
+.mv-toggle button.on{background:var(--theme);color:#fff;}
+.mv{display:none;}
+.right-panel.mv-on .mv{display:block;}
+.right-panel.mv-on .route-head,.right-panel.mv-on .groups{display:none;}
+.mv-style{display:flex;gap:6px;margin-bottom:10px;align-items:center;font-size:.72em;color:var(--muted);font-weight:700;}
+.mv-style button{font:inherit;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);padding:5px 10px;border-radius:7px;cursor:pointer;}
+.mv-style button.on{background:var(--text);border-color:var(--text);color:#fff;}
+.mv-stage{position:relative;height:calc(100vh - 150px);min-height:440px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;}
+.mv-svg{display:block;width:100%;height:100%;overflow:visible;}
+.mv-svg.fitw{height:auto;margin:0 auto;}
+.mv-cap{font:700 12px "Public Sans",sans-serif;fill:#8a9296;letter-spacing:.04em;}
+.mv-road{font-size:11px;letter-spacing:.1em;text-transform:uppercase;fill:#3f7894;opacity:.7;}
+.mv-sea{font-style:italic;font-weight:600;font-size:15px;fill:#6f9bb8;letter-spacing:.12em;}
+.mvl{cursor:pointer;}
+.mvl rect{fill:#fff;stroke:#b9c0c3;stroke-width:1.3;stroke-dasharray:4 3;}
+.mvl text{font:600 13px "Public Sans",sans-serif;fill:#a3abaf;}
+.mvl.hinted rect{stroke:#d9a21b;stroke-dasharray:none;fill:#fff8e6;} .mvl.hinted text{fill:#9a6f00;letter-spacing:.06em;}
+.mvl.found rect{fill:var(--correct-soft);stroke:var(--correct);stroke-dasharray:none;} .mvl.found text{fill:#1f6e45;}
+.mvl.missed rect{fill:var(--miss-soft);stroke:var(--miss);stroke-dasharray:none;} .mvl.missed text{fill:var(--miss);}
+.mvl.pulse{animation:mvPulse .9s ease;}
+@keyframes mvPulse{0%{opacity:.2}30%{opacity:1}55%{opacity:.55}100%{opacity:1}}
+.mv-real{position:absolute;inset:0;}
+.mv-over{position:absolute;inset:0;z-index:450;pointer-events:none;transition:opacity .15s;}
+.mv-lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;} .mv-lead line{stroke:#7f878b;stroke-width:1;}
+.mvh{position:absolute;left:0;top:0;height:24px;line-height:22px;text-align:center;font:600 13px "Public Sans",sans-serif;white-space:nowrap;
+  border:1.3px dashed #b9c0c3;border-radius:6px;background:#fff;color:#a3abaf;pointer-events:auto;box-shadow:0 1px 3px rgba(30,40,45,.12);}
+.mvh.hinted{border:1.3px solid #d9a21b;background:#fff8e6;color:#9a6f00;letter-spacing:.06em;}
+.mvh.found{border:1.3px solid var(--correct);background:var(--correct-soft);color:#1f6e45;}
+.mvh.missed{border:1.3px solid var(--miss);background:var(--miss-soft);color:var(--miss);}
+.mv-err{padding:40px;text-align:center;color:var(--muted);}
+@media(max-width:880px){
+  .mv-stage{height:calc(100vh - 260px);height:calc(100dvh - var(--hdrH,60px) - var(--panelH,120px) - 40px);min-height:300px;border-radius:10px;}
+  .mv-toggle button{font-size:0;padding:6px 9px;} .mv-toggle button::before{font-size:15px;}
+  .mv-toggle button[data-v=map]::before{content:"🗺️";} .mv-toggle button[data-v=boxes]::before{content:"▦";}
+}
+
+/* Enter button beside the guess box */
+.guess-wrap{display:flex;gap:6px;}
+.guess-wrap input{flex:1;min-width:0;}
+.guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
+@media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
 </style>
 </head>
 <body>
@@ -225,7 +270,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="logo-icon">🌊</div>
     <div><h1>Northern Beaches Quiz</h1><div class="subtitle">North → South</div></div>
   </div>
-  <div style="display:flex;align-items:center;gap:16px"><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=beaches" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
+  <div style="display:flex;align-items:center;gap:16px"><div class="mv-toggle"><button data-v="map" class="on">Map</button><button data-v="boxes">Boxes</button></div><a class="lb-open" id="lbOpenBtn" href="leaderboard.html?game=beaches" title="View the leaderboards">🏆<span class="lb-txt"> Leaderboard</span></a><div><div class="timer-label">Elapsed</div><div class="timer" id="globalTimer">0:00</div></div></div>
 </header>
 <div class="main">
   <div class="left-panel">
@@ -251,6 +296,7 @@ input[type=text]:disabled{opacity:.45;cursor:not-allowed;}
     <div class="legend">Beaches are numbered north → south along the ocean coast. You can leave off the word "Beach". Hover a tile and press <b>?</b> for a hint.</div>
   </div>
   <div class="right-panel">
+    <div class="mv"><div class="mv-style">Map style: <button data-s="line" class="on">Line diagram</button><button data-s="real">Real map</button></div><div class="mv-stage" id="mvStage"></div></div>
     <div class="route-head"><span>North</span><div class="arrow"></div><span>South</span></div>
     <div class="groups" id="groups"></div>
   </div>
@@ -714,6 +760,207 @@ async function lbAfterGame(){
 </script>
 <script>
 (function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
+</script>
+<script>
+const MAPV = {"color": "#2b8fa3", "prefer": "left", "style": "line", "places": [{"lat": -33.5985, "lng": 151.3235}, {"lat": -33.6115, "lng": 151.3305}, {"lat": -33.6355, "lng": 151.3315}, {"lat": -33.6455, "lng": 151.3275}, {"lat": -33.6545, "lng": 151.3225}, {"lat": -33.6685, "lng": 151.3155}, {"lat": -33.6815, "lng": 151.3105}, {"lat": -33.6915, "lng": 151.3065}, {"lat": -33.6985, "lng": 151.3105}, {"lat": -33.7075, "lng": 151.3035}, {"lat": -33.7165, "lng": 151.3005}, {"lat": -33.7315, "lng": 151.3035}, {"lat": -33.7405, "lng": 151.3085}, {"lat": -33.7525, "lng": 151.2975}, {"lat": -33.7635, "lng": 151.2965}, {"lat": -33.7705, "lng": 151.2935}, {"lat": -33.7795, "lng": 151.2905}, {"lat": -33.7855, "lng": 151.289}, {"lat": -33.792, "lng": 151.2885}, {"lat": -33.7975, "lng": 151.288}], "line": {"size": [430, 1130], "fitWidth": true, "maxW": 470, "waypoints": [[240, 50], [252, 260], [220, 520], [236, 700], [196, 1000], [186, 1085]], "decor": "<path d=\"M240 -400 L240 50 L252 260 L220 520 L236 700 L196 1000 L186 1085 L186 1500 L3000 1500 L3000 -400Z\" fill=\"#d4eaf7\"/><text x=\"335\" y=\"600\" text-anchor=\"middle\" class=\"mv-cap mv-sea\">Tasman Sea</text><text x=\"240\" y=\"30\" text-anchor=\"middle\" class=\"mv-cap\">North</text><text x=\"186\" y=\"1115\" text-anchor=\"middle\" class=\"mv-cap\">South</text>"}, "real": {"route": false, "pad": 0.06}};
+// ── Map view (line diagram or real map) ─────────────────────────────
+// Labels mirror the board's tiles, so the game logic is untouched: when a tile is
+// guessed, hinted or revealed, its label on the map updates to match.
+(function(){
+  const C = MAPV, PLACES = C.places;            // PLACES[i] matches items[i]
+  const stage = document.getElementById('mvStage'), panel = document.querySelector('.right-panel');
+  const FONT = '600 13px "Public Sans", sans-serif', LH = 24, PAD = 9;
+  const meas = document.createElement('canvas').getContext('2d');
+  const textW = t => { meas.font = FONT; return Math.ceil(meas.measureText(t).width); };
+  const boxW = it => Math.max(30, textW(it.name) + PAD * 2);
+  let style = C.style, view = 'map', lmap = null, lineState = null, lastFound = new Set();
+
+  // Tile state, read from the board
+  function state(it){
+    const tag = document.querySelector(`.tag[data-id="${it.id}"]`);
+    if (!tag) return { cls: '', text: '' };
+    const txt = tag.querySelector('.txt').textContent;
+    if (tag.classList.contains('guessed')) return { cls: 'found', text: it.name };
+    if (tag.classList.contains('missed')) return { cls: 'missed', text: it.name };
+    if (tag.classList.contains('hinted')) return { cls: 'hinted', text: txt };
+    return { cls: '', text: String(it.id) };
+  }
+
+  // Greedy label placement: try spots around each point, nearest first, avoiding overlaps.
+  function place(pts, sizes, bounds, obst){
+    const taken = pts.map(p => ({ x: p.x - 9, y: p.y - 9, w: 18, h: 18 })).concat((obst || []).map(o => ({ x: o[0], y: o[1], w: o[2], h: o[3] })));
+    const hit = r => taken.some(t => r.x < t.x + t.w + 3 && r.x + r.w + 3 > t.x && r.y < t.y + t.h + 3 && r.y + r.h + 3 > t.y);
+    const inB = r => !bounds || (r.x >= bounds.x && r.y >= bounds.y && r.x + r.w <= bounds.x + bounds.w && r.y + r.h <= bounds.y + bounds.h);
+    return pts.map((p, i) => {
+      const { w, h } = sizes[i];
+      const dirs = C.prefer === 'left'
+        ? ['l', 'lu', 'ld', 'r']
+        : (i % 2 ? ['u', 'd', 'r', 'l', 'ur', 'dr', 'ul', 'dl'] : ['d', 'u', 'r', 'l', 'dr', 'ur', 'dl', 'ul']);
+      const at = (d, g) => {
+        const r = { w, h, d, g };
+        r.x = d.includes('l') ? p.x - g - w : d.includes('r') ? p.x + g : p.x - w / 2;
+        r.y = d.includes('u') ? p.y - g - h : d.includes('d') ? p.y + g : p.y - h / 2;
+        if (d === 'lu' || d === 'ld') r.y = p.y - h / 2 + (d === 'lu' ? -1 : 1) * (h + 4) * 0.6;
+        return r;
+      };
+      let pick = null;
+      for (const g of [12, 30, 52, 80, 115]) {
+        for (const d of dirs) { const r = at(d, g); if (!hit(r) && inB(r)) { pick = r; break; } }
+        if (pick) break;
+      }
+      if (!pick) pick = at(dirs[0], 12);
+      taken.push(pick);
+      return pick;
+    });
+  }
+  // A tidy column of labels to the left of the points (used for a coastline)
+  function column(pts, sizes){
+    // Two tidy columns either side of the coast: odd stops on the land side, even stops out to sea.
+    const xl = Math.min(...pts.map(p => p.x)) - 30, xr = Math.max(...pts.map(p => p.x)) + 30, gap = 4;
+    const rs = pts.map((p, i) => ({ x: i % 2 ? xr : xl - sizes[i].w, y: p.y - sizes[i].h / 2, w: sizes[i].w, h: sizes[i].h, g: 99 }));
+    [0, 1].forEach(side => {
+      const col = rs.filter((_, i) => i % 2 === side);
+      for (let k = 1; k < col.length; k++) if (col[k].y < col[k-1].y + col[k-1].h + gap) col[k].y = col[k-1].y + col[k-1].h + gap;
+      const lastP = pts[rs.indexOf(col[col.length - 1])], over = col.length ? col[col.length-1].y - lastP.y : 0;
+      if (over > 0) { const shift = over / 2; col.forEach(r => r.y -= shift);
+        for (let k = col.length - 2; k >= 0; k--) if (col[k].y + col[k].h + gap > col[k+1].y) col[k].y = col[k+1].y - gap - col[k].h; }
+    });
+    return rs;
+  }
+  // Point on the label edge nearest the dot, for leader lines
+  const edge = (r, p) => ({ x: Math.max(r.x, Math.min(p.x, r.x + r.w)), y: Math.max(r.y, Math.min(p.y, r.y + r.h)) });
+
+  // ── Line diagram ──
+  function along(wp, n){
+    const seg = []; let L = 0;
+    for (let i = 1; i < wp.length; i++) { const l = Math.hypot(wp[i][0] - wp[i-1][0], wp[i][1] - wp[i-1][1]); seg.push(l); L += l; }
+    return Array.from({ length: n }, (_, k) => {
+      let d = L * k / (n - 1), i = 0;
+      while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+      const t = seg[i] ? d / seg[i] : 0;
+      return { x: wp[i][0] + (wp[i+1][0] - wp[i][0]) * t, y: wp[i][1] + (wp[i+1][1] - wp[i][1]) * t };
+    });
+  }
+  function drawLine(){
+    const L = C.line, [VW, VH] = L.size;
+    const pts = along(L.waypoints, items.length);
+    const sizes = items.map(it => ({ w: boxW(it), h: LH }));
+    const rects = place(pts, sizes, { x: 6, y: 6, w: VW - 12, h: VH - 12 }, L.obst);
+    const d = 'M' + L.waypoints.map(p => p.join(' ')).join(' L');
+    let s = `<svg class="mv-svg${L.fitWidth ? ' fitw' : ''}" viewBox="0 0 ${VW} ${VH}" style="min-width:${L.minW || 0}px;max-width:${L.maxW ? L.maxW + 'px' : 'none'}">` + (L.decor || '') +
+      `<path d="${d}" fill="none" stroke="${C.color}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+    items.forEach((it, i) => {
+      const r = rects[i], p = pts[i];
+      if (r.g > 12) { const e = edge(r, p); s += `<line x1="${p.x}" y1="${p.y}" x2="${e.x}" y2="${e.y}" stroke="#9aa3a8" stroke-width="1"/>`; }
+      s += `<circle cx="${p.x}" cy="${p.y}" r="6" fill="#fff" stroke="${C.color}" stroke-width="3"/>`;
+    });
+    items.forEach((it, i) => {
+      const r = rects[i];
+      s += `<g class="mvl" data-id="${it.id}" transform="translate(${r.x} ${r.y})"><rect width="${r.w}" height="${r.h}" rx="6"/><text x="${r.w / 2}" y="${r.h / 2 + 4.5}" text-anchor="middle"></text></g>`;
+    });
+    stage.innerHTML = s + '</svg>';
+    lineState = { pts };
+    sync();
+  }
+
+  // ── Real map (Leaflet + OpenStreetMap data, no place-name labels) ──
+  function loadLeaflet(cb){
+    if (window.L) return cb();
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = cb;
+    js.onerror = () => { stage.innerHTML = '<div class="mv-err">Couldn\'t load the map. Check your connection, or use Boxes.</div>'; };
+    document.head.appendChild(js);
+  }
+  function drawReal(){
+    stage.innerHTML = '<div class="mv-real" id="mvReal"></div>';
+    loadLeaflet(() => {
+      const el = document.getElementById('mvReal');
+      lmap = L.map(el, { zoomSnap: 0.25, zoomControl: true, attributionControl: true });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16, attribution: 'Map tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+      }).addTo(lmap);
+      const ll = PLACES.map(p => [p.lat, p.lng]);
+      if (C.real.route) L.polyline(ll, { color: C.color, weight: 5, opacity: .85, lineJoin: 'round' }).addTo(lmap);
+      ll.forEach(x => L.circleMarker(x, { radius: 6, color: C.color, weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(lmap));
+      const over = document.createElement('div'); over.className = 'mv-over';
+      over.innerHTML = '<svg class="mv-lead"></svg>' + items.map(it => `<div class="mvl mvh" data-id="${it.id}"></div>`).join('');
+      el.appendChild(over);
+      lmap.fitBounds(L.latLngBounds(ll).pad(C.real.pad || .12));
+      lmap.on('move zoom resize', layoutReal);
+      lmap.on('zoomstart', () => over.style.opacity = 0);
+      lmap.on('zoomend', () => { over.style.opacity = 1; layoutReal(); });
+      layoutReal(); sync();
+    });
+  }
+  function layoutReal(){
+    if (!lmap) return;
+    const el = document.getElementById('mvReal'); if (!el) return;
+    const pts = PLACES.map(p => lmap.latLngToContainerPoint([p.lat, p.lng]));
+    const sizes = items.map(it => ({ w: boxW(it), h: LH }));
+    const rects = C.prefer === 'left' ? column(pts, sizes) : place(pts, sizes, null);
+    let lead = '';
+    items.forEach((it, i) => {
+      const r = rects[i], p = pts[i], lab = el.querySelector(`.mvl[data-id="${it.id}"]`);
+      lab.style.transform = `translate(${r.x}px,${r.y}px)`; lab.style.width = r.w + 'px';
+      if (r.g > 12) { const e = edge(r, p); lead += `<line x1="${p.x}" y1="${p.y}" x2="${e.x}" y2="${e.y}"/>`; }
+    });
+    el.querySelector('.mv-lead').innerHTML = lead;
+  }
+
+  // ── Shared ──
+  function sync(){
+    const fresh = [];
+    items.forEach(it => {
+      const lab = stage.querySelector(`.mvl[data-id="${it.id}"]`); if (!lab) return;
+      const st = state(it);
+      lab.classList.remove('found', 'missed', 'hinted'); if (st.cls) lab.classList.add(st.cls);
+      const t = lab.querySelector('text') || lab; t.textContent = st.text;
+      if (st.cls === 'found' && !lastFound.has(it.id)) { lastFound.add(it.id); fresh.push(it); }
+    });
+    if (fresh.length === 1) focus(fresh[0]);
+  }
+  function focus(it){
+    const lab = stage.querySelector(`.mvl[data-id="${it.id}"]`); if (!lab) return;
+    lab.classList.remove('pulse'); void lab.getBoundingClientRect(); lab.classList.add('pulse');
+    if (style === 'real' && lmap) {
+      const p = PLACES[items.indexOf(it)], b = lmap.getBounds();
+      if (!b.contains([p.lat, p.lng])) lmap.panTo([p.lat, p.lng]);
+    } else if (lineState) {
+      const r = lab.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      if (r.left < s.left || r.right > s.right) stage.scrollBy({ left: r.left - s.left - s.width / 2, behavior: 'smooth' });
+      if (r.top < s.top || r.bottom > s.bottom) stage.scrollBy({ top: r.top - s.top - s.height / 2, behavior: 'smooth' });
+    }
+  }
+  stage.addEventListener('click', e => {
+    const lab = e.target.closest('.mvl'); if (!lab) return;
+    const tag = document.querySelector(`.tag[data-id="${lab.dataset.id}"]`);
+    if (tag && typeof useHint === 'function') useHint(Number(lab.dataset.id), tag);
+  });
+  let q = false;
+  new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; sync(); }); })
+    .observe(document.getElementById('groups'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
+
+  function draw(){ lmap && lmap.remove(); lmap = null; lineState = null; style === 'real' ? drawReal() : drawLine(); }
+  function setView(v){
+    view = v; panel.classList.toggle('mv-on', v === 'map');
+    document.querySelectorAll('.mv-toggle button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if (v === 'map' && lmap) setTimeout(() => { lmap.invalidateSize(); layoutReal(); }, 0);
+    if (v === 'map' && lineState && C.line.startScroll === 'right' && !lineState.scrolled) requestAnimationFrame(() => { stage.scrollLeft = stage.scrollWidth; lineState.scrolled = true; });
+  }
+  document.querySelectorAll('.mv-toggle button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+  document.querySelectorAll('.mv-style button').forEach(b => b.addEventListener('click', () => {
+    style = b.dataset.s; document.querySelectorAll('.mv-style button').forEach(x => x.classList.toggle('on', x === b)); draw();
+  }));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (style === 'line') draw(); });
+  draw(); setView('map');
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setView(view));
+})();
+</script>
+<script>
+// Enter button: moves Submit next to the guess box; keeps the phone keyboard open when tapped.
+(function(){const b=document.getElementById('submitBtn'),i=document.querySelector('.left-panel input[type=text]');if(!b||!i)return;
+const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');
+b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!i.disabled)i.focus();});})();
 </script>
 </body>
 </html>

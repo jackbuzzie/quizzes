@@ -433,6 +433,12 @@
 }
 /* start pop-up sits below the header so Back and Leaderboard still work */
 .start-overlay{top:var(--hdrH,0px)!important;}
+
+/* Enter button beside the guess box */
+.guess-wrap{display:flex;gap:6px;}
+.guess-wrap input{flex:1;min-width:0;}
+.guess-wrap .go-btn{width:auto!important;flex-shrink:0;margin:0!important;padding:0 16px!important;font-size:.82em;}
+@media(max-width:880px){.left-panel > div:first-child > .guess-wrap{width:auto!important;flex:1;min-width:0;}.guess-wrap .go-btn{padding:0 12px!important;}}
 </style>
 </head>
 <body>
@@ -1067,6 +1073,12 @@ async function lbAfterGame(){
 </script>
 <script>
 (function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
+</script>
+<script>
+// Enter button: moves Submit next to the guess box; keeps the phone keyboard open when tapped.
+(function(){const b=document.getElementById('submitBtn'),i=document.querySelector('.left-panel input[type=text]');if(!b||!i)return;
+const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');
+b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>{if(!i.disabled)i.focus();});})();
 </script>
 </body>
 </html>
