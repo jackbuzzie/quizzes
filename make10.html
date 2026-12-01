@@ -44,6 +44,7 @@
   }
 }
 *{margin:0;padding:0;box-sizing:border-box;}
+html{touch-action:manipulation;}
 body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;}
 button{font-family:inherit;color:inherit;}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
@@ -666,7 +667,7 @@ if (typeof document !== 'undefined') (function () {
   function renderExpr() {
     clampCur();
     const e = $('expr');
-    if (!S.tokens.length) e.innerHTML = '';
+    if (!S.tokens.length) e.innerHTML = S.active ? '<span class="ph">Tap the numbers and symbols to make 10</span>' : '';
     else {
       let out = '';
       S.tokens.forEach((t, k) => {
