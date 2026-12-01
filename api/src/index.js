@@ -1,6 +1,6 @@
 // jackbuzzie.com API (Cloudflare Worker + D1): quiz leaderboards and the feedback box.
 // Replaces the Google Sheets / Apps Script backend; requests and replies keep the same shape.
-//   GET  /lb?board=T1&limit=10                              -> {rows: [{name, seconds, hints, found, id}]}
+//   GET  /lb?board=T1&limit=10                              -> {rows: [{name, seconds, hints, found, id, date}]}
 //   POST /lb  {name, run, entries: [{board, seconds, hints, found}]} -> {ids, ranks} | {error}
 //   POST /feedback  {text, cid, page, name}                 -> {ok: true} | {error}
 // To remove a score or read feedback: Cloudflare dashboard -> Storage & databases -> D1 -> jackbuzzie.
@@ -53,7 +53,7 @@ const lbCache = new Map();
 async function top(db, board, limit) {
   const hit = lbCache.get(board);
   if (hit && Date.now() - hit.at < 15000) return hit.rows.slice(0, limit);
-  const {results} = await db.prepare(`SELECT name, seconds, hints, found, id FROM leaderboard WHERE board = ? ${ORDER} LIMIT 50`).bind(board).all();
+  const {results} = await db.prepare(`SELECT name, seconds, hints, found, id, date FROM leaderboard WHERE board = ? ${ORDER} LIMIT 50`).bind(board).all();
   lbCache.set(board, {at: Date.now(), rows: results});
   return results.slice(0, limit);
 }
