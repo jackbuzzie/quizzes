@@ -317,10 +317,10 @@ body *:not(.mv-svg *){font-family:'Plus Jakarta Sans',sans-serif!important;}
   .progress-bar{background:#2c2c2c!important;}
   a{color:#ffb347;}
   /* maps */
-  .mvl rect{fill:#262626;stroke:#555;} .mvl text{fill:#8a8a8a;}
-  .mvl.found rect{fill:rgba(47,158,99,.22);stroke:#2f9e63;} .mvl.found text{fill:#7fd3a5;}
-  .mvl.missed rect{fill:rgba(210,84,74,.2);stroke:#d2544a;} .mvl.missed text{fill:#ef9a91;}
-  .mvl.hinted rect{fill:rgba(217,162,27,.16);stroke:#d9a21b;} .mvl.hinted text{fill:#e7c25f;}
+  .mvl rect{fill:rgba(38,38,38,.6);stroke:#555;} .mvl text{fill:#8a8a8a;}
+  .mvl.found rect{fill:rgba(47,158,99,.14);stroke:#2f9e63;} .mvl.found text{fill:#7fd3a5;}
+  .mvl.missed rect{fill:rgba(210,84,74,.13);stroke:#d2544a;} .mvl.missed text{fill:#ef9a91;}
+  .mvl.hinted rect{fill:rgba(217,162,27,.1);stroke:#d9a21b;} .mvl.hinted text{fill:#e7c25f;}
   .mv-svg circle{fill:#202020;}
   .mv-svg path[fill="#d4eaf7"]{fill:#16313d;}
   .mv-sea{fill:#5f8aa3;} .mv-cap{fill:#8a8a8a;}
