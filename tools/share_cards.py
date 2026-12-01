@@ -37,6 +37,6 @@ def card(src, out, svgs, size, gap):
         pg.set_content(html); pg.wait_for_timeout(300)
         pg.screenshot(path=str(Q / 'previews' / out)); b.close()
 
-hub = [(Q / 'icons' / f'{n}.svg').read_text() for n in ['train', 'make10', 'taylor', 'mountains', 'beaches']]
+hub = [(Q / 'icons' / f'{n}.svg').read_text() for n in ['make10', 'train', 'mountains', 'beaches', 'taylor']]
 card('quizzes_orig.png', 'quizzes.png', hub, 112, 26)
 card('taylor_orig.png', 'taylor.png', [tile(c, i) for c, i in ERAS], 74, 12)
