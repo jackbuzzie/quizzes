@@ -130,7 +130,7 @@ async function lbAfterGame(){
     try { localStorage.setItem('trainLbName', lbName); } catch (e) {}
   });
   document.getElementById('lbOpenBtn').addEventListener('click', e => {
-    if (gameActive && !tapTwice(e.currentTarget, 'Tap again to leave. Your progress is saved.')) e.preventDefault();
+    if (gameActive && guessed.size && !tapTwice(e.currentTarget, 'Tap again to leave. Your progress is saved.')) e.preventDefault();
   });
   lbView('lbStart', 3, 'overall');
 })();

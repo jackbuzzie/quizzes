@@ -884,7 +884,7 @@ function lbAfterGame(complete){
 }
 if (!lbOn()) document.getElementById('lbOpenBtn').style.display = 'none';
 document.getElementById('lbOpenBtn').addEventListener('click', e => {
-  if (active && !tapTwice(e.currentTarget, 'Tap again to leave. Progress is saved.')) e.preventDefault();
+  if (active && found.size && !tapTwice(e.currentTarget, 'Tap again to leave. Progress is saved.')) e.preventDefault();
 });
 // Name box on the start screen
 const lbPlayerIn = document.getElementById('lbPlayer');
