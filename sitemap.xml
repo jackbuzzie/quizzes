@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://jackbuzzie.com/quizzes/</loc></url>
-  <url><loc>https://jackbuzzie.com/quizzes/train-game.html</loc></url>
-  <url><loc>https://jackbuzzie.com/quizzes/leaderboard.html</loc></url>
-  <url><loc>https://jackbuzzie.com/quizzes/blue_mountains_game.html</loc></url>
-  <url><loc>https://jackbuzzie.com/quizzes/northern_beaches_game.html</loc></url>
-  <url><loc>https://jackbuzzie.com/quizzes/taylor_discography_game.html</loc></url>
+  <url><loc>https://jackbuzzie.com/quizzes/train</loc></url>
+  <url><loc>https://jackbuzzie.com/quizzes/leaderboard</loc></url>
+  <url><loc>https://jackbuzzie.com/quizzes/mountains</loc></url>
+  <url><loc>https://jackbuzzie.com/quizzes/beaches</loc></url>
+  <url><loc>https://jackbuzzie.com/quizzes/taylor</loc></url>
 </urlset>

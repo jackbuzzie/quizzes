@@ -14,7 +14,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 - One guess reveals a station on every line it serves, and the map glides to it
 - Clock starts on your first guess; per-line timers freeze as each line is completed
 - Zoomable, pannable map, plus a "Boxes" list view
-- Shared online [leaderboards](https://jackbuzzie.com/quizzes/leaderboard.html): overall and per line, saved as you play
+- Shared online [leaderboards](https://jackbuzzie.com/quizzes/leaderboard): overall and per line, saved as you play
 
 ## Patch notes
 
@@ -29,7 +29,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 | **3.2** | Map redrawn in the style of TripView's network map, with labels angled like the official map. Adds the future metro lines (195 stations), and the map can be explored after the game ends. |
 | **3.3** | Official-style station markers: a dot per line, grey pills at interchanges, and Ⓜ roundels on the metro. |
 | **4.0** | Built on the official Transport for NSW network map artwork, with each answer revealed exactly where its name prints on the real map. |
-| **Since 4.0** | Shared Google Sheets leaderboards (overall and per line, ranked by stations named, then time) that save as you play, plus a [leaderboard page](https://jackbuzzie.com/quizzes/leaderboard.html). The clock starts on your first guess, the map glides to each station you name, and the future lines are now M2 and M3. Hints are hidden for now, and the start screen works on phones. The other quizzes got the same leaderboards. |
+| **Since 4.0** | Shared Google Sheets leaderboards (overall and per line, ranked by stations named, then time) that save as you play, plus a [leaderboard page](https://jackbuzzie.com/quizzes/leaderboard). The clock starts on your first guess, the map glides to each station you name, and the future lines are now M2 and M3. Hints are hidden for now, and the start screen works on phones. The other quizzes got the same leaderboards. |
 
 ## Also in the collection
 
