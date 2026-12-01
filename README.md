@@ -36,7 +36,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 - **Taylor Swift Discography Quiz:** name as many tracks as you can from her studio albums against the clock
 - **Blue Mountains Suburbs Quiz:** name every suburb along the Great Western Highway, east to west
 - **Northern Beaches Quiz:** name every major ocean beach on the peninsula, north to south
-- **[make10](https://make10game.com/):** the Sydney train carriage game, now at its own address and in [its own repo](https://github.com/jackbuzzie/make10). Use all four digits of a carriage number to make 10. A timed daily puzzle with shareable results, or unlimited play. Choose Easy (join digits), Normal (any order) or Hard (digits in order), with Simple (+ − × ÷) or Advanced (adds powers, square roots and factorials) operators
+- **[make10](https://make10game.com/):** use all four digits to make 10 | a new game every day. Now at its own address and in [its own repo](https://github.com/jackbuzzie/make10).
 
 ## Tech
 
