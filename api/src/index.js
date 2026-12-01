@@ -47,13 +47,19 @@ function cors(req) {
 const json = (req, body, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json', 'Cache-Control': cache, ...cors(req)}});
 const ORDER = 'ORDER BY found DESC, seconds ASC, hints ASC, date ASC';
+// Blue Mountains and Northern Beaches: most named, then fewest hints, then fastest
+const HINTS_FIRST = new Set(['mountains/overall', 'beaches/overall']);
+const orderFor = b => HINTS_FIRST.has(b) ? 'ORDER BY found DESC, hints ASC, seconds ASC, date ASC' : ORDER;
+const betterFor = b => HINTS_FIRST.has(b)
+  ? '(o.found > m.found OR (o.found = m.found AND (o.hints < m.hints OR (o.hints = m.hints AND (o.seconds < m.seconds OR (o.seconds = m.seconds AND o.date < m.date))))))'
+  : '(o.found > m.found OR (o.found = m.found AND (o.seconds < m.seconds OR (o.seconds = m.seconds AND (o.hints < m.hints OR (o.hints = m.hints AND o.date < m.date))))))';
 
 // leaderboard reads, kept 15 seconds per board so a busy board doesn't hit the database every time
 const lbCache = new Map();
 async function top(db, board, limit) {
   const hit = lbCache.get(board);
   if (hit && Date.now() - hit.at < 15000) return hit.rows.slice(0, limit);
-  const {results} = await db.prepare(`SELECT name, seconds, hints, found, id, date FROM leaderboard WHERE board = ? ${ORDER} LIMIT 50`).bind(board).all();
+  const {results} = await db.prepare(`SELECT name, seconds, hints, found, id, date FROM leaderboard WHERE board = ? ${orderFor(board)} LIMIT 50`).bind(board).all();
   lbCache.set(board, {at: Date.now(), rows: results});
   return results.slice(0, limit);
 }
@@ -78,8 +84,7 @@ async function save(req, env, d) {
       .bind(id, x.board, name, x.found, x.seconds, x.hints, now);
   }));
   const res = await env.DB.batch(entries.map(x => env.DB.prepare(
-    'SELECT 1 + COUNT(*) AS rank FROM leaderboard o, leaderboard m WHERE m.id = ? AND o.board = m.board AND o.id != m.id AND ' +
-    '(o.found > m.found OR (o.found = m.found AND (o.seconds < m.seconds OR (o.seconds = m.seconds AND (o.hints < m.hints OR (o.hints = m.hints AND o.date < m.date))))))')
+    'SELECT 1 + COUNT(*) AS rank FROM leaderboard o, leaderboard m WHERE m.id = ? AND o.board = m.board AND o.id != m.id AND ' + betterFor(x.board))
     .bind(ids[x.board])));
   entries.forEach((x, i) => { ranks[x.board] = res[i].results[0].rank; lbCache.delete(x.board); });
   return json(req, {ids, ranks});
