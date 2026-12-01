@@ -218,12 +218,23 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
   const page = location.pathname.split('/').pop().replace(/\.html$/, '');
   if (!location.hostname.includes('make10') && ['', 'index', 'leaderboard', '404'].includes(page)) return;
   const css = '.more-games{display:block;margin-top:16px;text-align:center;font-size:.85rem;font-weight:600;color:#6c757d;text-decoration:none;font-family:inherit;}' +
-    '.more-games:hover{color:inherit;}';
+    '.more-games:hover{color:inherit;}div.more-games a{color:inherit;text-decoration:none;}div.more-games a:hover{color:var(--text,#1a1a1a);}div.more-games:hover{color:#6c757d;}';
   function link() {
     const a = document.createElement('a');
     a.className = 'more-games'; a.href = HUB; a.textContent = 'Other games by jackbuzzie';
     a.addEventListener('click', () => { if (window.gcEvent) gcEvent('Other games'); });
     return a;
+  }
+  // make10: Feedback and Support sit in the footer too, beside "Other games"
+  function footer() {
+    const row = document.createElement('div'); row.className = 'more-games';
+    const fb = document.createElement('a'); fb.href = '#'; fb.textContent = 'Feedback';
+    fb.addEventListener('click', e => { e.preventDefault(); const b = document.getElementById('fbkBtn'); if (b) b.click(); });
+    const sp = document.createElement('a'); sp.href = 'https://ko-fi.com/jackbuzzie'; sp.target = '_blank'; sp.rel = 'noopener'; sp.textContent = 'Support';
+    sp.addEventListener('click', () => { if (window.gcEvent) gcEvent('Support (footer)'); });
+    const og = link(); og.className = '';
+    [fb, sp, og].forEach((x, i) => { if (i) row.appendChild(document.createTextNode(' · ')); row.appendChild(x); });
+    return row;
   }
   function init() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -233,7 +244,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
       document.querySelector('#modal .modal-c'),
       location.hostname.includes('make10') ? document.querySelector('main') : null,
     ];
-    spots.forEach(el => { if (el) el.appendChild(link()); });
+    spots.forEach(el => { if (el) el.appendChild(el.tagName === 'MAIN' ? footer() : link()); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
