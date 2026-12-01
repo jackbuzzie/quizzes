@@ -24,6 +24,7 @@
 // ── 2. Tap twice to confirm ──
 (function () {
 window.tapTwice = function (btn, message) {
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) message = message.replace(/^Tap\b/, 'Click');
   if (btn._armed) { disarm(btn); return true; }
   btn._armed = true;
   const iconOnly = !!btn.querySelector('svg');
