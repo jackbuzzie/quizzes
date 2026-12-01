@@ -4,22 +4,19 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Blue Mountains Suburbs Quiz</title>
-<meta name="description" content="Name every suburb, against the clock">
+<title>Blue Mountains Quiz</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="jackbuzzie's quizzes">
 <meta property="og:title" content="Blue Mountains Quiz">
-<meta property="og:description" content="Name every suburb, against the clock">
 <meta property="og:url" content="https://jackbuzzie.com/quizzes/mountains">
 <link rel="canonical" href="https://jackbuzzie.com/quizzes/mountains">
-<meta property="og:image" content="https://jackbuzzie.com/quizzes/previews/mountains.png?v=3">
+<meta property="og:image" content="https://jackbuzzie.com/quizzes/previews/mountains.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Blue Mountains Quiz">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blue Mountains Quiz">
-<meta name="twitter:description" content="Name every suburb, against the clock">
-<meta name="twitter:image" content="https://jackbuzzie.com/quizzes/previews/mountains.png?v=3">
+<meta name="twitter:image" content="https://jackbuzzie.com/quizzes/previews/mountains.png?v=4">
 <link rel="icon" href="icons/mountains.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/mountains.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +29,7 @@
 <div class="app">
 <header class="hs-hdr">
   <div class="hdr-side"><a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></div>
-  <div class="hdr-mid"><h1>Blue Mountains Suburbs Quiz</h1><div class="hdr-time" id="globalTimer">0:00</div></div>
+  <div class="hdr-mid"><h1>Blue Mountains Quiz</h1><div class="hdr-time" id="globalTimer">0:00</div></div>
   <div class="hdr-side right"><button class="icon-btn" id="fbkBtn" type="button" title="Send feedback" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11.2 6.5L4 20l1.1-4.3A7.5 7.5 0 1 1 20 12.5z"/></svg><span class="ib-txt">Feedback</span></button><button class="icon-btn" id="hsHelpBtn" type="button" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.9" r=".6" fill="currentColor" stroke="none"/></svg><span class="ib-txt">How to play</span></button><a class="icon-btn" id="lbOpenBtn" href="leaderboard?game=mountains" title="Leaderboard" aria-label="Leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span class="ib-txt">Leaderboard</span></a></div>
 </header>
 <div class="main">
@@ -68,9 +65,8 @@
 
 <div class="start-overlay" id="startOverlay">
   <div class="start-card">
-    <h2>Blue Mountains Suburbs Quiz</h2>
-    <p>Name every Blue Mountains suburb. The clock starts on your first guess. Tap a box for a hint.</p>
-    <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"><div class="lb-note">Leave blank to play without saving.</div></div>
+    <h2>Blue Mountains Quiz</h2>
+    <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"></div>
         <div class="lb" id="lbStart"></div>
     <button class="btn btn-primary" id="startBtn" style="padding:13px;font-size:.9em">Start</button>
   </div>
