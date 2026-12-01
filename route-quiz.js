@@ -276,6 +276,21 @@ document.getElementById('resetBtn').addEventListener('click', e => { if (tapTwic
       if (r.top < s.top || r.bottom > s.bottom) stage.scrollBy({ top: r.top - s.top - s.height / 2, behavior: 'smooth' });
     }
   }
+  // drag the map with the mouse (touch screens already scroll it with a finger)
+  let drag = null, dragged = false;
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop }; dragged = false;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 4) return;
+    if (!dragged) { dragged = true; stage.classList.add('dragging'); }
+    stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+  });
+  addEventListener('pointerup', () => { if (drag) { drag = null; stage.classList.remove('dragging'); } });
+  stage.addEventListener('click', e => { if (dragged) { dragged = false; e.stopImmediatePropagation(); } }, true); // a drag isn't a tap
   stage.addEventListener('click', e => {
     const lab = e.target.closest('.mvl'); if (!lab) return;
     const tag = document.querySelector(`.tag[data-id="${lab.dataset.id}"]`);
