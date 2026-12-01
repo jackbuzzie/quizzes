@@ -189,6 +189,17 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
     const send = () => window.goatcounter.count({path: page + ': ' + name, title: page + ': ' + name, event: true});
     if (window.goatcounter && window.goatcounter.count) send(); else (window._gcQ = window._gcQ || []).push(send);
   };
+  // errors players hit, logged as events ("Error: message @ file:line"); a few per visit at most
+  let errs = 0; const seen = new Set();
+  function logError(msg, src, line) {
+    if (!msg || msg === 'Script error.' || errs >= 3 || /^(chrome|moz|safari)-extension:/.test(src || '')) return; // 'Script error.' is another site's script: no detail to log
+    const file = (src || '').split('/').pop().split('?')[0] || 'page';
+    const key = String(msg).slice(0, 90) + ' @ ' + file + (line ? ':' + line : '');
+    if (seen.has(key)) return; seen.add(key); errs++;
+    window.gcEvent('Error: ' + key);
+  }
+  addEventListener('error', e => logError(e.message, e.filename, e.lineno));
+  addEventListener('unhandledrejection', e => { const r = e.reason; logError(r && r.message ? r.message : String(r), r && r.stack ? (r.stack.match(/(https?:[^\s)]+?):(\d+):\d+/) || [])[1] : '', r && r.stack ? (r.stack.match(/:(\d+):\d+/) || [])[1] : ''); });
   if (!live) return;
   // both sites share one dashboard, so prefix paths with the domain
   window.goatcounter = {path: p => host + p};
