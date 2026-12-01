@@ -29,6 +29,8 @@
             --taylor: #9c80a6;
             --mountains: #3f7894;
             --beaches: #2b8fa3;
+            --card: #ffffff;
+            --line: rgba(0,0,0,.07);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -50,50 +52,45 @@
         .card.wide { grid-column: 1 / -1; }
         @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
 
+        /* cards look like the link previews: motif, bold name, one muted line, all centred */
         .card {
-            display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;
-            min-height: 150px; padding: 22px 24px;
-            border-radius: 18px; text-decoration: none; color: inherit;
-            transition: filter .15s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            padding: 34px 24px 30px; border-radius: 18px; text-decoration: none; color: inherit;
+            background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.04);
+            transition: transform .15s, box-shadow .15s;
         }
-        .card:hover { filter: brightness(.97); }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.07); }
         .card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-        .kind { font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-        .card h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 6px; }
-        .card p { font-size: .95rem; line-height: 1.5; color: var(--muted); max-width: 46ch; }
+        .motif { min-height: 84px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+        .card h2 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; margin-bottom: 8px; }
+        .card p { font-size: .95rem; line-height: 1.5; color: var(--muted); max-width: 44ch; font-weight: 500; }
 
-        .card.make10 { background: #1f2326; color: #fff; }
-        .card.make10 .kind, .card.make10 p { color: rgba(255,255,255,.62); }
-        .card.make10:hover { filter: brightness(1.12); }
-        .card.train { background: rgba(249,157,28,.14); }
-        .card.mountains { background: rgba(63,120,148,.12); }
-        .card.beaches { background: rgba(43,143,163,.12); }
-        .card.taylor { background: rgba(156,128,166,.15); }
-
-        .tiles { display: flex; gap: 6px; flex-shrink: 0; }
+        .tiles { display: flex; gap: 8px; }
         .tiles span {
-            width: 40px; height: 50px; border-radius: 10px; background: #fff; color: #1a1a1a;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 1.35rem; border-top: 4px solid var(--train);
+            position: relative; overflow: hidden; width: 52px; height: 64px; border-radius: 12px; background: #fff; color: #1a1a1a;
+            border: 1px solid rgba(0,0,0,.08); box-shadow: 0 6px 16px rgba(0,0,0,.08);
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.75rem;
         }
-        .lines { display: flex; gap: 5px; flex-shrink: 0; }
-        .lines i { width: 12px; height: 12px; border-radius: 50%; }
+        .tiles span::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 5px; background: var(--train); }
+        .roundels { display: flex; gap: 10px; }
+        .rd { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-weight: 800; font-size: 2.3rem; }
+        .rd.t { background: #F6891F; } .rd.m { background: #00857C; }
+        .dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+        .dots i { width: 20px; height: 20px; border-radius: 50%; }
+        .art { display: block; max-width: 100%; height: auto; }
 
         @media (max-width: 480px) {
             .fbk-open .t { display: none; }
             body { padding: 2rem 1rem 3rem; }
             header h1 { font-size: 2rem; }
-            .card { flex-direction: column; align-items: flex-start; min-height: 0; }
-            .tiles span { width: 34px; height: 44px; font-size: 1.15rem; }
+            .card h2 { font-size: 1.6rem; }
+            .dots { gap: 5px; flex-wrap: nowrap; }
+            .dots i { width: 15px; height: 15px; }
         }
         @media (prefers-color-scheme: dark) {
-            :root { --bg: #191919; --text: #ebebeb; --muted: #9b9b9b; color-scheme: dark; }
-            .card.make10 { background: #2a2e31; }
-            .card.train { background: rgba(249,157,28,.16); }
-            .card.mountains { background: rgba(63,120,148,.22); }
-            .card.beaches { background: rgba(43,143,163,.2); }
-            .card.taylor { background: rgba(156,128,166,.2); }
-            .card:hover { filter: brightness(1.12); }
+            :root { --bg: #191919; --text: #ebebeb; --muted: #9b9b9b; --card: #202020; --line: rgba(255,255,255,.08); color-scheme: dark; }
+            .card { box-shadow: none; }
+            .art .sea { fill: #2b8fa3; opacity: .25; } .art .sand { fill: #c9a54a; opacity: .22; }
             .fbk-open:hover { background: rgba(255,255,255,.07); }
         }
     </style>
@@ -109,35 +106,29 @@
 
         <main class="grid">
             <a href="https://make10game.com/" class="card make10 wide">
-                <div>
-                    <h2>make10</h2>
-                </div>
-                <div class="tiles" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+                <div class="motif" aria-hidden="true"><div class="tiles"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
+                <h2>make10</h2>
+                <p>Use all four digits to make 10. New daily puzzle, or play unlimited.</p>
             </a>
-
             <a href="train" class="card train wide">
-                <div>
-                    <h2>The Train Game</h2>
-                </div>
-                <div class="lines" aria-hidden="true"><i style="background:#F99D1C"></i><i style="background:#0098CD"></i><i style="background:#F37021"></i><i style="background:#005AA3"></i><i style="background:#C4258F"></i><i style="background:#456CAA"></i><i style="background:#00954C"></i><i style="background:#D11F2F"></i><i style="background:#168388"></i></div>
+                <div class="motif" aria-hidden="true"><div class="roundels"><i class="rd t">T</i><i class="rd m">M</i></div></div>
+                <h2>The Train Game</h2>
+                <p>How much do you love trains? Name every station across all 12 lines.</p>
             </a>
-
             <a href="mountains" class="card mountains">
-                <div>
-                    <h2>Blue Mountains Quiz</h2>
-                </div>
+                <div class="motif" aria-hidden="true"><svg viewBox="150 70 1000 520" class="art" width="260" height="135"><defs><linearGradient id="ga" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="1150" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="va" gradientUnits="userSpaceOnUse" x1="0" y1="70" x2="0" y2="590"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="ma"><rect x="150" y="70" width="1000" height="520" fill="url(#ga)"/></mask><mask id="na"><rect x="150" y="70" width="1000" height="520" fill="url(#va)"/></mask></defs><g mask="url(#ma)"><g mask="url(#na)"><path d="M0 330 L140 230 L240 280 L380 190 L520 260 L660 220 L780 360 L930 420 L1060 500 L1200 520 L1200 640 L0 640Z" fill="#3f7894" opacity=".12"/></g></g><path d="M1090 540 L650 540 L490 380 L310 380 L260 330 L260 95" fill="none" stroke="#3f7894" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><circle cx="1090.0" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="1022.2" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="954.5" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="886.7" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="818.9" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="751.2" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="683.4" cy="540.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="625.7" cy="515.7" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="577.8" cy="467.8" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="529.9" cy="419.9" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="478.6" cy="380.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="410.9" cy="380.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="343.1" cy="380.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="285.5" cy="355.5" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="260.0" cy="298.3" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="260.0" cy="230.5" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="260.0" cy="162.8" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/><circle cx="260.0" cy="95.0" r="11" fill="#fff" stroke="#3f7894" stroke-width="6"/></svg></div>
+                <h2>Blue Mountains Quiz</h2>
+                <p>Name every suburb from the bottom of the Great Western Highway to the top.</p>
             </a>
-
             <a href="beaches" class="card beaches">
-                <div>
-                    <h2>Northern Beaches Quiz</h2>
-                </div>
+                <div class="motif" aria-hidden="true"><svg viewBox="20 115 1110 300" class="art" width="300" height="81"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="1130" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="bv" gradientUnits="userSpaceOnUse" x1="0" y1="115" x2="0" y2="415"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="bm"><rect x="20" y="115" width="1110" height="300" fill="url(#bg)"/></mask><mask id="bn"><rect x="20" y="115" width="1110" height="300" fill="url(#bv)"/></mask></defs><g mask="url(#bm)"><g mask="url(#bn)"><path class="sand" d="M-200.0 312.0 L50.0 312.0 L260.0 338.4 L520.0 268.0 L700.0 303.2 L1000.0 215.2 L1085.0 193.2 L1300.0 193.2 L1300.0 -200.0 L-200.0 -200.0Z" fill="#f6e7bf"/><path class="sea" d="M-200.0 312.0 L50.0 312.0 L260.0 338.4 L520.0 268.0 L700.0 303.2 L1000.0 215.2 L1085.0 193.2 L1300.0 193.2 L1300.0 600.0 L-200.0 600.0Z" fill="#cfe6f5"/></g></g><path d="M50.0 312.0 L260.0 338.4 L520.0 268.0 L700.0 303.2 L1000.0 215.2 L1085.0 193.2" fill="none" stroke="#2b8fa3" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50.0" cy="312.0" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="104.7" cy="318.9" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="159.4" cy="325.8" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="214.1" cy="332.6" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="268.8" cy="336.0" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="323.2" cy="321.3" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="377.6" cy="306.6" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="432.0" cy="291.8" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="486.4" cy="277.1" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="540.8" cy="272.1" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="595.4" cy="282.8" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="650.0" cy="293.4" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="704.6" cy="301.9" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="758.9" cy="285.9" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="813.2" cy="270.0" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="867.5" cy="254.1" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="921.9" cy="238.1" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="976.2" cy="222.2" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="1030.6" cy="207.3" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/><circle cx="1085.0" cy="193.2" r="10" fill="#fff" stroke="#2b8fa3" stroke-width="5"/></svg></div>
+                <h2>Northern Beaches Quiz</h2>
+                <p>Name every major Northern Beaches beach.</p>
             </a>
-
             <a href="taylor" class="card taylor wide">
-                <div>
-                    <h2>Taylor Swift Quiz</h2>
-                </div>
+                <div class="motif" aria-hidden="true"><div class="dots"><i style="background:#4a9d6b"></i><i style="background:#c39a2e"></i><i style="background:#8a5fb0"></i><i style="background:#c8392b"></i><i style="background:#3a8fc4"></i><i style="background:#4a4a52"></i><i style="background:#e07ba8"></i><i style="background:#6f7c7a"></i><i style="background:#b5651d"></i><i style="background:#4753a6"></i><i style="background:#8a7f6b"></i><i style="background:#e08a1e"></i></div></div>
+                <h2>Taylor Swift Quiz</h2>
+                <p>Are you a true Swiftie? Name every track from all her studio albums.</p>
             </a>
         </main>
     </div>
