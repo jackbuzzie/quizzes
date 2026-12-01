@@ -8,6 +8,7 @@
 
 const ORIGINS = [/^https:\/\/(www\.)?(jackbuzzie\.com|make10game\.com)$/, /^https:\/\/jackbuzzie\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const MIN_SECONDS_PER_ANSWER = 1;   // anything faster is treated as a fake score
+const MIN_FOUND = 2;                // scores with fewer answers aren't kept, so one-guess games don't clutter the boards
 const FEEDBACK_MAX_CHARS = 500;
 const FEEDBACK_PER_HOUR = 30;       // site-wide cap
 const FEEDBACK_COOLDOWN = 120;      // seconds between messages from the same browser
@@ -69,12 +70,14 @@ async function save(req, env, d) {
   if (!name) return json(req, {error: 'bad input'});
   if (await badName(env.DB, name)) return json(req, {error: 'name'});
   const run = /^[a-z0-9]{6,40}$/i.test(String(d.run || '')) ? String(d.run) : '';
-  const entries = (Array.isArray(d.entries) ? d.entries : []).slice(0, 20)
+  let entries = (Array.isArray(d.entries) ? d.entries : []).slice(0, 20)
     .map(x => ({board: String(x.board || 'overall'), seconds: Math.round(Number(x.seconds)),
       hints: Math.max(0, Math.round(Number(x.hints) || 0)), found: Math.min(500, Math.max(0, Math.round(Number(x.found) || 0)))}))
     // a real board, no more answers than it has, and no faster than about a second per answer
     .filter(x => TOTALS[x.board] && x.seconds > 0 && x.found > 0 && x.found <= TOTALS[x.board] && x.seconds >= (x.found - 1) * MIN_SECONDS_PER_ANSWER);
   if (!entries.length) return json(req, {error: 'rejected'});
+  entries = entries.filter(x => x.found >= Math.min(MIN_FOUND, TOTALS[x.board]));
+  if (!entries.length) return json(req, {ids: {}, ranks: {}});   // too few to keep: the game shows 'not saved'
   const now = Date.now(), ids = {}, ranks = {};
   // a run's later saves update its rows (keeping the first save's date) instead of adding new ones
   await env.DB.batch(entries.map(x => {
