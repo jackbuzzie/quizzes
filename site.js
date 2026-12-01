@@ -9,6 +9,8 @@
 // 5. Analytics: Cloudflare Web Analytics, only on jackbuzzie.com and make10game.com.
 // 6. GoatCounter (jackbuzzie.goatcounter.com): visits plus button presses and finishes.
 //    Events are named 'page: thing', e.g. 'make10: Share'. Pages call gcEvent('Finished').
+// 7. "Other games by jackbuzzie" link on each game's start and end cards (and below make10),
+//    back to the hub. Not on the hub, leaderboard or 404.
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
 
@@ -208,4 +210,30 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
     if (el.matches('a.card')) return gcEvent('Open ' + (el.querySelector('h2') || el).textContent.trim());
     if (el.closest('.site-foot')) return gcEvent(el.textContent.trim());
   });
+})();
+
+// ── 7. "Other games by jackbuzzie" ──
+(function () {
+  const HUB = 'https://jackbuzzie.com/quizzes/';
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  if (!location.hostname.includes('make10') && ['', 'index', 'leaderboard', '404'].includes(page)) return;
+  const css = '.more-games{display:block;margin-top:16px;text-align:center;font-size:.85rem;font-weight:600;color:#6c757d;text-decoration:none;font-family:inherit;}' +
+    '.more-games:hover{color:inherit;}';
+  function link() {
+    const a = document.createElement('a');
+    a.className = 'more-games'; a.href = HUB; a.textContent = 'Other games by jackbuzzie';
+    a.addEventListener('click', () => { if (window.gcEvent) gcEvent('Other games'); });
+    return a;
+  }
+  function init() {
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    const spots = [
+      document.querySelector('#startBtn') && document.querySelector('#startBtn').closest('.start-card'),
+      document.querySelector('#endModal .modal-content'),
+      document.querySelector('#modal .modal-c'),
+      location.hostname.includes('make10') ? document.querySelector('main') : null,
+    ];
+    spots.forEach(el => { if (el) el.appendChild(link()); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
