@@ -6,8 +6,20 @@
 // 2. tapTwice(button, message): in-page "are you sure?". The first tap shows the
 //    message and returns false; a second tap within 3 seconds returns true.
 // 4. Support button: a Ko-fi link next to Feedback on every page.
+// 5. Analytics: Cloudflare Web Analytics, only on jackbuzzie.com and make10game.com.
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
+
+// ── 5. Cloudflare Web Analytics (only on the real domains; tokens are public and domain-locked) ──
+(function () {
+  const T = {'jackbuzzie.com': 'ef9d529737da4d9faa484b1d43c34ac8', 'make10game.com': 'fdbf762fb2714b5da385473d944e6a6a'};
+  const tok = T[location.hostname.replace(/^www\./, '')];
+  if (!tok) return;
+  const s = document.createElement('script');
+  s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({token: tok}));
+  document.head.appendChild(s);
+})();
 
 // ── 2. Tap twice to confirm ──
 (function () {
@@ -73,7 +85,7 @@ function toast(message) {
   const URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
   const GAP = 120000;
   const accent = (document.currentScript && document.currentScript.dataset.accent) || '#1a1a1a';
-  const PAGE = location.pathname.split('/').pop() || 'index.html';
+  const PAGE = (location.hostname.includes('make10') ? 'make10game/' : '') + (location.pathname.split('/').pop() || 'index.html');
 
   const css = `
 .fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overscroll-behavior:contain;}
