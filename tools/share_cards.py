@@ -15,8 +15,8 @@ def bare(svg):
     """an app icon without its box: white marks take the box colour"""
     color = re.search(r'<rect width="64" height="64" fill="(#[0-9a-fA-F]+)"', svg).group(1)
     svg = re.sub(r'<defs>.*?</defs><g clip-path="url\(#c\)">.*?</g>', '', svg)
-    if color == '#1f2326':  # make10: dark 10 with its orange bar above
-        svg = svg.replace('<path', '<rect x="17" y="9" width="30" height="5" rx="2.5" fill="#F99D1C"/><path', 1)
+    if color == '#F99D1C':  # Train Game: white T in an orange roundel, like the hub card
+        return svg.replace('<path', '<circle cx="32" cy="32" r="26" fill="#F6891F"/><path', 1).replace('M17 19h30M32 19v28', 'M20 21h24M32 21v23').replace('viewBox="0 0 64 64"', 'viewBox="6 6 52 52"')
     return svg.replace('#fff', color).replace('viewBox="0 0 64 64"', 'viewBox="6 6 52 52"')
 
 # one simple symbol per era, in that album's colour from taylor.html
