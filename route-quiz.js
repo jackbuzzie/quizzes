@@ -127,6 +127,7 @@ function startGame(){
 }
 function giveUp(){ if (gameActive && tapTwice(document.getElementById('giveUpBtn'), 'Tap again to give up')) endGame(false); }
 function endGame(completed){
+  if (window.gcEvent) gcEvent(completed ? 'Finished' : 'Gave up');
   gameActive = false;
   document.getElementById('guessInput').disabled = true;
   document.getElementById('submitBtn').disabled = true;

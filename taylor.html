@@ -971,6 +971,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
     }
 
     function endGame(completed) {
+        if (window.gcEvent) gcEvent(completed ? 'Finished' : 'Gave up');
         gameActive = false;
         document.getElementById('songInput').disabled = true;
         document.getElementById('submitBtn').disabled = true;

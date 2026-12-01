@@ -628,7 +628,7 @@ function start(){active=true;gameStarted=true;document.getElementById('start').s
 function giveUp(){if(!active)return;if(!tapTwice(document.getElementById('giveUpBtn'),'Tap again to give up'))return;tick();active=false;
   STATIONS.forEach(s=>{if(!found.has(norm(s.n)))reveal(s,true);});endModal(false);}
 function win(){tick();active=false;endModal(true);}
-function endModal(complete){
+function endModal(complete){if(window.gcEvent)gcEvent(complete?'Finished':'Gave up');
   document.getElementById('guess').disabled=true;document.getElementById('hintBtn').disabled=true;document.getElementById('giveUpBtn').disabled=true;
   const sc=found.size,t=STATIONS.length,p=Math.round(sc/t*100);
   document.getElementById('mTitle').textContent=complete?'Complete':'Revealed';

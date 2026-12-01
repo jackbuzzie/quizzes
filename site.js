@@ -7,6 +7,8 @@
 //    message and returns false; a second tap within 3 seconds returns true.
 // 4. Support button: a Ko-fi link next to Feedback on every page.
 // 5. Analytics: Cloudflare Web Analytics, only on jackbuzzie.com and make10game.com.
+// 6. GoatCounter (jackbuzzie.goatcounter.com): visits plus button presses and finishes.
+//    Events are named 'page: thing', e.g. 'make10: Share'. Pages call gcEvent('Finished').
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
 
@@ -25,7 +27,7 @@
 (function () {
 window.tapTwice = function (btn, message) {
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) message = message.replace(/^Tap\b/, 'Click');
-  if (btn._armed) { disarm(btn); return true; }
+  if (btn._armed) { disarm(btn); if (btn.id !== 'giveUpBtn' && window.gcEvent) gcEvent(btn.id === 'resetBtn' ? 'Reset' : btn.tagName === 'A' ? 'Leave' : btn.textContent.trim() || btn.id); return true; }
   btn._armed = true;
   const iconOnly = !!btn.querySelector('svg');
   if (iconOnly) toast(message); else { btn._label = btn.textContent; btn.textContent = message; }
@@ -172,3 +174,38 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
 // ── Computers with a mouse: say "Click" instead of "Tap" ──
 if (matchMedia('(hover: hover) and (pointer: fine)').matches)
   document.querySelectorAll('.tap-word').forEach(el => { el.textContent = 'Click'; });
+
+// ── 6. GoatCounter: visits and button presses (only on the real domains) ──
+(function () {
+  const host = location.hostname.replace(/^www\./, '');
+  const live = host === 'jackbuzzie.com' || host === 'make10game.com';
+  // which game this page is, for event names
+  const page = host === 'make10game.com' ? 'make10'
+    : (location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '') || 'hub').replace(/^quizzes$/, 'hub');
+  window.gcEvent = function (name) {
+    if (!live) return;
+    const send = () => window.goatcounter.count({path: page + ': ' + name, title: page + ': ' + name, event: true});
+    if (window.goatcounter && window.goatcounter.count) send(); else (window._gcQ = window._gcQ || []).push(send);
+  };
+  if (!live) return;
+  // both sites share one dashboard, so prefix paths with the domain
+  window.goatcounter = {path: p => host + p};
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://jackbuzzie.goatcounter.com/count');
+  s.onload = () => { (window._gcQ || []).forEach(f => f()); window._gcQ = []; };
+  document.head.appendChild(s);
+
+  // buttons worth counting (give up and reset are counted when confirmed)
+  const NAMES = {fbkBtn: 'Feedback', kofiBtn: 'Support', howToBtn: 'How to play', hsHelpBtn: 'How to play', helpBtn: 'How to play',
+    startBtn: 'Start', dailyStartBtn: 'Start', hintBtn: 'Hint', lbOpenBtn: 'Leaderboard', statsBtn: 'Stats',
+    copyBtn: 'Copy result', shareBtn: 'Share', toUnlimitedBtn: 'Play unlimited', skipBtn: 'Skip', revealBtn: 'Reveal', play: 'Play'};
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button, a'); if (!el) return;
+    if (el.id === 'harderBtn') return gcEvent(el.textContent.trim()); // Go harder / Play anyway
+    if (NAMES[el.id]) return gcEvent(NAMES[el.id]);
+    if (el.dataset.tab) return gcEvent('Tab: ' + el.dataset.tab);
+    if (el.matches('a.card')) return gcEvent('Open ' + (el.querySelector('h2') || el).textContent.trim());
+    if (el.closest('.site-foot')) return gcEvent(el.textContent.trim());
+  });
+})();
