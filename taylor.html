@@ -1042,7 +1042,7 @@ const LB_UNIT = 'songs';
 const lbCounts = () => { const c = {overall: trackList.filter(t => guessed.has(t.norm)).length}; albums.forEach(a => { c[a.key] = a.tracks.filter(t => guessed.has(normalize(t))).length; }); return c; };
 const lbHints = () => totalHints;
 </script>
-<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every track on Taylor Swift's studio albums, including deluxe and From The Vault tracks. The clock starts on your first guess. Tap a box for a hint.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
+<div class="modal hs-help" id="hsHelp"><div class="modal-content"><h2>How to play</h2><p>Name every track on Taylor Swift's studio albums, including deluxe and From The Vault tracks. The clock starts on your first guess. <span class="tap-word">Tap</span> a box for a hint.</p><button class="btn btn-primary" id="hsHelpOk" type="button">Got it</button></div></div>
 <script src="quiz.js"></script>
 <script src="site.js" data-accent="#8a6c95" defer></script>
 </body>

@@ -167,3 +167,7 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+// ── Computers with a mouse: say "Click" instead of "Tap" ──
+if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+  document.querySelectorAll('.tap-word').forEach(el => { el.textContent = 'Click'; });
