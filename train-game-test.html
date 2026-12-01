@@ -337,9 +337,9 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 @media(max-width:820px){.mapstyle{top:10px;right:10px;}}
 .simple .bgr{fill:none;}
 .stage.simple-on{background:#fff;}
-.simple .mk{fill:#fff;stroke:#1a1a1a;stroke-width:3;}
-.simple .mkb{stroke:#1a1a1a;stroke-width:17;stroke-linecap:round;}
-.simple .mkw{stroke:#fff;stroke-width:11;stroke-linecap:round;}
+.simple .mk{fill:#fff;stroke:#1a1a1a;stroke-width:3.5;}
+.simple .mkb{stroke:#1a1a1a;stroke-width:22;stroke-linecap:round;}
+.simple .mkw{stroke:#fff;stroke-width:15;stroke-linecap:round;}
 .simple .lbl{font:600 15px 'Plus Jakarta Sans',sans-serif;fill:#1a1a1a;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;}
 .simple .chip{stroke-width:1.4;stroke-dasharray:5 4;}
 .simple .qmark{font-size:12px;}
@@ -633,7 +633,7 @@ function clampZoom(z){return Math.max(fitZoom*0.9,Math.min(fitZoom*14,z));}
 function zoomAt(cx,cy,f){canvas.classList.remove('glide');const nz=clampZoom(zoom*f);panX=cx-(cx-panX)*(nz/zoom);panY=cy-(cy-panY)*(nz/zoom);zoom=nz;apply();}
 function focusOn(st){const vw=viewport.clientWidth,vh=viewport.clientHeight;
   const pad=window.innerWidth>820?330:0;
-  if(zoom<fitZoom*2.5) zoom=clampZoom(fitZoom*3.5);
+  const T=mapStyle==='simple'?1:fitZoom*3.5;if(zoom<T*0.7) zoom=clampZoom(T);
   const p=PX(st);panX=pad+(vw-pad)/2-p[0]*zoom;panY=(vh-bottomInset())/2-p[1]*zoom;apply();}
 // After a correct guess, glide the map over to that station (map view only; not mid-drag).
 let glideTimer=null;

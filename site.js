@@ -41,7 +41,7 @@ function toast(message) {
     let ok = false;
     inp.addEventListener('input', () => { ok = false; btn.textContent = btnTxt; if (note) { note.textContent = noteTxt; note.classList.remove('warn'); } });
     document.addEventListener('click', e => {
-      if (e.target !== btn || inp.value.trim() || ok) return;
+      if (e.target !== btn || inp.value.trim() || ok || !inp.offsetParent) return; // no check when the name box is hidden
       e.stopImmediatePropagation(); e.preventDefault();
       ok = true; btn.textContent = 'Play without saving';
       if (note) { note.textContent = 'No name, so your score won\u2019t be saved.'; note.classList.add('warn'); }
