@@ -1,14 +1,23 @@
 """Rebuilds the hub and Taylor Swift share cards: keeps the title text from the
 existing card and swaps the row of dots for icons."""
-import base64, pathlib
+import base64, pathlib, re
 from playwright.sync_api import sync_playwright
 
 Q = pathlib.Path('/home/claude/quizzes')
 BG = '#f8f9fa'
 
-def tile(color, inner):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="{color}"/>'
-            f'<g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">{inner}</g></svg>')
+def glyph(color, inner):
+    """a bare symbol in its colour (no box)"""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 48 48">'
+            f'<g fill="none" stroke="{color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">{inner.replace("#fff", color)}</g></svg>')
+
+def bare(svg):
+    """an app icon without its box: white marks take the box colour"""
+    color = re.search(r'<rect width="64" height="64" fill="(#[0-9a-fA-F]+)"', svg).group(1)
+    svg = re.sub(r'<defs>.*?</defs><g clip-path="url\(#c\)">.*?</g>', '', svg)
+    if color == '#1f2326':  # make10: dark 10 with its orange bar above
+        svg = svg.replace('<path', '<rect x="17" y="9" width="30" height="5" rx="2.5" fill="#F99D1C"/><path', 1)
+    return svg.replace('#fff', color).replace('viewBox="0 0 64 64"', 'viewBox="6 6 52 52"')
 
 # one simple symbol per era, in that album's colour from taylor.html
 ERAS = [
@@ -37,6 +46,6 @@ def card(src, out, svgs, size, gap):
         pg.set_content(html); pg.wait_for_timeout(300)
         pg.screenshot(path=str(Q / 'previews' / out)); b.close()
 
-hub = [(Q / 'icons' / f'{n}.svg').read_text() for n in ['make10', 'train', 'mountains', 'beaches', 'taylor']]
-card('quizzes_orig.png', 'quizzes.png', hub, 112, 26)
-card('taylor_orig.png', 'taylor.png', [tile(c, i) for c, i in ERAS], 74, 12)
+hub = [bare((Q / 'icons' / f'{n}.svg').read_text()) for n in ['make10', 'train', 'mountains', 'beaches', 'taylor']]
+card('quizzes_orig.png', 'quizzes.png', hub, 104, 40)
+card('taylor_orig.png', 'taylor.png', [glyph(c, i) for c, i in ERAS], 70, 18)
