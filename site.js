@@ -225,7 +225,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
     a.addEventListener('click', () => { if (window.gcEvent) gcEvent('Other games'); });
     return a;
   }
-  // make10: Feedback and Support sit in the footer too, beside "Other games"
+  // make10: Feedback and Support sit in the footer too, beside "Other games" (pipes between)
   function footer() {
     const row = document.createElement('div'); row.className = 'more-games';
     const fb = document.createElement('a'); fb.href = '#'; fb.textContent = 'Feedback';
@@ -233,7 +233,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
     const sp = document.createElement('a'); sp.href = 'https://ko-fi.com/jackbuzzie'; sp.target = '_blank'; sp.rel = 'noopener'; sp.textContent = 'Support';
     sp.addEventListener('click', () => { if (window.gcEvent) gcEvent('Support (footer)'); });
     const og = link(); og.className = '';
-    [fb, sp, og].forEach((x, i) => { if (i) row.appendChild(document.createTextNode(' · ')); row.appendChild(x); });
+    [fb, sp, og].forEach((x, i) => { if (i) row.appendChild(document.createTextNode(' | ')); row.appendChild(x); });
     return row;
   }
   function init() {
