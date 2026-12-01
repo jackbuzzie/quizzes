@@ -41,7 +41,7 @@
             padding: 3.5rem 2rem 4rem;
         }
         .container { max-width: 860px; margin: 0 auto; }
-        header { margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        header { margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .hdr-actions { display: flex; gap: 4px; }
         .fbk-open { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
         .fbk-open:hover { color: var(--text); background: rgba(0,0,0,.05); }
@@ -54,36 +54,37 @@
 
         /* cards look like the link previews: motif, bold name, one muted line, all centred */
         .card {
-            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-            padding: 34px 24px 30px; border-radius: 18px; text-decoration: none; color: inherit;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
+            padding: 22px 20px 20px; border-radius: 18px; text-decoration: none; color: inherit;
             background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.04);
             transition: transform .15s, box-shadow .15s;
         }
         .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.07); }
         .card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-        .motif { min-height: 84px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-        .card h2 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; margin-bottom: 8px; }
-        .card p { font-size: .95rem; line-height: 1.5; color: var(--muted); max-width: 44ch; font-weight: 500; }
+        .motif { height: 78px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .card h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; margin-bottom: 8px; }
+        .card p { font-size: .9rem; line-height: 1.5; color: var(--muted); max-width: 44ch; font-weight: 500; }
 
         .tiles { display: flex; gap: 8px; }
         .tiles span {
-            position: relative; overflow: hidden; width: 52px; height: 64px; border-radius: 12px; background: #fff; color: #1a1a1a;
+            position: relative; overflow: hidden; width: 42px; height: 52px; border-radius: 10px; background: #fff; color: #1a1a1a;
             border: 1px solid rgba(0,0,0,.08); box-shadow: 0 6px 16px rgba(0,0,0,.08);
-            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.75rem;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem;
         }
         .tiles span::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 5px; background: var(--train); }
         .roundels { display: flex; gap: 10px; }
-        .rd { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-weight: 800; font-size: 2.3rem; }
+        .rd { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-style: normal; font-weight: 800; font-size: 1.85rem; }
         .rd.t { background: #F6891F; } .rd.m { background: #00857C; }
         .dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
-        .dots i { width: 20px; height: 20px; border-radius: 50%; }
-        .art { display: block; max-width: 100%; height: auto; }
+        .dots i { width: 16px; height: 16px; border-radius: 50%; }
+        .art { display: block; max-width: 100%; height: 100%; width: auto; }
 
         @media (max-width: 480px) {
             .fbk-open .t { display: none; }
             body { padding: 2rem 1rem 3rem; }
             header h1 { font-size: 2rem; }
-            .card h2 { font-size: 1.6rem; }
+            .card h2 { font-size: 1.35rem; }
+            .motif { height: 64px; }
             .dots { gap: 5px; flex-wrap: nowrap; }
             .dots i { width: 15px; height: 15px; }
         }
@@ -105,12 +106,12 @@
         </header>
 
         <main class="grid">
-            <a href="https://make10game.com/" class="card make10 wide">
+            <a href="https://make10game.com/" class="card make10">
                 <div class="motif" aria-hidden="true"><div class="tiles"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>
                 <h2>make10</h2>
                 <p>Use all four digits to make 10. New daily puzzle, or play unlimited.</p>
             </a>
-            <a href="train" class="card train wide">
+            <a href="train" class="card train">
                 <div class="motif" aria-hidden="true"><div class="roundels"><i class="rd t">T</i><i class="rd m">M</i></div></div>
                 <h2>The Train Game</h2>
                 <p>How much do you love trains? Name every station across all 12 lines.</p>
