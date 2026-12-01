@@ -26,7 +26,7 @@ ERAS = [
     ('#8a5fb0', '<rect x="25" y="13" width="14" height="22" rx="7"/><path d="M19 30a13 13 0 0 0 26 0M32 43v8M25 51h14"/>'),  # microphone
     ('#c8392b', '<path d="M32 48S14 37 14 25a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 12-18 23-18 23z"/>'),  # heart
     ('#3a8fc4', '<rect x="15" y="13" width="34" height="38" rx="3"/><rect x="20" y="18" width="24" height="22" rx="1"/>'),  # instant photo
-    ('#4a4a52', '<path d="M12 38c5-8 9-8 13 0s8 8 12 0 6-9 10-9"/><circle cx="48" cy="28" r="4.5" fill="#fff"/><path d="M52 28h3"/>'),  # snake
+    ('#4a4a52', '<ellipse cx="30" cy="47" rx="16" ry="4.5"/><path d="M18 41c2-4 9-5 14-5s9 1 10 4"/><path d="M41 40c3-5-3-9-1-15"/><path d="M36 24l4-5h3l4 5-4 3h-3z" fill="#fff"/><path d="M47 22l4-2M51 20l2-2M51 20l2 1" stroke-width="2.5"/>'),  # coiled snake
     ('#e07ba8', '<path d="M12 42a20 20 0 0 1 40 0"/><path d="M19 42a13 13 0 0 1 26 0"/><path d="M26 42a6 6 0 0 1 12 0"/>'),  # rainbow
     ('#6f7c7a', '<path d="M32 12l-10 14h6l-9 12h7l-8 10h28l-8-10h7l-9-12h6z"/><path d="M32 48v5"/>'),  # pine tree
     ('#b5651d', '<path d="M17 47C17 26 30 15 48 15c0 20-11 32-31 32z"/><path d="M17 47L37 27"/>'),  # leaf
