@@ -1,9 +1,9 @@
 // Shared by the Blue Mountains, Northern Beaches and Taylor Swift quizzes:
 // leaderboard, phone layout, header height, Enter button and How to play.
 // Each page defines LB_GAME, LB_BOARDS, LB_UNIT, lbCounts() and lbHints() first.
-// ── Shared leaderboard (Google Sheets via Apps Script) ───────────────
+// ── Shared leaderboard (Cloudflare: api.jackbuzzie.com, see api/) ───────────────
 // Ranks by how many you named, then time. Your progress saves as you play.
-const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const LB_URL = 'https://api.jackbuzzie.com/lb';
 const lbOn = () => !!LB_URL;
 const lbEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lbFmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -37,7 +37,7 @@ function lbFlush(){
   if (lbWaiting) return lbWaiting;
   const p = lbChain.then(() => {
     lbWaiting = null;
-    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    // text/plain keeps this a simple request (no CORS preflight)
     return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
       .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
   });

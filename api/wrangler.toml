@@ -1,0 +1,12 @@
+name = "jackbuzzie-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[routes]]
+pattern = "api.jackbuzzie.com"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jackbuzzie"
+database_id = "2b60d297-d4e2-4d23-898f-fe0366f686cd"

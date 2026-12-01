@@ -85,7 +85,7 @@ function toast(message) {
 // ── 1. Feedback box ──
 (function () {
   const SUB = 'Questions, comments, concerns, ideas.';
-  const URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+  const URL = 'https://api.jackbuzzie.com/feedback';
   const GAP = 120000;
   const accent = (document.currentScript && document.currentScript.dataset.accent) || '#1a1a1a';
   const PAGE = (location.hostname.includes('make10') ? 'make10game/' : '') + (location.pathname.split('/').pop() || 'index.html');

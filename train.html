@@ -691,7 +691,7 @@ document.getElementById('resetBtn').onclick=e=>{if(tapTwice(e.currentTarget,'Tap
 
 // ── Shared leaderboards (Google Sheets via Apps Script) ───────────────
 // One overall board plus one per line. Paste the Apps Script web app URL here.
-const LB_URL = 'https://script.google.com/macros/s/AKfycbxxju7IGBGmZzyPvC0McXdquz2U8kdZ69OLY8WP-jNs1ygXwLxE6i7yTsHTVRnr2G5j/exec';
+const LB_URL = 'https://api.jackbuzzie.com/lb';
 const lbOn = () => !!LB_URL;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lbBoards = ['overall', ...ORDER];
@@ -764,7 +764,7 @@ function lbFlush(){
   if (lbWaiting) return lbWaiting;
   const p = lbChain.then(() => {
     lbWaiting = null;
-    // text/plain avoids a CORS preflight, which Apps Script can't answer
+    // text/plain keeps this a simple request (no CORS preflight)
     return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
       .then(r => r.json())
       .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
