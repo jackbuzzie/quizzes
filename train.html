@@ -487,8 +487,20 @@ function sizeChips(){
   });
 }
 function setMapStyle(s){
-  if(!MAPS[s]||s===mapStyle)return;mapStyle=s;try{localStorage.setItem('trainMapStyle',s);}catch(e){}
+  if(!MAPS[s]||s===mapStyle)return;
+  // Keep looking at the same place: take the stations nearest the middle of the view, keep the nearest
+  // one at the same spot on screen, and scale the zoom by how far apart those stations are on each map.
+  const vw=viewport.clientWidth,vh=viewport.clientHeight,pad=window.innerWidth>820?330:0;
+  const sx=pad+(vw-pad)/2,sy=(vh-bottomInset())/2;
+  const oldP=MAPS[mapStyle].pos,newP=MAPS[s].pos,zoomedIn=zoom>fitZoom*1.15;
+  const cx=(sx-panX)/zoom,cy=(sy-panY)/zoom;
+  const near=STATIONS.map(st=>st.n).sort((a,b)=>Math.hypot(oldP[a][0]-cx,oldP[a][1]-cy)-Math.hypot(oldP[b][0]-cx,oldP[b][1]-cy)).slice(0,6);
+  const a=near[0];let dOld=0,dNew=0;
+  near.slice(1).forEach(n=>{dOld+=Math.hypot(oldP[n][0]-oldP[a][0],oldP[n][1]-oldP[a][1]);dNew+=Math.hypot(newP[n][0]-newP[a][0],newP[n][1]-newP[a][1]);});
+  const ax=panX+oldP[a][0]*zoom,ay=panY+oldP[a][1]*zoom,oldZoom=zoom;
+  mapStyle=s;try{localStorage.setItem('trainMapStyle',s);}catch(e){}
   build();fit();
+  if(zoomedIn&&dOld&&dNew){canvas.classList.remove('glide');zoom=clampZoom(oldZoom*dOld/dNew);panX=ax-newP[a][0]*zoom;panY=ay-newP[a][1]*zoom;apply();}
 }
 const chipFits=[];
 function fitChips(){
