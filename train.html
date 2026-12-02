@@ -782,7 +782,7 @@ async function lbFetch(board, limit){
 function lbRows(rows, board){
   if (!rows.length) return '<div class="lb-empty">No times yet. Be the first!</div>';
   return '<div class="lb-list">' + rows.map((r, i) =>
-    `<div class="lb-row${r.id === lbMine[board] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
+    `<div class="lb-row${(r.id && r.id === lbMine[board]) || (lbPlayerName && String(r.name).trim().toLowerCase() === lbPlayerName.trim().toLowerCase()) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
     `<span class="lb-hints">${(r.found || 0) >= lbTotal(board) ? '<b>ALL</b>' : (r.found || 0) + '/' + lbTotal(board)}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
 // A board viewer with a tab per board; remembers its selection per container.

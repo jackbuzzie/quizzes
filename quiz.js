@@ -59,11 +59,12 @@ async function lbFetch(k, limit){
   const r = await fetch(`${LB_URL}?board=${encodeURIComponent(lbId(k))}&limit=${limit}`);
   const d = await r.json(); if (d.error) throw new Error(d.error); return d.rows;
 }
+const lbIsMe = n => !!lbName && String(n).trim().toLowerCase() === lbName.trim().toLowerCase();   // all your scores, not just this run
 function lbRows(rows, k){
   if (!rows.length) return '<div class="lb-empty">No scores yet. Be the first!</div>';
   const t = lbB(k).total;
   return '<div class="lb-list">' + rows.map((r, i) =>
-    `<div class="lb-row${r.id === lbMine[lbId(k)] ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
+    `<div class="lb-row${(r.id && r.id === lbMine[lbId(k)]) || lbIsMe(r.name) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
     `<span class="lb-found">${(r.found || 0) >= t ? '<b>ALL</b>' : (r.found || 0) + '/' + t}</span><span class="lb-time">${lbFmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
 const lbSel = {};
