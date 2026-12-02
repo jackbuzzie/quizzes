@@ -20,19 +20,19 @@ RANK = ['T9', 'T1', 'T2', 'T3', 'T5', 'T6', 'T7', 'T8', 'T4', 'M1', 'M2', 'M3']
 A = {
     # city
     'Town Hall': (0, 0), 'Wynyard': (0, -1.4), 'Central': (-0.7, 1.5), 'Redfern': (-1.5, 2.3),
-    'Circular Quay': (2.2, -2.4), 'St James': (3.6, 0.3), 'Museum': (2.0, 1.2),
-    'Martin Place': (1.3, -0.7), 'Gadigal': (1.3, 0.2), 'Barangaroo': (-0.557, -2.15),
+    'Circular Quay': (2.2, -2.75), 'St James': (3.6, -0.15), 'Museum': (2.0, 1.2),
+    'Martin Place': (1.0, -0.7), 'Gadigal': (1.0, 0.2), 'Barangaroo': (-0.65, -2.1),
     'Milsons Point': (-0.7, -3.3), 'Kings Cross': (4.4, -0.7), 'Edgecliff': (5.1, -0.7), 'Bondi Junction': (5.8, -0.7),
-    'Waterloo': (0.5, 3.0), 'Green Square': (0, 3.1), 'Mascot': (0, 4.3),
-    'Domestic Airport': (-0.6, 5.2), 'International Airport': (-1.2, 5.8),
+    'Waterloo': (-0.317, 3.1), 'Green Square': (-0.503, 4.3), 'Mascot': (-0.503, 4.9),
+    'Domestic Airport': (-1.003, 5.9), 'International Airport': (-1.503, 6.4),
     # north
-    'Chatswood': (-4.9, -7.5), 'Gordon': (-7.02, -9.62), 'Hornsby': (-10.2, -12.8), 'Berowra': (-10.2, -15.2),
-    'Epping': (-10.2, -7.6), 'Concord West': (-10.2, -1.09), 'North Strathfield': (-10.2, 0.0),
-    'Cherrybrook': (-11.8, -8.05), 'Tallawong': (-17.8, -8.05), 'Macquarie University': (-9.0, -7.6), 'Macquarie Park': (-7.9, -7.6), 'North Ryde': (-6.9, -7.6),
+    'Chatswood': (-4.9, -7.5), 'Gordon': (-6.58, -9.18), 'Hornsby': (-9.52, -12.12), 'Berowra': (-9.52, -14.52),
+    'Epping': (-10.55, -8.05), 'Concord West': (-10.55, -1.09), 'North Strathfield': (-10.55, 0.0),
+    'Cherrybrook': (-12.5, -8.55), 'Tallawong': (-17.8, -8.55), 'Macquarie University': (-9.0, -7.6), 'Macquarie Park': (-7.9, -7.6), 'North Ryde': (-6.9, -7.6),
     # south
-    'Erskineville': (-2.5, 3.3), 'St Peters': (-3.1, 3.9), 'Sydenham': (-3.8, 4.6), 'Tempe': (-4.1, 5.6),
-    'Wolli Creek': (-4.1, 6.8), 'Sutherland': (-4.1, 14.6), 'Waterfall': (-4.1, 17.0), 'Cronulla': (-0.5, 18.2),
-    'Bankstown': (-10.4, 4.6), 'Holsworthy': (-13.6, 6.8),
+    'Erskineville': (-1.9748, 3.3), 'St Peters': (-2.5748, 3.9), 'Sydenham': (-3.2748, 4.6), 'Tempe': (-3.6, 6.06),
+    'Wolli Creek': (-3.6, 6.8), 'Turrella': (-6.8, 6.8), 'Sutherland': (-3.6, 14.6), 'Waterfall': (-3.6, 17.0), 'Cronulla': (2.3, 14.88),
+    'Bankstown': (-10.4, 4.6), 'Holsworthy': (-17.3, 6.8),
     # inner west, west
     'Macdonaldtown': (-4.3, 2.5), 'Strathfield': (-10.2, 2.5), 'Lidcombe': (-12.0, 2.5),
     'Olympic Park': (-12.0, 0.0), 'Hunter Street': (-4.4, 0.0),
@@ -40,8 +40,8 @@ A = {
     'Auburn': (-15.15, 1.9), 'Granville': (-16.55, 0.5), 'Harris Park': (-17.25, -0.2), 'Parramatta': (-17.95, -0.9),
     'Westmead': (-18.65, -1.6), 'Blacktown': (-22.15, -5.1), 'Quakers Hill': (-23.55, -6.5), 'Richmond': (-23.95, -11.7),
     'St Marys': (-25.65, -5.6), 'Emu Plains': (-28.65, -5.6), 'Bradfield': (-25.65, -2.6),
-    'Cabramatta': (-19.9, 4.6), 'Liverpool': (-19.9, 6.0), 'Glenfield': (-19.9, 7.6), 'Macarthur': (-19.9, 11.2),
-    'Leppington': (-21.5, 7.6),
+    'Cabramatta': (-19.9, 4.6), 'Liverpool': (-19.9, 6.0), 'Glenfield': (-19.9, 7.6), 'Macarthur': (-19.621, 11.8),
+    'Leppington': (-23.6, 7.95),
 }
 CEN = A['Central']
 
@@ -57,53 +57,62 @@ def at_central(k):  # a point on the Central pill, k units towards its south-eas
 C = [
     # city
     (['T9', 'T1', 'T2', 'T3', 'T8', 'T4'], ['Central', (0, 0.8), 'Town Hall'], 'l', {}),
-    (['T9', 'T1', 'T2', 'T3', 'T8'], ['Town Hall', 'Wynyard'], 'l', {}),
-    (['T9', 'T1'], ['Wynyard', (0, -2.6), 'Milsons Point', 'North Sydney', 'Waverton', 'Wollstonecraft', 'St Leonards', 'Artarmon', 'Chatswood'], 'r', {'shift': -1.5}),
-    (['T2', 'T3', 'T8'], ['Wynyard', (0, -2.4), 'Circular Quay', (3.6, -2.4), 'St James', (3.6, 1.2), 'Museum', (0.74, 1.2), ('@', 'Central', at_central(0.8))], 'u', {'shift': 1}),
+    (['T9', 'T1', 'T2', 'T3', 'T8'], ['Town Hall', 'Wynyard'], 'l', {'shift': -0.5}),
+    (['T9', 'T1'], ['Wynyard', (0, -2.6), 'Milsons Point', 'North Sydney', 'Waverton', 'Wollstonecraft', 'St Leonards', 'Artarmon', 'Chatswood'], 'r', {'shift': -2}),
+    (['T2', 'T3', 'T8'], ['Wynyard', (0, -2.75), 'Circular Quay', (3.6, -2.75), 'St James', (3.6, 1.2), 'Museum', (1.035, 1.2)], 'u', {'shift': 0.5}),
+    # past Museum the City Circle's T2 and T3 run on west and slip under the airport line and the main lines into Central
+    (['T3'], [(1.035, 1.107), (0.0, 1.107)], 'l', {'z': 1}),
+    (['T2'], [(1.035, 1.293), (0.0, 1.293)], 'l', {'z': 1}),
     (['T9', 'T1', 'T2', 'T3', 'T8', 'T4'], ['Central', 'Redfern'], 'l', {}),
-    (['T4'], ['Town Hall', (0.7, -0.7), 'Martin Place', 'Kings Cross', 'Edgecliff', 'Bondi Junction'], 'ur', {}),
+    (['T4'], [('@', 'Town Hall', (0.464, 0.0)), (0.464, -0.7), 'Martin Place', 'Kings Cross', 'Edgecliff', 'Bondi Junction'], 'ur', {}),
     # metro north west, north shore, city and south west
-    (['M1'], ['Tallawong', 'Rouse Hill', 'Kellyville', 'Bella Vista', 'Norwest', 'Hills Showground', 'Castle Hill', 'Cherrybrook', (-10.65, -8.05), 'Epping'], 'dl', {}),
+    (['M1'], ['Tallawong', 'Rouse Hill', 'Kellyville', 'Bella Vista', 'Norwest', 'Hills Showground', 'Castle Hill', 'Cherrybrook', (-10.736, -8.55), ('@', 'Epping', (-10.736, -8.05))], 'ur', {}),
     # Chatswood to Barangaroo: one lane outside T9, hugging the North Shore line
-    (['M1'], ['Epping', 'Macquarie University', 'Macquarie Park', 'North Ryde', (-5.788, -7.6), ('@', 'Chatswood', (-5.294, -7.106)),
-              'Crows Nest', 'Victoria Cross', (-0.557, -2.369), 'Barangaroo', (-0.557, -1.85), (1.3, -1.85), 'Martin Place', 'Gadigal', (1.3, 1.12),
-              ('@', 'Central', at_central(1.15)), (0.5, 2.7), 'Waterloo', (0.5, 3.2), (-0.9, 4.6), 'Sydenham'], 'dl', {}),
+    (['M1'], [('@', 'Epping', (-10.736, -8.05)), (-10.736, -7.6), 'Macquarie University', 'Macquarie Park', 'North Ryde', (-5.919, -7.6), ('@', 'Chatswood', (-5.3596, -7.0404)),
+              'Crows Nest', 'Victoria Cross', (-0.65, -2.331), 'Barangaroo', (-0.65, -1.85), (1.0, -1.85), 'Martin Place', 'Gadigal', (1.0, 0.72),
+              ('@', 'Central', at_central(0.65)), (-0.317, 2.037), 'Waterloo', (-0.317, 3.55), (-1.367, 4.6), 'Sydenham'], 'dl', {}),
     (['M1'], ['Sydenham', 'Marrickville', 'Dulwich Hill', 'Hurlstone Park', 'Canterbury', 'Campsie', 'Belmore', 'Lakemba', 'Wiley Park', 'Punchbowl', 'Bankstown'], 'dl', {}),
     # north shore, north, northern line
-    (['T9', 'T1'], ['Chatswood', 'Roseville', 'Lindfield', 'Killara', 'Gordon'], 'r', {'shift': -1.5}),
-    (['T1'], ['Gordon', 'Pymble', 'Turramurra', 'Warrawee', 'Wahroonga', 'Waitara', 'Hornsby'], 'r', {'shift': -1}),
-    (['T1'], ['Hornsby', 'Asquith', 'Mount Colah', 'Mount Kuring-gai', 'Berowra'], 'r', {}),
-    (['T9'], ['Hornsby', 'Normanhurst', 'Thornleigh', 'Pennant Hills', 'Beecroft', 'Cheltenham', 'Epping'], 'l', {}),
-    (['T9'], ['Epping', 'Eastwood', 'Denistone', 'West Ryde', 'Meadowbank', 'Rhodes', 'Concord West', 'North Strathfield', 'Strathfield'], 'l', {}),
+    (['T9', 'T1'], ['Chatswood', 'Roseville', 'Lindfield', 'Killara', 'Gordon'], 'r', {'shift': -2}),
+    (['T1'], ['Gordon', 'Pymble', 'Turramurra', 'Warrawee', 'Wahroonga', 'Waitara', 'Hornsby', 'Asquith', 'Mount Colah', 'Mount Kuring-gai', 'Berowra'], 'r', {'shift': -1.5}),
+    (['T9'], [('@', 'Hornsby', (-9.52, -12.004)), 'Normanhurst', 'Thornleigh', 'Pennant Hills', 'Beecroft', 'Cheltenham', (-9.52, -8.616)], 'l', {'shift': -2.5}),
+    (['T9'], [(-9.984, -8.616), 'Epping', 'Eastwood', 'Denistone', 'West Ryde', 'Meadowbank', 'Rhodes', 'Concord West', 'North Strathfield',
+              (-10.55, 2.036), ('@', 'Strathfield', (-10.2, 2.036))], 'l', {}),
     # inner west and the west
-    (['T9', 'T1', 'T2', 'T3'], ['Redfern', (-1.7, 2.5), 'Macdonaldtown', 'Newtown', 'Stanmore', 'Petersham', 'Lewisham', 'Summer Hill', 'Ashfield', 'Croydon', 'Burwood', 'Strathfield'], 'dl', {}),
-    (['T1', 'T2', 'T3'], ['Strathfield', 'Homebush', 'Flemington', 'Lidcombe'], 'dl', {}),
+    (['T9', 'T1', 'T2', 'T3'], ['Redfern', (-1.7, 2.5), 'Macdonaldtown', 'Newtown', 'Stanmore', 'Petersham', 'Lewisham', 'Summer Hill', 'Ashfield', 'Croydon', 'Burwood', 'Strathfield'], 'dl', {'shift': -1}),
+    (['T1', 'T2', 'T3'], ['Strathfield', 'Homebush', 'Flemington', 'Lidcombe'], 'dl', {'shift': -0.5}),
     (['T1', 'T2'], ['Lidcombe', (-14.55, 2.5), 'Auburn', 'Clyde', 'Granville'], 'dl', {'shift': -1}),
     (['T1', 'T2'], ['Granville', 'Harris Park'], 'l', {}),
-    (['T1', 'T2', 'T5'], ['Harris Park', 'Parramatta'], 'l', {}),
-    (['T1', 'T5', 'M3'], ['Parramatta', 'Westmead'], 'l', {}),
-    (['T1', 'T5'], ['Westmead', 'Wentworthville', 'Pendle Hill', 'Toongabbie', 'Seven Hills', 'Blacktown'], 'l', {}),
-    (['T1', 'T5'], ['Blacktown', 'Marayong', 'Quakers Hill', (-23.95, -6.9), 'Schofields', 'Riverstone', 'Vineyard', 'Mulgrave', 'Windsor', 'Clarendon', 'East Richmond', 'Richmond'], 'r', {}),
+    (['T1', 'T2', 'T5'], ['Harris Park', 'Parramatta'], 'l', {'order': ['T2', 'T5', 'T1']}),
+    (['T1', 'T5', 'M3'], ['Parramatta', 'Westmead'], 'l', {'order': ['T5', 'T1', 'M3']}),
+    (['T1', 'T5'], ['Westmead', 'Wentworthville', 'Pendle Hill', 'Toongabbie', 'Seven Hills', 'Blacktown'], 'l', {'order': ['T5', 'T1']}),
+    (['T1', 'T5'], ['Blacktown', 'Marayong', 'Quakers Hill', (-23.95, -6.9), 'Schofields', 'Riverstone', 'Vineyard', 'Mulgrave', 'Windsor', 'Clarendon', 'East Richmond', 'Richmond'], 'r', {'order': ['T5', 'T1']}),
     (['T1'], ['Blacktown', (-22.65, -5.6), 'Doonside', 'Rooty Hill', 'Mount Druitt', 'St Marys', 'Werrington', 'Kingswood', 'Penrith', 'Emu Plains'], 'ul', {'shift': -0.5}),
     (['M2'], ['St Marys', 'Orchard Hills', 'Luddenham', 'Airport Business Park', 'Airport Terminal', 'Bradfield'], 'l', {}),
     (['M3'], ['Parramatta', (-12.9, -0.9), 'Olympic Park', 'North Strathfield', 'Burwood North', 'Five Dock', 'The Bays', 'Pyrmont', 'Hunter Street'], 'ur', {}),
     (['T7'], ['Lidcombe', 'Olympic Park'], 'r', {}),
     # bankstown, cumberland, leppington, campbelltown
-    (['T3', 'T6'], ['Lidcombe', (-14.2, 2.5), 'Berala', 'Regents Park', (-14.2, 4.6)], 'l', {'shift': 1}),
-    (['T6'], [(-14.2, 4.6), 'Birrong', 'Yagoona', 'Bankstown'], 'dl', {}),
-    (['T3'], [(-14.2, 4.6), 'Sefton', 'Chester Hill', 'Leightonfield', 'Villawood', 'Carramar', 'Cabramatta'], 'dl', {}),
-    (['T2', 'T5'], ['Harris Park', 'Merrylands', 'Guildford', 'Yennora', 'Fairfield', 'Canley Vale', (-19.9, 2.45), 'Cabramatta'], 'l', {}),
-    (['T2', 'T3', 'T5'], ['Cabramatta', 'Warwick Farm', 'Liverpool'], 'l', {}),
-    (['T2', 'T5'], ['Liverpool', 'Casula', 'Glenfield'], 'l', {}),
-    (['T2', 'T5'], ['Glenfield', 'Edmondson Park', 'Leppington'], 'dl', {}),
-    (['T8'], ['Glenfield', 'Macquarie Fields', 'Ingleburn', 'Minto', 'Leumeah', 'Campbelltown', 'Macarthur'], 'r', {}),
+    # T3 and T6 share the track to Regents Park, then each curves away from its own lane (T6 east, T3 west)
+    (['T3', 'T6'], ['Lidcombe', (-14.2, 2.5), 'Berala', 'Regents Park'], 'l', {'shift': 1}),
+    (['T6'], [(-13.921, 3.9), (-13.921, 4.6), 'Birrong', 'Yagoona', 'Bankstown'], 'dl', {}),
+    (['T3'], [(-14.107, 3.9), (-14.107, 4.6), 'Sefton', 'Chester Hill', 'Leightonfield', 'Villawood', 'Carramar', 'Cabramatta'], 'dl', {}),
+    (['T2', 'T5'], ['Harris Park', 'Merrylands', 'Guildford', 'Yennora', 'Fairfield', 'Canley Vale', (-19.9, 2.45), 'Cabramatta'], 'l', {'order': ['T5', 'T2']}),
+    (['T2', 'T3', 'T5'], ['Cabramatta', 'Warwick Farm', 'Liverpool'], 'l', {'order': ['T5', 'T2', 'T3']}),
+    (['T2', 'T5'], ['Liverpool', 'Casula', 'Glenfield'], 'l', {'order': ['T5', 'T2']}),
+    (['T2', 'T5'], ['Glenfield', (-19.9, 7.95), 'Edmondson Park', 'Leppington'], 'dl', {'order': ['T5', 'T2']}),
+    (['T8'], [('@', 'Glenfield', (-19.621, 7.6)), 'Macquarie Fields', 'Ingleburn', 'Minto', 'Leumeah', 'Campbelltown', 'Macarthur'], 'r', {}),
     # south: illawarra, airport, east hills
-    (['T4', 'T8'], ['Redfern', 'Erskineville', 'St Peters', 'Sydenham', (-4.1, 4.9), 'Tempe', 'Wolli Creek'], 'l', {}),
-    (['T8'], [('@', 'Central', at_central(1.0)), (0, 2.4), 'Green Square', 'Mascot', (0, 4.6), 'Domestic Airport', 'International Airport', (-2.2, 6.8), 'Wolli Creek'], 'r', {}),
-    (['T8'], ['Wolli Creek', 'Turrella', 'Bardwell Park', 'Bexley North', 'Kingsgrove', 'Beverly Hills', 'Narwee', 'Riverwood', 'Padstow', 'Revesby', 'Panania', 'East Hills', 'Holsworthy', (-19.1, 6.8), 'Glenfield'], 'dl', {}),
+    (['T4', 'T8'], [('@', 'Redfern', (-1.2374, 2.5626)), 'Erskineville', 'St Peters', 'Sydenham'], 'l', {}),   # the bundle's last two lanes
+    (['T4'], [('@', 'Sydenham', (-3.2091, 4.6657)), (-3.6, 5.0566), 'Tempe', 'Wolli Creek'], 'r', {}),
+    (['T8'], [('@', 'Sydenham', (-3.3405, 4.5343)), (-5.6062, 6.8), (-5.96, 6.8)], 'l', {}),
+    # City Circle T8 runs on west past Museum, over T4, and joins the T8 lane from Town Hall before Central
+    (['T8'], [(1.035, 0.921), (0.273, 0.921), (-0.2, 1.394)], 'r', {}),
+    # the airport line leaves Central from that T8 lane and turns south over T4
+    (['T8'], [('@', 'Central', at_central(0.2786)), 'Green Square', 'Mascot', (-0.503, 5.4), 'Domestic Airport', 'International Airport', (-1.903, 6.8), 'Wolli Creek'], 'r', {}),
+    (['T8'], ['Wolli Creek', 'Turrella', 'Bardwell Park', 'Bexley North', 'Kingsgrove', 'Beverly Hills', 'Narwee', 'Riverwood', 'Padstow', 'Revesby', 'Panania', 'East Hills', 'Holsworthy', (-19.621, 6.8), ('@', 'Glenfield', (-19.621, 7.6))], 'dl', {}),
     (['T4'], ['Wolli Creek', 'Arncliffe', 'Banksia', 'Rockdale', 'Kogarah', 'Carlton', 'Allawah', 'Hurstville', 'Penshurst', 'Mortdale', 'Oatley', 'Como', 'Jannali', 'Sutherland'], 'r', {}),
-    (['T4'], ['Sutherland', 'Loftus', 'Engadine', 'Heathcote', 'Waterfall'], 'l', {}),
-    (['T4'], ['Sutherland', 'Kirrawee', 'Gymea', 'Miranda', 'Caringbah', 'Woolooware', 'Cronulla'], 'r', {}),
+    (['T4'], ['Sutherland', 'Loftus', 'Engadine', 'Heathcote', 'Waterfall'], 'r', {}),
+    (['T4'], ['Sutherland', (-3.6, 14.88), (-2.8, 14.88), 'Kirrawee', 'Gymea', 'Miranda', 'Caringbah', 'Woolooware', 'Cronulla'], 'ur', {}),
 ]
 
 # Label side per station where it differs from its corridor's.
@@ -111,12 +120,12 @@ C = [
 LABEL = {
     'Central': 'le', 'Redfern': 'le', 'Town Hall': 'l', 'Wynyard': 'l', 'Barangaroo': 'l', 'Circular Quay': 'u',
     'St James': 'r', 'Museum': 'd', 'Martin Place': 'ru', 'Gadigal': 'r', 'Waterloo': 'r', 'Hunter Street': 'd',
-    'Green Square': 'l', 'Mascot': 'r', 'Erskineville': 'l', 'St Peters': 'l', 'Sydenham': 'rd', 'Tempe': 'r',
+    'Green Square': 'r', 'Mascot': 'r', 'Erskineville': 'l', 'St Peters': 'l', 'Sydenham': 'rd', 'Tempe': 'r',
     'Wolli Creek': 'ru', 'Chatswood': 'r', 'Hornsby': 'l', 'Epping': 'l', 'Strathfield': 'dl', 'Lidcombe': 'dl',
     'North Strathfield': 'dr', 'Olympic Park': 'dl', 'Berala': 'l', 'Regents Park': 'l', 'Bankstown': 'dl',
-    'Blacktown': 'l', 'Quakers Hill': 'r', 'Marayong': 'r', 'St Marys': 'ul', 'Glenfield': 'r', 'Cabramatta': 'l',
-    'Liverpool': 'l', 'Sutherland': 'r', 'Tallawong': 'dl', 'Richmond': 'r', 'Berowra': 'r', 'Emu Plains': 'ul',
-    'Macarthur': 'r', 'Waterfall': 'l', 'Cronulla': 'r', 'Bradfield': 'l', 'Leppington': 'dl', 'Bondi Junction': 'ur',
+    'Blacktown': 'l', 'Quakers Hill': 'r', 'Marayong': 'r', 'St Marys': 'ul', 'Cabramatta': 'l',
+    'Liverpool': 'l', 'Sutherland': 'r', 'Tallawong': 'ur', 'Richmond': 'r', 'Berowra': 'r', 'Emu Plains': 'ul',
+    'Macarthur': 'r', 'Waterfall': 'r', 'Glenfield': 'l', 'Crows Nest': 'l', 'Victoria Cross': 'l', 'Cronulla': 'ur', 'Macquarie Fields': 'l', 'Ingleburn': 'l', 'Minto': 'l', 'Leumeah': 'l', 'Bradfield': 'l', 'Leppington': 'dl', 'Bondi Junction': 'ur',
     'Harris Park': 'l', 'Parramatta': 'l', 'Westmead': 'l', 'Granville': 'dl', 'Auburn': 'dl', 'Carramar': 'ur',
 }
 # Long names split over two lines
@@ -201,7 +210,9 @@ def offset_poly(poly, d):
     return out
 
 
-def rounded(p, r=24):
+def rounded(p, d=0, r=48, nom=None):
+    # Curves are concentric across a bundle (as on TripView): a line on the inside of a turn
+    # gets a tighter curve and one on the outside a wider one, so the gaps stay even round corners.
     s = f'M{p[0][0]:.1f} {p[0][1]:.1f}'
     for i in range(1, len(p) - 1):
         ax, ay = p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]
@@ -209,7 +220,16 @@ def rounded(p, r=24):
         La, Lb = math.hypot(ax, ay), math.hypot(bx, by)
         if La < 1e-6 or Lb < 1e-6:
             continue
-        rr = min(r, La / 2, Lb / 2)
+        turn = (-ay * bx + ax * by) / (La * Lb)      # > 0: turning towards the side positive offsets lie on
+        R = r
+        if nom:     # the bundle's own room at this corner limits every lane alike, so the curves stay concentric
+            R = min(r, math.dist(nom[i - 1], nom[i]) / 2, math.dist(nom[i], nom[i + 1]) / 2)
+        # rr is how far the curve starts back from the corner; for arcs one lane apart that differs by
+        # one lane x tan(half the turn) (a full lane on a right angle, less on a 45 degree bend)
+        cosang = max(-1.0, min(1.0, (ax * bx + ay * by) / (La * Lb)))
+        k = math.tan(math.acos(cosang) / 2)
+        rr = R - d * k * (1 if turn > 0 else -1) if abs(turn) > 1e-6 else R
+        rr = min(max(rr, 4), La / 2, Lb / 2)
         s += (f' L{p[i][0] - ax / La * rr:.1f} {p[i][1] - ay / La * rr:.1f}'
               f' Q{p[i][0]:.1f} {p[i][1]:.1f} {p[i][0] + bx / Lb * rr:.1f} {p[i][1] + by / Lb * rr:.1f}')
     return s + f' L{p[-1][0]:.1f} {p[-1][1]:.1f}'
@@ -229,24 +249,34 @@ def build(stations):
     W, H = round((max(xs) - min(xs) + 2 * MX) * U), round((max(ys) - min(ys) + 2 * MY) * U)
     P = lambda p: (p[0] * U + ox, p[1] * U + oy)
 
+    lines_of = {s['n']: s['L'] for s in stations}
     line_svg, ends = [], {n: [] for n in names}
-    for lines, poly, stops, side, opt in paths:
+    # Draw order sets which line passes under which where they cross (as on TripView): metro lowest,
+    # then T4 (it dips under the City Circle), then the rest. Each line gets a casing in the background
+    # colour, so a line drawn later leaves a small gap in the one it crosses.
+    z = lambda path: path[4].get('z', 0 if any(l.startswith('M') for l in path[0]) else 1 if path[0] == ['T4'] else 2)
+    for lines, poly, stops, side, opt in sorted(paths, key=z):
         ppx = [P(p) for p in poly]
-        order = sorted(lines, key=RANK.index)
+        order = opt.get('order') or sorted(lines, key=RANK.index)   # 'order' overrides the usual lane order
         k = len(order)
         # first line of the bundle goes on the up/left side
         dx, dy = ppx[1][0] - ppx[0][0], ppx[1][1] - ppx[0][1]
         L = math.hypot(dx, dy)
         n = (-dy / L, dx / L)
         sgn = -1 if (n[0] * -1 + n[1] * -0.5) > 0 else 1
+        casings, strokes = [], []
         for j, ln in enumerate(order):
             d = sgn * ((j - (k - 1) / 2) + opt.get('shift', 0)) * PITCH
             op = offset_poly(ppx, d)
-            line_svg.append(f'<path d="{rounded(op)}" stroke="{COL[ln]}"/>')
+            casings.append(f'<path d="{rounded(op, d, nom=ppx)}" class="cs"/>')
+            strokes.append(f'<path d="{rounded(op, d, nom=ppx)}" stroke="{COL[ln]}"/>')
             for name, at in stops:
+                if ln not in lines_of[name]:      # this line runs through without stopping
+                    continue
                 c = P(at) if at else P(pos[name])
                 i = min(range(len(ppx)), key=lambda q: math.dist(ppx[q], c))
                 ends[name].append(op[i])
+        line_svg += casings + strokes
 
     mark_svg, centre = [], {}
     for nm in names:
@@ -283,6 +313,10 @@ def build(stations):
             x, y = e[0] - 16, e[1] - 8
         if sd in ('rd', 'ru'):
             y += 0.3 * U * (1 if sd == 'rd' else -1)
+        if sd == 'dl':      # angled names under a line: drop them so their tops clear the lowest line
+            y += 9
+        if sd == 'ur':      # and lift angled names above a line
+            y -= 5
         anchor = {'r': 'start', 'l': 'end', 'u': 'middle', 'd': 'middle', 'ur': 'start', 'dr': 'start', 'dl': 'end', 'ul': 'end', 'le': 'end', 'rd': 'start', 'ru': 'start'}[sd]
         rot = {'ur': -45, 'dl': -45, 'ul': 45, 'dr': 45}.get(sd, 0)
         parts = SPLIT.get(nm, nm).split('|')
