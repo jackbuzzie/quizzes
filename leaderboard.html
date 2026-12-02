@@ -96,6 +96,16 @@ tr.me td:first-child{border-radius:10px 0 0 10px;}tr.me td:last-child{border-rad
   td,th{padding-left:6px;padding-right:6px;}
   th.date,td.date{display:none;}
 }
+.tab-ic{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);opacity:.45;}
+.tab-ic svg{width:17px;height:17px;flex:none;display:block;}
+.tab-ic.on{opacity:1;box-shadow:inset 0 0 0 1.5px var(--c);}
+.tabs.grid.ic .tab{height:34px;padding-top:0;padding-bottom:0;}
+@media (prefers-color-scheme:dark){.tab-ic[data-b="reputation"]{--c:#a3a3ab!important;}.tab-ic svg.rep g{stroke:#a3a3ab;}.tab-ic svg.rep [fill="#4a4a52"]{fill:#a3a3ab;}}
+@media(max-width:560px){.tabs.grid.ic{grid-template-columns:repeat(5,minmax(0,1fr));}.tabs.grid.ic .tab.neutral{grid-column:span 3;}}
+@media(max-width:420px){.tabs.grid.ic .tab{gap:3px;font-size:.66em;}.tabs.grid.ic .tab svg{width:15px;height:15px;}}
+.chip.sym{background:none!important;padding:0;width:26px;height:26px;display:inline-flex;}
+.chip.sym svg{width:100%;height:100%;display:block;}
+@media (prefers-color-scheme:dark){.chip.sym svg.rep g{stroke:#a3a3ab;}.chip.sym svg.rep [fill="#4a4a52"]{fill:#a3a3ab;}}
 </style>
 </head>
 <body>
@@ -125,6 +135,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtDate = ms => { if (!ms) return '–'; const d = new Date(ms); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2); }; // e.g. 1 Dec 26
 // Very dark board colours (the 'Overall' tabs) use the page's text colour instead, so they show in dark mode too.
+// Taylor Swift boards show their era symbol next to the acronym, the same as in the quiz
+const ICONS = {taylor: {"debut": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#4a9d6b\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"27\" cy=\"40\" r=\"9\"/><circle cx=\"32\" cy=\"29\" r=\"6\"/><path d=\"M36 25l11-11\"/><path d=\"M44 12l5 5\"/></g></svg>", "fearless": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#c39a2e\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 14l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z\"/></g></svg>", "speakNow": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#8a5fb0\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"25\" y=\"13\" width=\"14\" height=\"22\" rx=\"7\"/><path d=\"M19 30a13 13 0 0 0 26 0M32 43v8M25 51h14\"/></g></svg>", "red": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#c8392b\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 48S14 37 14 25a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 12-18 23-18 23z\"/></g></svg>", "i1989": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#3a8fc4\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"15\" y=\"13\" width=\"34\" height=\"38\" rx=\"3\"/><rect x=\"20\" y=\"18\" width=\"24\" height=\"22\" rx=\"1\"/></g></svg>", "reputation": "<svg class=\"rep\" viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#4a4a52\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 48h22a6 6 0 0 0 0-12H24a6 6 0 0 1 0-12h12\"/><path d=\"M36 20.5h6l5 3.5-5 3.5h-6z\" fill=\"#4a4a52\"/><path d=\"M47 24h4M51 24l2-2M51 24l2 2\" stroke-width=\"2.5\"/></g></svg>", "lover": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#e07ba8\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 42a20 20 0 0 1 40 0\"/><path d=\"M19 42a13 13 0 0 1 26 0\"/><path d=\"M26 42a6 6 0 0 1 12 0\"/></g></svg>", "folklore": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#6f7c7a\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 12l-10 14h6l-9 12h7l-8 10h28l-8-10h7l-9-12h6z\"/><path d=\"M32 48v5\"/></g></svg>", "evermore": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#b5651d\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 47C17 26 30 15 48 15c0 20-11 32-31 32z\"/><path d=\"M17 47L37 27\"/></g></svg>", "midnights": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#4753a6\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M44 42A17 17 0 1 1 27 15a14 14 0 0 0 17 27z\" fill=\"#4753a6\"/></g></svg>", "ttpd": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#8a7f6b\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M47 14C32 16 21 28 20 44l7-1C40 38 46 27 47 14z\"/><path d=\"M20 44l-5 7M27 33l8-8\"/></g></svg>", "showgirl": "<svg viewBox=\"8 8 48 48\"><g fill=\"none\" stroke=\"#e08a1e\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 16h24l8 11-20 23-20-23z\"/><path d=\"M12 27h40M26 16l-4 11 10 23 10-23-4-11\"/></g></svg>"}};
 const isDark = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 70; };
 const medal = i => i + 1;
 let me = ''; try { me = (localStorage.getItem('trainLbName') || '').trim().toLowerCase(); } catch (e) {}
@@ -152,7 +164,10 @@ function renderTabs(){
   const box = document.getElementById('tabs');
   box.style.display = G().boards.length > 1 ? '' : 'none';
   box.classList.toggle('grid', G().boards.length === 13);
-  box.innerHTML = G().boards.map(b =>
+  const ic = ICONS[game] || {};
+  box.classList.toggle('ic', !!ICONS[game]);
+  box.innerHTML = G().boards.map(b => ic[b.key] ?
+    `<button class="tab tab-ic${b.key === current ? ' on' : ''}" data-b="${b.key}" title="${esc(b.name)}" style="--c:${b.color}">${ic[b.key]}<span>${esc(b.label)}</span></button>` :
     `<button class="tab${b.key === current ? ' on' : ''}${isDark(b.color) ? ' neutral' : ''}" data-b="${b.key}" title="${esc(b.name)}"${isDark(b.color) ? '' : ` style="--c:${b.color}"`}>${esc(b.label)}</button>`).join('');
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.b));
 }
@@ -162,7 +177,10 @@ async function show(k){
   history.replaceState(null, '', '?' + q.toString());
   renderGameTabs(); renderTabs();
   const b = B(k), chip = document.getElementById('chip');
-  chip.textContent = b.label; chip.classList.toggle('neutral', isDark(b.color)); chip.style.background = isDark(b.color) ? '' : b.color;
+  const ic = (ICONS[game] || {})[k];
+  chip.classList.toggle('sym', !!ic);
+  if (ic) { chip.innerHTML = ic; chip.classList.remove('neutral'); chip.style.background = ''; chip.dataset.b = k; } // era symbol instead of the acronym pill
+  else { chip.textContent = b.label; chip.classList.toggle('neutral', isDark(b.color)); chip.style.background = isDark(b.color) ? '' : b.color; }
   document.getElementById('title').textContent = k === 'overall' ? '' : b.name;   // 'Overall' chip says it all
   const single = G().boards.length === 1;
   document.getElementById('note').textContent = HF() ? 'Most named, then fewest hints, then fastest.' : 'Most named, then fastest.';
