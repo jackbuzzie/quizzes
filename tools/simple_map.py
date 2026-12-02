@@ -21,7 +21,7 @@ A = {
     # city
     'Town Hall': (0, 0), 'Wynyard': (0, -1.4), 'Central': (-0.7, 1.5), 'Redfern': (-1.5, 2.3),
     'Circular Quay': (2.2, -2.4), 'St James': (3.6, 0.3), 'Museum': (2.0, 1.2),
-    'Martin Place': (1.3, -0.7), 'Gadigal': (1.3, 0.2), 'Barangaroo': (-0.6, -2.1),
+    'Martin Place': (1.3, -0.7), 'Gadigal': (1.3, 0.2), 'Barangaroo': (-0.557, -2.15),
     'Milsons Point': (-0.7, -3.3), 'Kings Cross': (4.4, -0.7), 'Edgecliff': (5.1, -0.7), 'Bondi Junction': (5.8, -0.7),
     'Waterloo': (0.5, 3.0), 'Green Square': (0, 3.1), 'Mascot': (0, 4.3),
     'Domestic Airport': (-0.6, 5.2), 'International Airport': (-1.2, 5.8),
@@ -64,8 +64,9 @@ C = [
     (['T4'], ['Town Hall', (0.7, -0.7), 'Martin Place', 'Kings Cross', 'Edgecliff', 'Bondi Junction'], 'ur', {}),
     # metro north west, north shore, city and south west
     (['M1'], ['Tallawong', 'Rouse Hill', 'Kellyville', 'Bella Vista', 'Norwest', 'Hills Showground', 'Castle Hill', 'Cherrybrook', (-10.65, -8.05), 'Epping'], 'dl', {}),
-    (['M1'], ['Epping', 'Macquarie University', 'Macquarie Park', 'North Ryde', (-6.1, -7.6), ('@', 'Chatswood', (-5.45, -6.95)),
-              'Crows Nest', 'Victoria Cross', 'Barangaroo', (-0.4, -1.9), (1.3, -1.9), 'Martin Place', 'Gadigal', (1.3, 1.12),
+    # Chatswood to Barangaroo: one lane outside T9, hugging the North Shore line
+    (['M1'], ['Epping', 'Macquarie University', 'Macquarie Park', 'North Ryde', (-5.788, -7.6), ('@', 'Chatswood', (-5.294, -7.106)),
+              'Crows Nest', 'Victoria Cross', (-0.557, -2.369), 'Barangaroo', (-0.557, -1.85), (1.3, -1.85), 'Martin Place', 'Gadigal', (1.3, 1.12),
               ('@', 'Central', at_central(1.15)), (0.5, 2.7), 'Waterloo', (0.5, 3.2), (-0.9, 4.6), 'Sydenham'], 'dl', {}),
     (['M1'], ['Sydenham', 'Marrickville', 'Dulwich Hill', 'Hurlstone Park', 'Canterbury', 'Campsie', 'Belmore', 'Lakemba', 'Wiley Park', 'Punchbowl', 'Bankstown'], 'dl', {}),
     # north shore, north, northern line
@@ -271,6 +272,11 @@ def build(stations):
         sd = side_of[nm]
         dv = DIRS[sd]
         g = max(0, max((p[0] - c[0]) * dv[0] + (p[1] - c[1]) * dv[1] for p in pts)) + 14
+        # a flat label beside a slanted pill: the outer line slopes into the text, so step further out
+        if sd in ('r', 'l') and len(pts) > 1:
+            pa, pb = max(((p, q) for p in pts for q in pts), key=lambda t: math.dist(*t))
+            if abs(pa[0] - pb[0]) > 4 and abs(pa[1] - pb[1]) > 4:
+                g += 9
         x, y = c[0] + dv[0] * g, c[1] + dv[1] * g
         if sd == 'le':      # beside the upper end of a slanted pill
             e = min(pts, key=lambda p: p[0] + p[1])
@@ -301,7 +307,7 @@ def build(stations):
 
 
 if __name__ == '__main__':
-    src = open('train-game.html', encoding='utf-8').read()
+    src = open('train.html', encoding='utf-8').read()
     data = json.loads(re.search(r'^const DATA=(\{.*?\});$', src, re.M).group(1))
     W, H, svg, pos = build(data['STATIONS'])
     with open('simple-map.js', 'w', encoding='utf-8') as f:

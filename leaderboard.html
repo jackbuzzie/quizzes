@@ -56,6 +56,7 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 60px;}
 .gtab:hover{color:var(--text);}
 .gtab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.tab-br{flex-basis:100%;height:0;}
 .tab{font-size:.78rem;font-weight:800;border-radius:999px;padding:6px 12px;cursor:pointer;border:1px solid var(--line-2);background:transparent;color:var(--muted);transition:background .15s,color .15s;}
 .tab:hover{color:var(--text);border-color:var(--muted);}
 .tab.on{color:#fff;border-color:transparent;}
@@ -150,7 +151,8 @@ function renderGameTabs(){
 function renderTabs(){
   const box = document.getElementById('tabs');
   box.style.display = G().boards.length > 1 ? '' : 'none';
-  box.innerHTML = G().boards.map(b =>
+  const n = G().boards.length, half = n > 7 ? Math.ceil(n / 2) : 0;   // two even rows, not one long row with stragglers
+  box.innerHTML = G().boards.map((b, i) => (half && i === half ? '<i class="tab-br"></i>' : '') +
     `<button class="tab${b.key === current ? ' on' : ''}${isDark(b.color) ? ' neutral' : ''}" data-b="${b.key}" title="${esc(b.name)}" style="${b.key === current && !isDark(b.color) ? 'background:' + b.color : ''}">${esc(b.label)}</button>`).join('');
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.b));
 }
