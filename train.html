@@ -196,6 +196,7 @@ input:disabled{opacity:.45;}
 .lb-title{font-size:.62em;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;text-align:center;}
 .lb-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px;}
 .lb-tab-br{flex-basis:100%;height:0;}
+#mMsg:empty,#lbMsg:empty{display:none;}
 .lb-tab{font-family:'Public Sans',sans-serif;font-size:.66em;font-weight:800;border-radius:5px;padding:3px 7px;cursor:pointer;border:1.5px solid transparent;background:rgba(58,66,72,.07);color:var(--muted);}
 .lb-tab.on{color:#fff;}
 .lb-list{display:flex;flex-direction:column;gap:4px;}
@@ -417,7 +418,7 @@ const ALIASES={"mac uni":"Macquarie University","macquarie uni":"Macquarie Unive
  "nth strathfield":"North Strathfield","mt druitt":"Mount Druitt","kings x":"Kings Cross",
  "macdonald town":"Macdonaldtown","intl airport":"International Airport",
  "dom airport":"Domestic Airport","domestic":"Domestic Airport","international":"International Airport","st mary":"St Marys","circ quay":"Circular Quay",
- "aerotropolis":"Bradfield","wsi airport":"Airport Terminal","hunter st":"Hunter Street","penno":"Pennant Hills","normo":"Normanhurst","parra":"Parramatta","cabra":"Cabramatta","livo":"Liverpool","chatty":"Chatswood","stratty":"Strathfield","sutho":"Sutherland","jungo":"Bondi Junction","the jungo":"Bondi Junction","arno":"Arncliffe","ashy":"Ashfield","sevo":"Seven Hills","sevvo":"Seven Hills","schoies":"Schofields","shill":"Summer Hill"};
+ "aerotropolis":"Bradfield","wsi airport":"Airport Terminal","wsi":"Airport Terminal","wsia":"Airport Terminal","western sydney airport":"Airport Terminal","western sydney international":"Airport Terminal","western sydney international airport":"Airport Terminal","nancy bird walton":"Airport Terminal","nancy bird walton airport":"Airport Terminal","hunter st":"Hunter Street","penno":"Pennant Hills","normo":"Normanhurst","parra":"Parramatta","cabra":"Cabramatta","livo":"Liverpool","chatty":"Chatswood","stratty":"Strathfield","sutho":"Sutherland","jungo":"Bondi Junction","the jungo":"Bondi Junction","arno":"Arncliffe","ashy":"Ashfield","sevo":"Seven Hills","sevvo":"Seven Hills","schoies":"Schofields","shill":"Summer Hill"};
 const norm=s=>s.toLowerCase().trim().replace(/[\u2019']/g,"").replace(/[-\u2013]/g," ").replace(/\s+/g," ");
 const canvas=document.getElementById('canvas'),viewport=document.getElementById('viewport');
 let found=new Set(),active=false,seconds=0,hints=0;
@@ -661,12 +662,7 @@ function endModal(complete){if(window.gcEvent)gcEvent(complete?'Finished':'Gave 
   document.getElementById('mTitle').textContent=complete?'Complete':'Revealed';
   document.getElementById('mSub').textContent=fmt(seconds);
   document.getElementById('mScore').textContent=sc+' / '+t;
-  let m;if(complete)m='Every station.';
-  else if(complete)m='Every station.';
-  else if(p>=70)m='Most of the network.';
-  else if(p>=40)m='About half the network.';
-  else m='Plenty left to find.';
-  document.getElementById('mMsg').textContent=m;
+  document.getElementById('mMsg').textContent='';
   const wrap=document.getElementById('mLines');wrap.innerHTML='';
   ORDER.forEach(id=>{
     const c=lineStations[id].filter(s=>found.has(norm(s.n))).length;
@@ -813,13 +809,12 @@ document.addEventListener('visibilitychange', () => {
   try { navigator.sendBeacon(LB_URL, new Blob([lbPayload()], {type: 'text/plain;charset=utf-8'})); } catch (e) {}
 });
 let lbBadName = false;   // set when the leaderboard refuses a name
-const lbRank = (d, b) => d.ranks && d.ranks[b] ? `<b>#${d.ranks[b]}</b>` : '<span style="opacity:.6">not saved</span>';
 async function lbSave(entries){
   const msg = document.getElementById('lbMsg');
-  msg.textContent = `Saving your times as ${lbPlayerName}…`;
+  msg.textContent = '';
   try {
     const d = await lbFlush();
-    msg.innerHTML = `Saved for ${esc(lbPlayerName)}! ` + entries.map(x => `${lbLabel(x.board)} ${lbRank(d, x.board)}`).join(' | ');
+    msg.textContent = '';
     lbView('lbBoard', 3, entries[0].board);
   } catch (e) {
     if (e.message === 'name') {
