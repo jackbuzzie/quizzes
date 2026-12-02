@@ -55,12 +55,15 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 60px;}
 .gtab{flex:1 0 auto;font-size:.85rem;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;border:none;background:transparent;color:var(--muted);white-space:nowrap;}
 .gtab:hover{color:var(--text);}
 .gtab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+/* Coloured tiles, as in the game: dimmed until picked. With 13 boards, Overall spans two so both rows have 7. */
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
-.tab-br{flex-basis:100%;height:0;}
-.tab{font-size:.78rem;font-weight:800;border-radius:999px;padding:6px 12px;cursor:pointer;border:1px solid var(--line-2);background:transparent;color:var(--muted);transition:background .15s,color .15s;}
-.tab:hover{color:var(--text);border-color:var(--muted);}
-.tab.on{color:#fff;border-color:transparent;}
-.tab.on.neutral,.chip.neutral{background:var(--text)!important;color:var(--bg);}
+.tabs.grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.tabs.grid .tab.neutral{grid-column:span 2;}
+.tab{font-size:.78rem;font-weight:800;border-radius:8px;padding:7px 10px;cursor:pointer;border:none;background:var(--c);color:#fff;opacity:.38;transition:opacity .15s;white-space:nowrap;}
+.tab:hover{opacity:.7;}
+.tab.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--c);}
+.tab.neutral{--c:var(--text);color:var(--bg);}
+.chip.neutral{background:var(--text)!important;color:var(--bg);}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 8px;}
 .card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .chip{font-weight:800;font-size:.75rem;color:#fff;border-radius:999px;padding:4px 10px;}
@@ -92,6 +95,8 @@ tr.me td.name::after{content:'you';margin-left:7px;font-size:.7em;font-weight:80
   .play .long{display:none;}
   main{padding:20px 12px 48px;}
   .card{padding:14px 10px 4px;}
+  .card-title{font-size:.92rem;line-height:1.25;}
+  .tab{padding:7px 0;font-size:.72rem;}
   td,th{padding-left:6px;padding-right:6px;}
   th.date,td.date{display:none;}
 }
@@ -119,7 +124,7 @@ tr.me td.name::after{content:'you';margin-left:7px;font-size:.7em;font-weight:80
 <script>
 // Same Apps Script web app as train
 const LB_URL = 'https://api.jackbuzzie.com/lb';
-const GAMES = {"train": {"title": "The Train Game", "href": "train", "prefix": "", "unit": "stations", "boards": [{"key": "overall", "label": "Overall", "name": "Whole network", "color": "#3A4248", "total": 195}, {"key": "T1", "label": "T1", "name": "T1 line", "color": "#F99D1C", "total": 55}, {"key": "T2", "label": "T2", "name": "T2 line", "color": "#0098CD", "total": 37}, {"key": "T3", "label": "T3", "name": "T3 line", "color": "#F36F21", "total": 30}, {"key": "T4", "label": "T4", "name": "T4 line", "color": "#005BA5", "total": 33}, {"key": "T5", "label": "T5", "name": "T5 line", "color": "#C42490", "total": 30}, {"key": "T6", "label": "T6", "name": "T6 line", "color": "#7C3E20", "total": 6}, {"key": "T7", "label": "T7", "name": "T7 line", "color": "#6F818E", "total": 2}, {"key": "T8", "label": "T8", "name": "T8 line", "color": "#00964C", "total": 34}, {"key": "T9", "label": "T9", "name": "T9 line", "color": "#D21F2F", "total": 31}, {"key": "M1", "label": "M1", "name": "M1 Metro", "color": "#00959B", "total": 31}, {"key": "M2", "label": "M2", "name": "M2 Metro Western Sydney Airport (under construction)", "color": "#9B9A9B", "total": 6}, {"key": "M3", "label": "M3", "name": "M3 Metro West (under construction)", "color": "#9B9A9B", "total": 9}]}, "mountains": {"title": "Blue Mountains Quiz", "href": "mountains", "prefix": "mountains/", "unit": "suburbs", "boards": [{"key": "overall", "label": "Overall", "name": "Every suburb", "color": "#3f7894", "total": 18}]}, "beaches": {"title": "Northern Beaches Quiz", "href": "beaches", "prefix": "beaches/", "unit": "beaches", "boards": [{"key": "overall", "label": "Overall", "name": "Every beach", "color": "#2b8fa3", "total": 20}]}, "taylor": {"title": "Taylor Swift Quiz", "href": "taylor", "prefix": "taylor/", "unit": "songs", "boards": [{"key": "overall", "label": "Overall", "name": "Whole discography", "color": "#3a3a40", "total": 243}, {"key": "debut", "label": "TS", "name": "Taylor Swift", "color": "#4a9d6b", "total": 14}, {"key": "fearless", "label": "FL", "name": "Fearless", "color": "#c39a2e", "total": 25}, {"key": "speakNow", "label": "SN", "name": "Speak Now", "color": "#8a5fb0", "total": 23}, {"key": "red", "label": "R", "name": "Red", "color": "#c8392b", "total": 28}, {"key": "i1989", "label": "89", "name": "1989", "color": "#3a8fc4", "total": 21}, {"key": "reputation", "label": "rep", "name": "reputation", "color": "#4a4a52", "total": 15}, {"key": "lover", "label": "LV", "name": "Lover", "color": "#e07ba8", "total": 18}, {"key": "folklore", "label": "fk", "name": "folklore", "color": "#6f7c7a", "total": 17}, {"key": "evermore", "label": "ev", "name": "evermore", "color": "#b5651d", "total": 17}, {"key": "midnights", "label": "M", "name": "Midnights", "color": "#4753a6", "total": 22}, {"key": "ttpd", "label": "TTPD", "name": "The Tortured Poets Department", "color": "#8a7f6b", "total": 31}, {"key": "showgirl", "label": "TLS", "name": "The Life of a Showgirl", "color": "#e08a1e", "total": 12}]}};
+const GAMES = {"train": {"title": "The Train Game", "href": "train", "prefix": "", "unit": "stations", "boards": [{"key": "overall", "label": "Overall", "name": "Whole network", "color": "#3A4248", "total": 195}, {"key": "T1", "label": "T1", "name": "North Shore & Western Line", "color": "#F99D1C", "total": 55}, {"key": "T2", "label": "T2", "name": "Leppington & Inner West Line", "color": "#0098CD", "total": 37}, {"key": "T3", "label": "T3", "name": "Liverpool & Inner West Line", "color": "#F36F21", "total": 30}, {"key": "T4", "label": "T4", "name": "Eastern Suburbs & Illawarra Line", "color": "#005BA5", "total": 33}, {"key": "T5", "label": "T5", "name": "Cumberland Line", "color": "#C42490", "total": 30}, {"key": "T6", "label": "T6", "name": "Lidcombe & Bankstown Line", "color": "#7C3E20", "total": 6}, {"key": "T7", "label": "T7", "name": "Olympic Park Line", "color": "#6F818E", "total": 2}, {"key": "T8", "label": "T8", "name": "Airport & South Line", "color": "#00964C", "total": 34}, {"key": "T9", "label": "T9", "name": "Northern Line", "color": "#D21F2F", "total": 31}, {"key": "M1", "label": "M1", "name": "Metro North West & Bankstown Line", "color": "#00959B", "total": 31}, {"key": "M2", "label": "M2", "name": "Metro Western Sydney Airport", "color": "#9B9A9B", "total": 6}, {"key": "M3", "label": "M3", "name": "Metro West", "color": "#9B9A9B", "total": 9}]}, "mountains": {"title": "Blue Mountains Quiz", "href": "mountains", "prefix": "mountains/", "unit": "suburbs", "boards": [{"key": "overall", "label": "Overall", "name": "Every suburb", "color": "#3f7894", "total": 18}]}, "beaches": {"title": "Northern Beaches Quiz", "href": "beaches", "prefix": "beaches/", "unit": "beaches", "boards": [{"key": "overall", "label": "Overall", "name": "Every beach", "color": "#2b8fa3", "total": 20}]}, "taylor": {"title": "Taylor Swift Quiz", "href": "taylor", "prefix": "taylor/", "unit": "songs", "boards": [{"key": "overall", "label": "Overall", "name": "Whole discography", "color": "#3a3a40", "total": 243}, {"key": "debut", "label": "TS", "name": "Taylor Swift", "color": "#4a9d6b", "total": 14}, {"key": "fearless", "label": "FL", "name": "Fearless", "color": "#c39a2e", "total": 25}, {"key": "speakNow", "label": "SN", "name": "Speak Now", "color": "#8a5fb0", "total": 23}, {"key": "red", "label": "R", "name": "Red", "color": "#c8392b", "total": 28}, {"key": "i1989", "label": "89", "name": "1989", "color": "#3a8fc4", "total": 21}, {"key": "reputation", "label": "rep", "name": "reputation", "color": "#4a4a52", "total": 15}, {"key": "lover", "label": "LV", "name": "Lover", "color": "#e07ba8", "total": 18}, {"key": "folklore", "label": "fk", "name": "folklore", "color": "#6f7c7a", "total": 17}, {"key": "evermore", "label": "ev", "name": "evermore", "color": "#b5651d", "total": 17}, {"key": "midnights", "label": "M", "name": "Midnights", "color": "#4753a6", "total": 22}, {"key": "ttpd", "label": "TTPD", "name": "The Tortured Poets Department", "color": "#8a7f6b", "total": 31}, {"key": "showgirl", "label": "TLS", "name": "The Life of a Showgirl", "color": "#e08a1e", "total": 12}]}};
 const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -151,9 +156,9 @@ function renderGameTabs(){
 function renderTabs(){
   const box = document.getElementById('tabs');
   box.style.display = G().boards.length > 1 ? '' : 'none';
-  const n = G().boards.length, half = n > 7 ? Math.ceil(n / 2) : 0;   // two even rows, not one long row with stragglers
-  box.innerHTML = G().boards.map((b, i) => (half && i === half ? '<i class="tab-br"></i>' : '') +
-    `<button class="tab${b.key === current ? ' on' : ''}${isDark(b.color) ? ' neutral' : ''}" data-b="${b.key}" title="${esc(b.name)}" style="${b.key === current && !isDark(b.color) ? 'background:' + b.color : ''}">${esc(b.label)}</button>`).join('');
+  box.classList.toggle('grid', G().boards.length === 13);
+  box.innerHTML = G().boards.map(b =>
+    `<button class="tab${b.key === current ? ' on' : ''}${isDark(b.color) ? ' neutral' : ''}" data-b="${b.key}" title="${esc(b.name)}"${isDark(b.color) ? '' : ` style="--c:${b.color}"`}>${esc(b.label)}</button>`).join('');
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.b));
 }
 async function show(k){
@@ -163,7 +168,7 @@ async function show(k){
   renderGameTabs(); renderTabs();
   const b = B(k), chip = document.getElementById('chip');
   chip.textContent = b.label; chip.classList.toggle('neutral', isDark(b.color)); chip.style.background = isDark(b.color) ? '' : b.color;
-  document.getElementById('title').textContent = b.name;
+  document.getElementById('title').textContent = k === 'overall' ? '' : b.name;   // 'Overall' chip says it all
   const single = G().boards.length === 1;
   document.getElementById('note').textContent = HF() ? 'Most named, then fewest hints, then fastest.' : 'Most named, then fastest.';
   chip.style.display = single ? 'none' : ''; document.getElementById('title').style.display = single ? 'none' : '';
