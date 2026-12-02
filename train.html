@@ -440,7 +440,7 @@ let {W:NAT_W,H:NAT_H}=DATA;const {CW,CH,LINES,ORDER,STATIONS}=DATA;
 const MAPS={official:{W:DATA.W,H:DATA.H,svg:MAPSVG,pos:Object.fromEntries(STATIONS.map(s=>[s.n,[s.x,s.y]]))}};
 if(typeof SIMPLE_MAP!=='undefined')MAPS.simple=SIMPLE_MAP;
 let mapStyle=(()=>{let v=null;try{v=localStorage.getItem('trainMapStyle');}catch(e){}
-  return MAPS[v]?v:(window.innerWidth<=820&&MAPS.simple?'simple':'official');})();
+  return MAPS[v]?v:'official';})();
 const PX=st=>MAPS[mapStyle].pos[st.n];
 const givenUp=new Set();
 const ALIASES={"mac uni":"Macquarie University","macquarie uni":"Macquarie University",
@@ -482,8 +482,8 @@ function build(){
 function sizeChips(){
   canvas.querySelectorAll('g.st.sm').forEach(g=>{
     const b=g.querySelector('.lbl').getBBox(),c=g.querySelector('.chip'),q=g.querySelector('.qmark');
-    c.setAttribute('x',b.x-6);c.setAttribute('y',b.y-2);c.setAttribute('width',b.width+12);c.setAttribute('height',b.height+4);
-    c.setAttribute('rx',(b.height+4)/2);q.setAttribute('x',b.x+b.width/2);q.setAttribute('y',b.y+b.height/2);
+    c.setAttribute('x',b.x-4);c.setAttribute('y',b.y-1);c.setAttribute('width',b.width+8);c.setAttribute('height',b.height+2);
+    c.setAttribute('rx',(b.height+2)/2);q.setAttribute('x',b.x+b.width/2);q.setAttribute('y',b.y+b.height/2);
   });
 }
 function setMapStyle(s){

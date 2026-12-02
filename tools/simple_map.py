@@ -41,7 +41,7 @@ A = {
     'Westmead': (-18.65, -1.6), 'Blacktown': (-22.15, -5.1), 'Quakers Hill': (-23.55, -6.5), 'Richmond': (-23.95, -11.7),
     'St Marys': (-25.65, -5.6), 'Emu Plains': (-28.65, -5.6), 'Bradfield': (-25.65, -2.6),
     'Cabramatta': (-19.9, 4.6), 'Liverpool': (-19.9, 6.0), 'Glenfield': (-19.9, 7.6), 'Macarthur': (-19.621, 11.8),
-    'Leppington': (-23.6, 7.95),
+    'Leppington': (-23.6, 7.85),
 }
 CEN = A['Central']
 
@@ -99,7 +99,7 @@ C = [
     (['T2', 'T5'], ['Harris Park', 'Merrylands', 'Guildford', 'Yennora', 'Fairfield', 'Canley Vale', (-19.9, 2.45), 'Cabramatta'], 'l', {'order': ['T5', 'T2']}),
     (['T2', 'T3', 'T5'], ['Cabramatta', 'Warwick Farm', 'Liverpool'], 'l', {'order': ['T5', 'T2', 'T3']}),
     (['T2', 'T5'], ['Liverpool', 'Casula', 'Glenfield'], 'l', {'order': ['T5', 'T2']}),
-    (['T2', 'T5'], ['Glenfield', (-19.9, 7.95), 'Edmondson Park', 'Leppington'], 'dl', {'order': ['T5', 'T2']}),
+    (['T2', 'T5'], ['Glenfield', (-19.9, 7.85), 'Edmondson Park', 'Leppington'], 'dl', {'order': ['T5', 'T2']}),
     (['T8'], [('@', 'Glenfield', (-19.621, 7.6)), 'Macquarie Fields', 'Ingleburn', 'Minto', 'Leumeah', 'Campbelltown', 'Macarthur'], 'r', {}),
     # south: illawarra, airport, east hills
     (['T4', 'T8'], [('@', 'Redfern', (-1.2374, 2.5626)), 'Erskineville', 'St Peters', 'Sydenham'], 'l', {}),   # the bundle's last two lanes
@@ -301,7 +301,7 @@ def build(stations):
         c, pts = centre[nm]
         sd = side_of[nm]
         dv = DIRS[sd]
-        g = max(0, max((p[0] - c[0]) * dv[0] + (p[1] - c[1]) * dv[1] for p in pts)) + 14
+        g = max(0, max((p[0] - c[0]) * dv[0] + (p[1] - c[1]) * dv[1] for p in pts)) + 18
         # a flat label beside a slanted pill: the outer line slopes into the text, so step further out
         if sd in ('r', 'l') and len(pts) > 1:
             pa, pb = max(((p, q) for p in pts for q in pts), key=lambda t: math.dist(*t))
@@ -313,10 +313,11 @@ def build(stations):
             x, y = e[0] - 16, e[1] - 8
         if sd in ('rd', 'ru'):
             y += 0.3 * U * (1 if sd == 'rd' else -1)
-        if sd == 'dl':      # angled names under a line: drop them so their tops clear the lowest line
-            y += 9
-        if sd == 'ur':      # and lift angled names above a line
-            y -= 5
+        # angled names: move them off the line so their "?" boxes clear it too
+        if sd in ('dl', 'dr'):
+            y += 13
+        if sd in ('ur', 'ul'):
+            y -= 10
         anchor = {'r': 'start', 'l': 'end', 'u': 'middle', 'd': 'middle', 'ur': 'start', 'dr': 'start', 'dl': 'end', 'ul': 'end', 'le': 'end', 'rd': 'start', 'ru': 'start'}[sd]
         rot = {'ur': -45, 'dl': -45, 'ul': 45, 'dr': 45}.get(sd, 0)
         parts = SPLIT.get(nm, nm).split('|')
@@ -328,7 +329,12 @@ def build(stations):
             base = 11
         tr = f'translate({x:.1f} {y:.1f})' + (f' rotate({rot})' if rot else '')
         tsp = ''.join(f'<tspan x="0" y="{base + i * lh:.1f}">{html.escape(t)}</tspan>' for i, t in enumerate(parts))
-        col = COL[sorted(s['L'], key=RANK.index)[0]]
+        # as on the official map: a one-line station in its line's colour, an interchange in grey
+        if len(s['L']) == 1:
+            h = COL[s['L'][0]].lstrip('#')
+            col = f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},0.7)"
+        else:
+            col = 'rgba(90,100,106,.65)'
         lab_svg.append(f'<g class="st sm" data-k="{k}" transform="{tr}">'
                        f'<rect class="chip ph" stroke="{col}"/><text class="qmark ph" fill="{col}">?</text>'
                        f'<g class="gl"><text class="lbl" text-anchor="{anchor}">{tsp}</text></g></g>')
