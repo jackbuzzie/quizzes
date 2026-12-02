@@ -82,8 +82,8 @@ C = [
     (['T9', 'T1', 'T2', 'T3'], ['Redfern', (-1.7, 2.5), 'Macdonaldtown', 'Newtown', 'Stanmore', 'Petersham', 'Lewisham', 'Summer Hill', 'Ashfield', 'Croydon', 'Burwood', 'Strathfield'], 'dl', {'shift': -1}),
     (['T1', 'T2', 'T3'], ['Strathfield', 'Homebush', 'Flemington', 'Lidcombe'], 'dl', {'shift': -0.5}),
     (['T1', 'T2'], ['Lidcombe', (-14.55, 2.5), 'Auburn', 'Clyde', 'Granville'], 'dl', {'shift': -1}),
-    (['T1', 'T2'], ['Granville', 'Harris Park'], 'l', {}),
-    (['T1', 'T2', 'T5'], ['Harris Park', 'Parramatta'], 'l', {'order': ['T2', 'T5', 'T1']}),
+    (['T1', 'T2'], ['Granville', ('@', 'Harris Park', (-17.184, -0.266))], 'l', {'order': ['T2', 'T1']}),   # eases half a lane over so T2/T1 meet their lanes beside T5
+    (['T1', 'T2', 'T5'], ['Harris Park', 'Parramatta'], 'l', {'order': ['T5', 'T2', 'T1']}),
     (['T1', 'T5', 'M3'], ['Parramatta', 'Westmead'], 'l', {'order': ['T5', 'T1', 'M3']}),
     (['T1', 'T5'], ['Westmead', 'Wentworthville', 'Pendle Hill', 'Toongabbie', 'Seven Hills', 'Blacktown'], 'l', {'order': ['T5', 'T1']}),
     (['T1', 'T5'], ['Blacktown', 'Marayong', 'Quakers Hill', (-23.95, -6.9), 'Schofields', 'Riverstone', 'Vineyard', 'Mulgrave', 'Windsor', 'Clarendon', 'East Richmond', 'Richmond'], 'r', {'order': ['T5', 'T1']}),
