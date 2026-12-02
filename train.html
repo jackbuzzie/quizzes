@@ -88,6 +88,10 @@ input:disabled{opacity:.45;}
 .btn-ghost:hover:not(:disabled){border-color:var(--muted);}
 .legend{font-size:.73em;line-height:1.5;color:var(--muted);padding-top:11px;border-top:1px solid var(--border);}
 .legend b{color:var(--text);}
+.lineToast{position:absolute;top:14px;left:50%;z-index:20;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.1);font-size:.8em;font-weight:600;pointer-events:none;opacity:0;transform:translate(-50%,-8px);transition:opacity .25s,transform .25s;}
+.lineToast.show{opacity:1;transform:translate(-50%,0);}
+.lineToast .line-chip{margin:0;}
+.lineToast .lt-time{color:var(--muted);font-family:'DM Mono',monospace;font-weight:500;}
 .viewport{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;}
 .viewport.dragging{cursor:grabbing;}
 .canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;}
@@ -372,6 +376,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
       <button class="btn btn-ghost" id="resetBtn">Reset</button></div>
   </aside>
   <div class="stage">
+    <div class="lineToast" id="lineToast" role="status" aria-live="polite"></div>
     <div class="viewport" id="viewport"><div class="canvas" id="canvas"></div></div>
     <div class="boxes" id="boxes"></div>
     <div class="mapcredit" id="mapcredit"><span class="long">Map: <a href="https://transportnsw.info/sydney-trains-network-map" target="_blank" rel="noopener">Sydney Rail Network Map</a> &copy; Transport for NSW, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>, adapted for this game. Not affiliated with or endorsed by Transport for NSW.</span><span class="short">Map &copy; <a href="https://transportnsw.info/sydney-trains-network-map" target="_blank" rel="noopener">Transport for NSW</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), adapted. Not affiliated with TfNSW.</span></div>
@@ -409,7 +414,7 @@ const ALIASES={"mac uni":"Macquarie University","macquarie uni":"Macquarie Unive
  "nth strathfield":"North Strathfield","mt druitt":"Mount Druitt","kings x":"Kings Cross",
  "macdonald town":"Macdonaldtown","intl airport":"International Airport",
  "dom airport":"Domestic Airport","st mary":"St Marys","circ quay":"Circular Quay",
- "aerotropolis":"Bradfield","wsi airport":"Airport Terminal","hunter st":"Hunter Street","penno":"Penrith","normo":"Normanhurst","parra":"Parramatta","cabra":"Cabramatta","livo":"Liverpool","chatty":"Chatswood","stratty":"Strathfield","sutho":"Sutherland","jungo":"Bondi Junction","the jungo":"Bondi Junction","arno":"Arncliffe","ashy":"Ashfield","sevo":"Seven Hills","sevvo":"Seven Hills","schoies":"Schofields","shill":"Summer Hill"};
+ "aerotropolis":"Bradfield","wsi airport":"Airport Terminal","hunter st":"Hunter Street","penno":"Pennant Hills","normo":"Normanhurst","parra":"Parramatta","cabra":"Cabramatta","livo":"Liverpool","chatty":"Chatswood","stratty":"Strathfield","sutho":"Sutherland","jungo":"Bondi Junction","the jungo":"Bondi Junction","arno":"Arncliffe","ashy":"Ashfield","sevo":"Seven Hills","sevvo":"Seven Hills","schoies":"Schofields","shill":"Summer Hill"};
 const norm=s=>s.toLowerCase().trim().replace(/[\u2019']/g,"").replace(/[-\u2013]/g," ").replace(/\s+/g," ");
 const canvas=document.getElementById('canvas'),viewport=document.getElementById('viewport');
 let found=new Set(),active=false,seconds=0,hints=0;
@@ -513,18 +518,28 @@ function updateProgress(){
   });
 }
 function checkLines(){
-  let allDone=true;
+  let allDone=true;const newly=[];
   ORDER.forEach(id=>{
     if(!lineDone[id]){
       if(lineStations[id].every(s=>found.has(norm(s.n)))){
         lineSeconds[id]=Math.floor((Date.now()-lineStart[id])/1000);document.getElementById('time'+id).textContent=fmt(lineSeconds[id]);
         lineDone[id]=true;document.getElementById('row'+id).classList.add('done');if(typeof lbFlush==='function'&&active)lbFlush().catch(()=>{});
         const h=document.getElementById('lbhead'+id);if(h)h.classList.add('done');
+        newly.push(id);
       }else allDone=false;
     }
   });
-  if(allDone)win();
+  if(allDone){win();return;}
+  newly.forEach(lineToast);
 }
+// Small, non-blocking note when a line is finished; queued if two finish at once.
+const toastQ=[];let toastBusy=false;
+function lineToast(id){toastQ.push(id);if(!toastBusy)nextToast();}
+function nextToast(){const id=toastQ.shift();const t=document.getElementById('lineToast');
+  if(id===undefined||!t){toastBusy=false;return;}toastBusy=true;
+  t.innerHTML=`<span class="line-chip" style="background:${LINES[id].color}">${id}</span>complete<span class="lt-time">${fmt(lineSeconds[id])}</span>`;
+  t.classList.add('show');
+  setTimeout(()=>{t.classList.remove('show');setTimeout(nextToast,300);},2600);}
 function fb(c,m){const e=document.getElementById('feedback');e.className='feedback show '+c;e.textContent=m;}
 function startClock(){if(!clockStart)clockStart=Date.now();}
 // Forgiving matching: Mt/Mount, St/Saint/Street, Nth/North are interchangeable, "station" is ignored,
