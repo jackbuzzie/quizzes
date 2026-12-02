@@ -417,9 +417,6 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
         <div class="lb-name-in lb-name-top"><input type="text" id="lbPlayer" maxlength="20" placeholder="Your name for the leaderboard" autocomplete="off"></div>
         <div class="lb" id="lbStart"></div>
         <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
-        <div class="pills" id="startPills"></div>
-        <div class="lb" id="lbStart"></div>
-        <button class="btn btn-hint" id="startBtn" style="padding:13px;font-size:.9em;width:100%">Start</button></div></div>
   </div>
 </div>
 <div class="modal how-modal" id="howModal"><div class="modal-c">
@@ -731,6 +728,8 @@ function showResults(){
   document.getElementById('endBar').classList.remove('show');
 }
 document.getElementById('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')hideResults();});
+// Esc on the finish screen does the same as Explore the map
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modal').classList.contains('active'))hideResults();});
 build();buildUI();buildBoxes();updateProgress();
 requestAnimationFrame(fit);
 document.getElementById('startBtn').onclick=start;

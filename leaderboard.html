@@ -166,7 +166,7 @@ async function show(k){
   document.getElementById('title').textContent = k === 'overall' ? '' : b.name;   // 'Overall' chip says it all
   const single = G().boards.length === 1;
   document.getElementById('note').textContent = HF() ? 'Most named, then fewest hints, then fastest.' : 'Most named, then fastest.';
-  document.querySelector('.card-head').style.display = single ? 'none' : '';   // one board: no heading row needed
+  document.querySelector('.card-head').style.display = single || k === 'overall' ? 'none' : '';   // only line/album boards need a heading (their full name)
   document.getElementById('unit').textContent = G().unit[0].toUpperCase() + G().unit.slice(1);
   const box = document.getElementById('board');
   box.innerHTML = '<div class="empty">Loading…</div>';
