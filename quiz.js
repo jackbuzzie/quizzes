@@ -73,7 +73,9 @@ function lbView(elId, limit, k){
   if (!lbOn() || !box) return;
   k = k || lbSel[elId] || 'overall'; lbSel[elId] = k;
   const tabs = LB_BOARDS.length > 1 ? '<div class="lb-tabs">' + LB_BOARDS.map(b =>
-    `<button class="lb-tab${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" style="${b.key === k ? 'background:' + b.color : ''}">${lbEsc(b.label)}</button>`).join('') + '</div>' : '';
+    (window.LB_ICONS && LB_ICONS[b.key]
+      ? `<button class="lb-tab lb-ic${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" aria-label="${lbEsc(b.name)}" style="--c:${b.color}">${LB_ICONS[b.key]}</button>`
+      : `<button class="lb-tab${b.key === k ? ' on' : ''}" data-b="${b.key}" title="${lbEsc(b.name)}" style="${b.key === k ? 'background:' + b.color : ''}">${lbEsc(b.label)}</button>`)).join('') + '</div>' : '';
   box.innerHTML = `<div class="lb-title">Leaderboard</div>${tabs}<div class="lb-body"><div class="lb-empty">Loading…</div></div>` +
     `<a class="lb-all" href="leaderboard?game=${LB_GAME}${k === 'overall' ? '' : '&board=' + k}">See the full leaderboard</a>`;
   box.querySelectorAll('.lb-tab').forEach(t => t.onclick = () => lbView(elId, limit, t.dataset.b));
