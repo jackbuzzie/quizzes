@@ -16,9 +16,9 @@ const FEEDBACK_COOLDOWN = 120;      // seconds between messages from the same br
 // Every board and how many answers it has. Saves for unknown boards, or with more answers, are refused.
 const TOTALS = {
   overall: 195, T1: 55, T2: 37, T3: 30, T4: 33, T5: 30, T6: 6, T7: 2, T8: 34, T9: 31, M1: 31, M2: 6, M3: 9,
-  'taylor/overall': 243, 'taylor/debut': 14, 'taylor/fearless': 25, 'taylor/speakNow': 23, 'taylor/red': 28,
+  'taylor/overall': 247, 'taylor/debut': 14, 'taylor/fearless': 25, 'taylor/speakNow': 23, 'taylor/red': 28,
   'taylor/i1989': 21, 'taylor/reputation': 15, 'taylor/lover': 18, 'taylor/folklore': 17, 'taylor/evermore': 17,
-  'taylor/midnights': 22, 'taylor/ttpd': 31, 'taylor/showgirl': 12,
+  'taylor/midnights': 22, 'taylor/ttpd': 31, 'taylor/showgirl': 16,
   'mountains/overall': 18, 'beaches/overall': 20,
 };
 
