@@ -884,11 +884,11 @@ function lbAfterGame(complete){
   if (!entries.length) note = 'Name a station to get on the leaderboard.';
   else if (!lbPlayerName) note = lbBadName ? 'That name isn\'t allowed on the leaderboard. Try another:' : 'Want this run on the leaderboard? Add your name:';
   box.innerHTML = `<div class="lb-msg" id="lbMsg">${note || ''}</div>` +
-    (entries.length && !lbPlayerName ? `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-hint" id="lbLateSave">Save</button></div>` : '') + '<div id="lbBoard"></div>';
+    (entries.length && !lbPlayerName ? `<div class="lb-form" id="lbForm"><input type="text" id="lbLateWho" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-hint" id="lbLateSave">Save</button></div>` : '') + '<div id="lbBoard"></div>';
   if (entries.length && lbPlayerName) lbSave(entries);
   else lbView('lbBoard', 3, entries.length ? entries[0].board : 'overall');
   // Played without a name? Let them save the run now.
-  const late = document.getElementById('lbLateName');
+  const late = document.getElementById('lbLateWho');
   if (late) {
     const go = () => {
       const n = late.value.trim().slice(0, 20);

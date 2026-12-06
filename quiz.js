@@ -92,8 +92,8 @@ async function lbAfterGame(){
   if (!lbName) {
     // Played without a name? Let them save the run now.
     msg.textContent = lbBadName ? 'That name isn\'t allowed on the leaderboard. Try another:' : 'Want this run on the leaderboard? Add your name:';
-    msg.insertAdjacentHTML('afterend', `<div class="lb-form" id="lbForm"><input type="text" id="lbLateName" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-primary" id="lbLateSave">Save</button></div>`);
-    const late = document.getElementById('lbLateName');
+    msg.insertAdjacentHTML('afterend', `<div class="lb-form" id="lbForm"><input type="text" id="lbLateWho" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn btn-primary" id="lbLateSave">Save</button></div>`);
+    const late = document.getElementById('lbLateWho');
     const go = () => {
       const n = late.value.trim().slice(0, 20);
       if (!n) { late.focus(); return; }

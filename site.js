@@ -12,6 +12,7 @@
 // 7. "Other games by jackbuzzie" link on each game's start and end cards (and below make10),
 //    back to the hub. Not on the hub, leaderboard or 404.
 // 8. Start screens lock the page behind them from scrolling.
+// 9. Text boxes never get iOS's AutoFill Contact bar.
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
 
@@ -33,6 +34,25 @@
   st.textContent = 'html:has(' + open + '),body:has(' + open + '){overflow:hidden;overscroll-behavior:none;}' +
     '#startOverlay,#start{overflow-y:auto;overscroll-behavior:contain;}';
   document.head.appendChild(st);
+})();
+
+// ── 9. No "AutoFill Contact" bar on phones ──
+// iOS offers contact autofill when a box's placeholder or label mentions a name, email, phone or address,
+// and ignores autocomplete="off" for it. An invisible word joiner inside those words stops the match;
+// boxes added later (end-of-game name box, feedback box) are caught too.
+(function () {
+  const WJ = '⁠', RX = /(na)(me)|(e)(mail)|(pho)(ne)|(addr)(ess)/gi;
+  function fix(el) {
+    if (el.dataset.noaf) return; el.dataset.noaf = 1;
+    el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', '');
+    if (el.placeholder) el.placeholder = el.placeholder.replace(RX, (m, ...g) => g.slice(0, 8).filter(Boolean).join(WJ));
+  }
+  const all = root => root.querySelectorAll && root.querySelectorAll('input[type=text],input:not([type]),textarea').forEach(fix);
+  function init() {
+    all(document);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches('input[type=text],input:not([type]),textarea')) fix(n); all(n); } }))).observe(document.body, {childList: true, subtree: true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
 // ── 2. Tap twice to confirm ──
@@ -142,7 +162,7 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'fbkTitle');
     box.innerHTML = `<div class="fbk-c">
   <h2 id="fbkTitle">Send feedback</h2><div class="fbk-sub">${SUB}</div>
-  <input id="fbkName" maxlength="20" placeholder="Your name (optional)" autocomplete="off">
+  <input id="fbkWho" maxlength="20" placeholder="Your name (optional)" autocomplete="off">
   <textarea id="fbkText" maxlength="500" placeholder="What's on your mind?"></textarea>
   <div class="fbk-meta"><span id="fbkCount">0/500</span></div>
   <div class="fbk-msg" id="fbkMsg"></div>
@@ -150,7 +170,7 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
     document.body.appendChild(box);
 
     const $ = id => document.getElementById(id);
-    const t = $('fbkText'), nm = $('fbkName'), msg = $('fbkMsg'), btn = $('fbkSend'), count = $('fbkCount');
+    const t = $('fbkText'), nm = $('fbkWho'), msg = $('fbkMsg'), btn = $('fbkSend'), count = $('fbkCount');
     const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
     function cid() {
       let c = ls('fbCid') || '';
