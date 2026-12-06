@@ -34,6 +34,7 @@ JetPunk-style browser quizzes, led by **The Train Game**: name every station on 
 ## Also in the collection
 
 - **Taylor Swift Discography Quiz:** name as many tracks as you can from her studio albums against the clock
+- **5SOS Quiz:** name every track from 5 Seconds of Summer's studio albums (standard editions)
 - **Blue Mountains Suburbs Quiz:** name every suburb along the Great Western Highway, east to west
 - **Northern Beaches Quiz:** name every major ocean beach on the peninsula, north to south
 - **[make10](https://make10game.com/):** use all four digits to make 10 | a new game every day. Now at its own address and in [its own repo](https://github.com/jackbuzzie/make10).
@@ -45,7 +46,7 @@ Plain HTML, CSS and JavaScript, with no frameworks or build step. `index.html` i
 | File | Used by |
 |---|---|
 | `site.js` | Every page: feedback box, tap-twice confirm, no-name warning |
-| `quiz.js` | Blue Mountains, Northern Beaches, Taylor Swift: leaderboard and phone layout |
+| `quiz.js` | Blue Mountains, Northern Beaches, Taylor Swift, 5SOS: leaderboard and phone layout |
 | `route-quiz.js`, `route-quiz.css` | Blue Mountains and Northern Beaches: the game and its map |
 | `icons/` | Tab and home-screen icons |
 

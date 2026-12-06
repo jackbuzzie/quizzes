@@ -19,6 +19,7 @@ const TOTALS = {
   'taylor/overall': 247, 'taylor/debut': 14, 'taylor/fearless': 25, 'taylor/speakNow': 23, 'taylor/red': 28,
   'taylor/i1989': 21, 'taylor/reputation': 15, 'taylor/lover': 18, 'taylor/folklore': 17, 'taylor/evermore': 17,
   'taylor/midnights': 22, 'taylor/ttpd': 31, 'taylor/showgirl': 16,
+  '5sos/overall': 77, '5sos/debut': 12, '5sos/sgfg': 14, '5sos/youngblood': 13, '5sos/calm': 12, '5sos/fivesos5': 14, '5sos/star': 12,
   'mountains/overall': 18, 'beaches/overall': 20,
 };
 
