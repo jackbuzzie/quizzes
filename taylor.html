@@ -694,6 +694,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
     </div>
 </div>
 
+<script src="match.js"></script>
 <script>
     // ── Album + track data ───────────────────────────────────────────────
     const albums = [
@@ -779,6 +780,9 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
         });
     });
     const TOTAL = trackList.length;
+    // forgiving matcher: match.js (shared with every quiz); a title on two albums is one answer
+    const seenNorm = new Set();
+    const matchTrack = makeMatcher(trackList.filter(t => !seenNorm.has(t.norm) && seenNorm.add(t.norm)).map(t => ({item: t, names: [t.title]})));
 
     // ── Game state ───────────────────────────────────────────────────────
     let guessed = new Set();          // normalized titles found
@@ -938,10 +942,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
         if (!raw) return;
         lbOnGuess();
         const feedback = document.getElementById('feedback');
-        const g = normalize(raw);
-        const gNoSpace = stripSpaces(g);
-
-        const match = trackList.find(t => t.norm === g || t.noSpace === gNoSpace);
+        const match = matchTrack(raw);
 
         if (match && guessed.has(match.norm)) {
             feedback.className = 'feedback show incorrect';

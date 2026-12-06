@@ -2,23 +2,16 @@
 // Each page defines CONFIG (the places, in order) and MAPV (the map drawing) first.
 const groups = CONFIG.groups;
 
-// ── Forgiving matcher ──
-const normalize = s => {
-  let n = s.toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
-  n = n.replace(/^mt /,'mount ').replace(/ mt /g,' mount ');
-  (CONFIG.dropWords||[]).forEach(w => { n = n.replace(new RegExp('(^| )'+w+'( |$)','g'),' ').trim(); });
-  return n.replace(/\s+/g,' ').trim();
-};
-const squash = s => s.replace(/ /g,'');
+// Forgiving matcher: match.js (shared with every quiz), ignoring CONFIG.dropWords
 
 const items = [];
 let seq = 0;
 groups.forEach(g => g.items.forEach(it => {
   const obj = typeof it === 'string' ? {name: it} : it;
-  const keys = [obj.name, ...(obj.aliases||[])].map(normalize).map(squash);
-  items.push({ id: ++seq, group: g.key, name: obj.name, off: !!obj.off, keys });
+  items.push({ id: ++seq, group: g.key, name: obj.name, off: !!obj.off, names: [obj.name, ...(obj.aliases||[])] });
 }));
 const TOTAL = items.length;
+const matchItem = makeMatcher(items.map(i => ({item: i, names: i.names})), {drop: CONFIG.dropWords || []});
 const byId = Object.fromEntries(items.map(i => [i.id, i]));
 
 let guessed = new Set(), gameActive = false, gameStarted = false, globalSeconds = 0, totalHints = 0;
@@ -87,8 +80,7 @@ function submitGuess(){
   const input = document.getElementById('guessInput'), fb = document.getElementById('feedback');
   const raw = input.value.trim(); if (!raw) return;
   lbOnGuess();
-  const g = squash(normalize(raw));
-  const match = items.find(i => i.keys.includes(g));
+  const match = matchItem(raw);
   if (match && guessed.has(match.id)) {
     fb.className = 'feedback show incorrect'; fb.textContent = `Already found ${match.name}`;
   } else if (match) {

@@ -11,6 +11,7 @@
 //    Events are named 'page: thing', e.g. 'make10: Share'. Pages call gcEvent('Finished').
 // 7. "Other games by jackbuzzie" link on each game's start and end cards (and below make10),
 //    back to the hub. Not on the hub, leaderboard or 404.
+// 8. Start screens lock the page behind them from scrolling.
 // 3. No-name check: on a start screen with a name box (#lbPlayer), the first press
 //    of Start with no name warns that the score won't be saved.
 
@@ -23,6 +24,15 @@
   s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
   s.setAttribute('data-cf-beacon', JSON.stringify({token: tok}));
   document.head.appendChild(s);
+})();
+
+// ── 8. Start screens: the page behind doesn't scroll while one is showing (phones especially) ──
+(function () {
+  const open = ':is(#startOverlay,#start):not([style*="none"])';
+  const st = document.createElement('style');
+  st.textContent = 'html:has(' + open + '),body:has(' + open + '){overflow:hidden;overscroll-behavior:none;}' +
+    '#startOverlay,#start{overflow-y:auto;overscroll-behavior:contain;}';
+  document.head.appendChild(st);
 })();
 
 // ── 2. Tap twice to confirm ──
