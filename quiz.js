@@ -166,7 +166,7 @@ async function lbAfterGame(){
 })();
 
 // Header height, for the phone layout
-(function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);})();
+(function(){const h=document.querySelector('header');if(!h)return;const set=()=>document.documentElement.style.setProperty('--hdrH',h.offsetHeight+'px');set();addEventListener('resize',set);if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
 // Enter button: moves Submit next to the guess box; keeps the phone keyboard open when tapped.
 (function(){const b=document.getElementById('submitBtn'),i=document.querySelector('.left-panel input[type=text]');if(!b||!i)return;
 const w=document.createElement('div');w.className='guess-wrap';i.before(w);w.append(i,b);b.textContent='Enter';b.classList.add('go-btn');

@@ -344,7 +344,9 @@ header.hs-hdr{background:color-mix(in srgb,var(--hs-bg) 92%,transparent)!importa
 .hs-help .modal-content{max-width:420px;text-align:left;}
 .hs-help .modal-content p{color:var(--hs-muted);line-height:1.6;margin:8px 0 18px;}
 .hs-help .btn{width:100%;}
-@media(max-width:880px){header.hs-hdr{grid-template-columns:76px minmax(0,1fr) 76px;padding:12px 10px 8px!important;}.hs-hdr h1{font-size:1rem!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}}
+@media(max-width:880px){header.hs-hdr{grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;padding:12px 10px 8px!important;}.hs-hdr h1{font-size:1rem!important;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}}
+/* phones: four icons on the right, so they sit closer and the title gets the room left over */
+@media(max-width:480px){.hs-hdr .hdr-side{gap:0;}.hs-hdr .icon-btn{width:32px;height:32px;}.hs-hdr .icon-btn svg{width:20px;height:20px;}}
 
 
 /* stop the page behind a pop-up from scrolling */
