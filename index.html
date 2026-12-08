@@ -109,6 +109,13 @@
             .art .sea { fill: #2b8fa3; opacity: .25; } .art .sand { fill: #c9a54a; opacity: .22; }
             .fbk-open:hover { background: rgba(255,255,255,.07); }
         }
+        /* add to home screen (phones only, not once installed); same closing rules as make10's */
+        .a2hs{max-width:520px;margin:18px auto 0;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.04);text-align:center;font-size:.85rem;}
+        .a2hs button{border:none;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 2px;}
+        .a2hs-btn{font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.2);}
+        .a2hs-x{margin-left:6px;opacity:.6;}
+        .a2hs-how{margin-top:4px;line-height:1.5;}
+        .a2hs[hidden],.a2hs-how[hidden]{display:none;}
     </style>
 </head>
 <body>
@@ -152,9 +159,45 @@
                 <p>Name every track from all their studio albums.</p>
             </a>
         </main>
+        <div class="a2hs" id="a2hs" hidden><button type="button" class="a2hs-btn">Add the quizzes to your home screen</button><button type="button" class="a2hs-x" aria-label="Not now">×</button><div class="a2hs-how" hidden></div></div>
         <footer class="site-foot"><a href="https://github.com/jackbuzzie" target="_blank" rel="noopener">GitHub</a> | <a href="https://www.linkedin.com/in/jack-buzacott/" target="_blank" rel="noopener">LinkedIn</a></footer>
     </div>
 
+<script>
+// add to home screen: first × hides it for the day, after that for a week
+(function () {
+  const el = document.getElementById('a2hs'), how = el.querySelector('.a2hs-how');
+  const get = (k, d) => { try { const v = localStorage.getItem('hubA2hs' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem('hubA2hs' + k, JSON.stringify(v)); } catch (e) {} };
+  const today = new Date().toLocaleDateString('en-CA', {timeZone: 'Australia/Sydney'});
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
+  let evt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; });
+  addEventListener('appinstalled', () => { el.hidden = true; });
+  el.hidden = installed || !phone || Date.now() < get('HideUntil', 0) || get('HideDay', '') === today;
+  function iosSteps() {
+    const ua = navigator.userAgent, other = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+    const m = other ? ua.match(/OS (\d+)_/) : ua.match(/Version\/(\d+)/), more = m && +m[1] >= 26 ? ' › View More' : '';
+    if (/CriOS/.test(ua)) return "Tap Chrome's Share button (in the address bar)" + more + ' › scroll down › Add to Home Screen';
+    if (other) return "In your browser's menu: Share" + more + ' › Add to Home Screen';
+    return more ? "Tap the menu button next to Safari's address bar › Share › View More › Add to Home Screen" : "Tap Safari's Share button › Add to Home Screen";
+  }
+  el.querySelector('.a2hs-btn').addEventListener('click', async () => {
+    if (window.gcEvent) gcEvent('Home screen (hub)');
+    if (evt) { evt.prompt(); const r = await evt.userChoice; if (r.outcome === 'accepted') el.hidden = true; evt = null; return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const inApp = /FBAN|FBAV|Instagram|Snapchat|LinkedInApp|musical_ly|Bytedance|Line\//.test(navigator.userAgent);
+    how.textContent = inApp ? 'Open this page in ' + (ios ? 'Safari' : 'your browser') + ' first, then Add to Home Screen' : ios ? iosSteps() : 'Open your browser menu, then Add to Home screen';
+    how.hidden = false;
+  });
+  el.querySelector('.a2hs-x').addEventListener('click', () => {
+    const n = get('Hides', 0) + 1; set('Hides', n);
+    if (n === 1) set('HideDay', today); else set('HideUntil', Date.now() + 7 * 864e5);
+    el.hidden = true;
+  });
+})();
+</script>
 <script src="site.js" defer></script>
 </body>
 </html>
