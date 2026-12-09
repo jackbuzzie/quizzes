@@ -48,6 +48,8 @@ Plain HTML, CSS and JavaScript, with no frameworks or build step. `index.html` i
 | `site.js` | Every page: feedback box, tap-twice confirm, no-name warning |
 | `quiz.js` | Blue Mountains, Northern Beaches, Taylor Swift, 5SOS: leaderboard and phone layout |
 | `route-quiz.js`, `route-quiz.css` | Blue Mountains and Northern Beaches: the game and its map |
+| `music-quiz.js`, `music-quiz.css` | Taylor Swift and 5SOS: the game and its look |
+| `official-map.js`, `simple-map.js` | The Train Game: the two map drawings |
 | `icons/` | Tab and home-screen icons |
 
 Each quiz page holds its own data (places, tracks, map drawing) and loads the shared files.
