@@ -1,14 +1,14 @@
 # Quizzes
 
-JetPunk-style browser quizzes, led by **The Train Game**: name every station on the Sydney rail network.
+JetPunk-style browser quizzes, led by the **Sydney Trains Quiz**: name every station on the Sydney rail network.
 
 **▶ Play:** https://jackbuzzie.com/quizzes/
 
 ![Quiz home page](home.png)
 
-## The Train Game
+## Sydney Trains Quiz
 
-![The Train Game](screenshot.png)
+![Sydney Trains Quiz](screenshot.png)
 
 - **195 stations** across all nine Sydney Trains lines and three metro lines (M1, plus M2 and M3 under construction), on the network map
 - One guess reveals a station on every line it serves, and the map glides to it
@@ -49,13 +49,13 @@ Plain HTML, CSS and JavaScript, with no frameworks or build step. `index.html` i
 | `quiz.js` | Blue Mountains, Northern Beaches, Taylor Swift, 5SOS: leaderboard and phone layout |
 | `route-quiz.js`, `route-quiz.css` | Blue Mountains and Northern Beaches: the game and its map |
 | `music-quiz.js`, `music-quiz.css` | Taylor Swift and 5SOS: the game and its look |
-| `official-map.js`, `simple-map.js` | The Train Game: the two map drawings |
+| `official-map.js`, `simple-map.js` | Sydney Trains Quiz: the two map drawings |
 | `icons/` | Tab and home-screen icons |
 
 Each quiz page holds its own data (places, tracks, map drawing) and loads the shared files.
 
-It's a personal side project. The Train Game went through several versions (1.0 → 4.0), growing from a plain list into a full interactive network map.
+It's a personal side project. The Sydney Trains Quiz went through several versions (1.0 → 4.0), growing from a plain list into a full interactive network map.
 
 ## Credits
 
-The Train Game map is adapted from the [Sydney Rail Network Map](https://transportnsw.info/sydney-trains-network-map) © Transport for NSW, used under [CC BY](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by Transport for NSW.
+The Sydney Trains Quiz map is adapted from the [Sydney Rail Network Map](https://transportnsw.info/sydney-trains-network-map) © Transport for NSW, used under [CC BY](https://creativecommons.org/licenses/by/4.0/). This project is not affiliated with or endorsed by Transport for NSW.

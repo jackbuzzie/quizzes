@@ -1,4 +1,4 @@
-// Forgiving answer matcher, shared by every quiz (Train Game, Blue Mountains, Northern Beaches, Taylor Swift).
+// Forgiving answer matcher, shared by every quiz (Sydney Trains, Blue Mountains, Northern Beaches, Taylor Swift).
 // Load before the page's game script:  <script src="match.js"></script>
 //
 // - Case, accents, punctuation and spaces don't matter; & = and, $ = s

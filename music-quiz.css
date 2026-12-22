@@ -569,7 +569,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 .album-badge.sym{background:none!important;padding:0!important;min-width:0;width:38px;height:38px;}
 .album-badge.sym svg{width:32px;height:32px;display:block;}
 @media (prefers-color-scheme:dark){.album-badge.sym svg.rep g{stroke:#a3a3ab;}.album-badge.sym svg.rep [fill="#4a4a52"]{fill:#a3a3ab;}}
-/* Era tiles double as leaderboard tabs, like The Train Game's line tiles: symbol + acronym, dimmed until picked.
+/* Era tiles double as leaderboard tabs, like the Sydney Trains Quiz's line tiles: symbol + acronym, dimmed until picked.
    Overall spans --lb-span columns so the cells make even rows of --lb-cols (set per page). */
 .lb-tabs:has(.lb-ic){display:grid;grid-template-columns:repeat(var(--lb-cols,5),minmax(0,1fr));gap:6px;}
 .lb-tabs:has(.lb-ic) .lb-tab{height:32px;border-radius:8px!important;padding:0 4px!important;font-size:.7em;display:inline-flex;align-items:center;justify-content:center;gap:5px;opacity:.42;transition:opacity .15s;}

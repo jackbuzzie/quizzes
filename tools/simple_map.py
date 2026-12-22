@@ -1,4 +1,4 @@
-"""Builds the 'Simple' train map (simple-map.js) for the Train Game.
+"""Builds the 'Simple' train map (simple-map.js) for the Sydney Trains Quiz.
 
 A clean schematic in the style of phone transit maps: thick parallel lines, white
 pills at stations, labels flat or at 45 degrees. Positions are on a grid where
