@@ -120,7 +120,9 @@ function toast(message) {
   const URL = 'https://api.jackbuzzie.com/feedback';
   const GAP = 120000;
   const accent = (document.currentScript && document.currentScript.dataset.accent) || '#1a1a1a';
-  const PAGE = (location.hostname.includes('make10') ? 'make10game/' : '') + (location.pathname.split('/').pop() || 'index.html');
+  const FILE = location.pathname.split('/').pop();
+  const PAGE = location.hostname.includes('make10') ? 'make10game/' + (FILE || 'index.html')
+    : FILE || {'/': 'home', '/books/': 'books'}[location.pathname] || 'index.html';
 
   const css = `
 .fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overscroll-behavior:contain;}
@@ -213,7 +215,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches)
   const live = host === 'jackbuzzie.com' || host === 'make10game.com';
   // which game this page is, for event names
   const page = host === 'make10game.com' ? 'make10'
-    : (location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '') || 'hub').replace(/^quizzes$/, 'hub');
+    : (location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '') || 'home').replace(/^quizzes$/, 'hub');
   window.gcEvent = function (name) {
     if (!live) return;
     const send = () => window.goatcounter.count({path: page + ': ' + name, title: page + ': ' + name, event: true});
