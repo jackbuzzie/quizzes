@@ -97,6 +97,7 @@ input:disabled{opacity:.45;}
 .canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;}
 .canvas.glide{transition:transform .7s cubic-bezier(.25,.8,.25,1);}
 .canvas svg{display:block;}
+.how-note{font-size:.75em;color:var(--muted);margin:0 0 16px;text-align:center;}
 .mapcredit{position:fixed;left:0;right:0;bottom:0;z-index:7;height:20px;line-height:20px;padding:0 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:rgba(58,66,72,.62);background:rgba(236,236,230,.92);border-top:1px solid rgba(58,66,72,.08);}
 .mapcredit a{color:inherit;}
 .mapcredit .short{display:none;}
@@ -423,6 +424,7 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 <div class="modal how-modal" id="howModal"><div class="modal-c">
   <h2>How to play</h2>
   <p class="final-msg">Name every Sydney train and metro station. The clock starts on your first guess.</p>
+  <p class="how-note">Not affiliated with Sydney Trains or Transport for NSW.</p>
   <button class="btn btn-hint" id="howOk" style="padding:12px;width:100%">Got it</button></div></div>
 <div class="modal" id="modal"><div class="modal-c">
   <h2 id="mTitle">Complete!</h2><div class="modal-sub" id="mSub"></div>
