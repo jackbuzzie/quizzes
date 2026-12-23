@@ -12,14 +12,14 @@
 <meta property="og:url" content="https://jackbuzzie.com/quizzes/">
 <link rel="canonical" href="https://jackbuzzie.com/quizzes/">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "jackbuzzie's quizzes", "url": "https://jackbuzzie.com/quizzes/"}, {"@context": "https://schema.org", "@type": "CollectionPage", "name": "jackbuzzie's quizzes", "url": "https://jackbuzzie.com/quizzes/", "description": "Sydney Trains Quiz | Blue Mountains Quiz | Northern Beaches Quiz | Taylor Swift Quiz", "inLanguage": "en-AU", "author": {"@type": "Person", "name": "jackbuzzie", "url": "https://jackbuzzie.com/"}}]</script>
-<meta property="og:image" content="https://jackbuzzie.com/quizzes/previews/quizzes.png?v=8">
+<meta property="og:image" content="https://jackbuzzie.com/quizzes/previews/quizzes.png?v=9">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="jackbuzzie's quizzes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="jackbuzzie's quizzes">
 <meta name="twitter:description" content="Sydney Trains Quiz | Blue Mountains Quiz | Northern Beaches Quiz | Taylor Swift Quiz | 5SOS Quiz">
-<meta name="twitter:image" content="https://jackbuzzie.com/quizzes/previews/quizzes.png?v=8">
+<meta name="twitter:image" content="https://jackbuzzie.com/quizzes/previews/quizzes.png?v=9">
 <link rel="icon" href="icons/hub.svg" type="image/svg+xml">
 <link rel="icon" href="icons/hub-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/hub-192.png" sizes="192x192" type="image/png">
@@ -28,8 +28,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Quizzes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/fonts/barlow.css">
     <style>
         :root {
             --bg: #f8f9fa;
@@ -44,7 +43,7 @@
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: Barlow, sans-serif;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
@@ -57,11 +56,11 @@
         .fbk-open:hover { color: var(--text); background: rgba(0,0,0,.05); }
         .fbk-open svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         header .back { margin: 0 -10px 0 -10px; }
-        header h1 { margin-right: auto; font-size: 2.4rem; font-weight: 800; letter-spacing: -0.035em; }
+        header h1 { margin-right: auto; font-size: 2.4rem; font-weight: 800; letter-spacing: -.01em; }
 
         .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .card.wide { grid-column: 1 / -1; }
-        @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+        @media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 
         /* cards look like the link previews: motif, bold name, one muted line, all centred */
         .card {
@@ -73,7 +72,7 @@
         .card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.07); }
         .card:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
         .motif { height: 78px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-        .card h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; }
+        .card h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
 
         .tiles { display: flex; gap: 8px; }
         .tiles span {
@@ -101,6 +100,13 @@
             .motif { height: 64px; }
             .eras { gap: 4px; flex-wrap: nowrap; }
             .eras svg { width: 21px; height: 21px; }
+        }
+        @media (max-width: 360px) { /* very small phones */
+            header { gap: 8px; }
+            header h1 { font-size: 1.35rem; min-width: 0; }
+            .fbk-open { padding: 8px 7px; }
+            .eras { gap: 3px; }
+            .eras svg { width: 16px; height: 16px; }
         }
         @media (prefers-color-scheme: dark) {
             .eras svg.rep g, .era-dot svg.rep g { stroke: #a3a3ab; } .eras svg.rep circle, .era-dot svg.rep [fill="#4a4a52"] { fill: #a3a3ab; }

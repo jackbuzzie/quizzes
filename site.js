@@ -128,9 +128,9 @@ function toast(message) {
 .fbk{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(248,249,250,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overscroll-behavior:contain;}
 .fbk.on{display:flex;}
 html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
-.fbk-c{position:relative;overflow:hidden;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:left;font-family:'Plus Jakarta Sans',sans-serif;}
+.fbk-c{position:relative;overflow:hidden;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.12);text-align:left;font-family:Barlow,sans-serif;}
 .fbk-c::before{content:'';position:absolute;left:0;top:0;right:0;height:6px;background:${accent};}
-.fbk-c h2{font-size:1.3rem;font-weight:800;letter-spacing:-.03em;margin:0 0 4px;}
+.fbk-c h2{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;margin:0 0 4px;}
 .fbk-sub{font-size:.85rem;color:#6c757d;margin-bottom:14px;}
 .fbk-c input,.fbk-c textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:.92rem;padding:10px 12px;margin:0 0 8px;border:1px solid rgba(0,0,0,.12);border-radius:12px;background:transparent;color:inherit;}
 .fbk-c input:focus,.fbk-c textarea:focus{outline:none;border-color:rgba(0,0,0,.35);}
@@ -145,7 +145,7 @@ html:has(.fbk.on),body:has(.fbk.on){overflow:hidden;}
 .lb-note.warn{color:#d2544a;font-weight:600;}
 .armed{border-color:#d2544a!important;color:#d2544a!important;}
 .site-toast{position:fixed;left:50%;top:calc(var(--hdrH,60px) + 10px);transform:translate(-50%,-6px);z-index:300;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;
-  background:#1a1a1a;color:#fff;font:600 .85rem 'Plus Jakarta Sans',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;}
+  background:#1a1a1a;color:#fff;font:600 .85rem Barlow,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;}
 .site-toast.on{opacity:1;transform:translate(-50%,0);}
 @media (prefers-color-scheme:dark){
   .fbk{background:rgba(25,25,25,.8);}

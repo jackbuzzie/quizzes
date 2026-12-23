@@ -162,7 +162,7 @@ document.getElementById('resetBtn').addEventListener('click', e => { if (tapTwic
 (function(){
   const C = MAPV;
   const stage = document.getElementById('mvStage'), panel = document.querySelector('.right-panel');
-  const FONT = '600 13px "Public Sans", sans-serif', LH = 24, PAD = 9;
+  const FONT = '600 13px Barlow, sans-serif', LH = 24, PAD = 9;
   const meas = document.createElement('canvas').getContext('2d');
   const textW = t => { meas.font = FONT; return Math.ceil(meas.measureText(t).width); };
   // Wide enough for the full name and for the hint version (underscores, spaced .06em apart).
