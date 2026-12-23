@@ -1,6 +1,6 @@
 // jackbuzzie.com API (Cloudflare Worker + D1): quiz leaderboards and the feedback box.
 // Replaces the Google Sheets / Apps Script backend; requests and replies keep the same shape.
-//   GET  /lb?board=T1&limit=10                              -> {rows: [{name, seconds, hints, found, id, date}]}
+//   GET  /lb?board=T1&limit=10                              -> {rows: [{name, seconds, hints, found, date}]}
 //   POST /lb  {name, run, entries: [{board, seconds, hints, found}]} -> {ids, ranks} | {error}
 //   POST /feedback  {text, cid, page, name}                 -> {ok: true} | {error}
 // To remove a score or read feedback: Cloudflare dashboard -> Storage & databases -> D1 -> jackbuzzie.
@@ -10,7 +10,10 @@ const ORIGINS = [/^https:\/\/(www\.)?(jackbuzzie\.com|make10game\.com)$/, /^http
 const MIN_SECONDS_PER_ANSWER = 1;   // anything faster is treated as a fake score
 const MIN_FOUND = 2;                // scores with fewer answers aren't kept, so one-guess games don't clutter the boards
 const FEEDBACK_MAX_CHARS = 500;
-const FEEDBACK_PER_HOUR = 30;       // site-wide cap
+const FEEDBACK_PER_HOUR = 100;      // site-wide cap
+const FEEDBACK_PER_IP = 6;          // an hour, from one connection
+const GAMES_PER_IP = 100;           // new games saved a day, from one connection (a school or phone network can share one)
+const EDIT_FOR = 12 * 3600000;      // a game's rows can only be updated this long after its first save
 const FEEDBACK_COOLDOWN = 120;      // seconds between messages from the same browser
 
 // Every board and how many answers it has. Saves for unknown boards, or with more answers, are refused.
@@ -41,6 +44,22 @@ async function badName(db, name) {
   return ANYWHERE.concat(extra.words).some(w => squashed.includes(w)) || words.some(w => WHOLE.includes(w));
 }
 
+// counts something done from one connection in a period ('2026-12-24', or an hour), and says if it's over the limit.
+// Only a hash of the address is kept, and rows are deleted once their period is over
+async function overLimit(db, req, kind, ms, max) {
+  let ip = req.headers.get('CF-Connecting-IP') || '';
+  if (ip.includes(':')) { // IPv6: one home gets a whole /64, so count that rather than each address in it
+    const [a, b = ''] = ip.split('::'), h = a.split(':'), t = b ? b.split(':') : [];
+    ip = [...h, ...(ip.includes('::') ? Array(Math.max(0, 8 - h.length - t.length)).fill('0') : []), ...t].slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':');
+  }
+  const now = Date.now(), period = Math.floor(now / ms);
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${kind}:${period}:${ip}`));
+  const key = kind + ':' + [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const n = await db.prepare('INSERT INTO hits (key, n, expires) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET n = n + 1 RETURNING n').bind(key, (period + 1) * ms).first('n');
+  if (n === 1) await db.prepare('DELETE FROM hits WHERE expires < ?').bind(now).run();
+  return n > max;
+}
+
 function cors(req) {
   const o = req.headers.get('Origin') || '';
   return {'Access-Control-Allow-Origin': ORIGINS.some(r => r.test(o)) ? o : 'https://jackbuzzie.com',
@@ -58,10 +77,11 @@ const betterFor = b => HINTS_FIRST.has(b)
 
 // leaderboard reads, kept 15 seconds per board so a busy board doesn't hit the database every time
 const lbCache = new Map();
+// Never send a row's id: it holds the game's run code, which is what lets that game update its own rows
 async function top(db, board, limit) {
   const hit = lbCache.get(board);
   if (hit && Date.now() - hit.at < 15000) return hit.rows.slice(0, limit);
-  const {results} = await db.prepare(`SELECT name, seconds, hints, found, id, date FROM leaderboard WHERE board = ? ${orderFor(board)} LIMIT 50`).bind(board).all();
+  const {results} = await db.prepare(`SELECT name, seconds, hints, found, date FROM leaderboard WHERE board = ? ${orderFor(board)} LIMIT 50`).bind(board).all();
   lbCache.set(board, {at: Date.now(), rows: results});
   return results.slice(0, limit);
 }
@@ -75,17 +95,21 @@ async function save(req, env, d) {
     .map(x => ({board: String(x.board || 'overall'), seconds: Math.round(Number(x.seconds)),
       hints: Math.max(0, Math.round(Number(x.hints) || 0)), found: Math.min(500, Math.max(0, Math.round(Number(x.found) || 0)))}))
     // a real board, no more answers than it has, and no faster than about a second per answer
-    .filter(x => TOTALS[x.board] && x.seconds > 0 && x.found > 0 && x.found <= TOTALS[x.board] && x.seconds >= (x.found - 1) * MIN_SECONDS_PER_ANSWER);
+    .filter(x => Object.hasOwn(TOTALS, x.board) && x.seconds > 0 && x.found > 0 && x.found <= TOTALS[x.board] && x.seconds >= (x.found - 1) * MIN_SECONDS_PER_ANSWER);
   if (!entries.length) return json(req, {error: 'rejected'});
   entries = entries.filter(x => x.found >= Math.min(MIN_FOUND, TOTALS[x.board]));
   if (!entries.length) return json(req, {ids: {}, ranks: {}});   // too few to keep: the game shows 'not saved'
   const now = Date.now(), ids = {}, ranks = {};
+  entries.forEach(x => { ids[x.board] = run ? run + '-' + x.board : crypto.randomUUID(); });
+  // games save every 20 seconds, so only a new game counts towards the limit
+  const all = Object.values(ids);
+  const known = run && await env.DB.prepare(`SELECT 1 AS y FROM leaderboard WHERE id IN (${all.map(() => '?').join(',')}) LIMIT 1`).bind(...all).first('y');
+  if (!known && await overLimit(env.DB, req, 'game', 864e5, GAMES_PER_IP)) return json(req, {error: 'busy'}, 429);
   // a run's later saves update its rows (keeping the first save's date) instead of adding new ones
   await env.DB.batch(entries.map(x => {
-    const id = ids[x.board] = run ? run + '-' + x.board : crypto.randomUUID();
     return env.DB.prepare('INSERT INTO leaderboard (id, board, name, found, seconds, hints, date) VALUES (?,?,?,?,?,?,?) ' +
-      'ON CONFLICT(id) DO UPDATE SET name = excluded.name, found = excluded.found, seconds = excluded.seconds, hints = excluded.hints')
-      .bind(id, x.board, name, x.found, x.seconds, x.hints, now);
+      'ON CONFLICT(id) DO UPDATE SET name = excluded.name, found = excluded.found, seconds = excluded.seconds, hints = excluded.hints WHERE leaderboard.date > ?')
+      .bind(ids[x.board], x.board, name, x.found, x.seconds, x.hints, now, now - EDIT_FOR);
   }));
   const res = await env.DB.batch(entries.map(x => env.DB.prepare(
     'SELECT 1 + COUNT(*) AS rank FROM leaderboard o, leaderboard m WHERE m.id = ? AND o.board = m.board AND o.id != m.id AND ' + betterFor(x.board))
@@ -111,6 +135,7 @@ async function feedback(req, env, d) {
   if (r.mine) return json(req, {error: 'slow'});
   if (r.dup) return json(req, {error: 'dup'});
   if (r.hour >= FEEDBACK_PER_HOUR) return json(req, {error: 'busy'});
+  if (await overLimit(env.DB, req, 'feedback', 3600000, FEEDBACK_PER_IP)) return json(req, {error: 'busy'});
   await env.DB.prepare('INSERT INTO feedback (date, name, page, message, cid, hash) VALUES (?,?,?,?,?,?)').bind(now, name, page, text, cid, hash).run();
   return json(req, {ok: true});
 }
@@ -122,7 +147,7 @@ export default {
     try {
       if (url.pathname === '/lb' && req.method === 'GET') {
         const board = url.searchParams.get('board') || 'overall';
-        if (!TOTALS[board]) return json(req, {error: 'bad board'});
+        if (!Object.hasOwn(TOTALS, board)) return json(req, {error: 'bad board'});
         const limit = Math.min(parseInt(url.searchParams.get('limit'), 10) || 10, 50);
         return json(req, {rows: await top(env.DB, board, limit)});
       }

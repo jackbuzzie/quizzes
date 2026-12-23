@@ -11,7 +11,7 @@ const lbB = k => LB_BOARDS.find(b => b.key === k);
 const lbId = k => LB_GAME + '/' + k;          // board name in the sheet
 const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 let lbName = ''; try { lbName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
-let lbClock = 0, lbLast = 0, lbMine = {}, lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
+let lbClock = 0, lbLast = 0, lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
 const lbStart = {}, lbLastG = {};
 // Clock starts on the first guess; each section's clock starts when its first item is found.
 function lbOnGuess(){ if (!lbClock) lbClock = Date.now(); }
@@ -39,7 +39,7 @@ function lbFlush(){
     lbWaiting = null;
     // text/plain keeps this a simple request (no CORS preflight)
     return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
-      .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
+      .then(r => r.json()).then(d => { if (d.error) throw new Error(d.error); return d; });
   });
   lbWaiting = p; lbChain = p.catch(() => {});
   return p;
@@ -64,7 +64,7 @@ function lbRows(rows, k){
   if (!rows.length) return '<div class="lb-empty">No scores yet. Be the first!</div>';
   const t = lbB(k).total;
   return '<div class="lb-list">' + rows.map((r, i) =>
-    `<div class="lb-row${(r.id && r.id === lbMine[lbId(k)]) || lbIsMe(r.name) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
+    `<div class="lb-row${lbIsMe(r.name) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${lbEsc(r.name)}</span>` +
     `<span class="lb-found">${(r.found || 0) >= t ? '<b>ALL</b>' : (r.found || 0) + '/' + t}</span><span class="lb-time">${lbFmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
 const lbSel = {};

@@ -776,7 +776,6 @@ const lbBoards = ['overall', ...ORDER];
 const lbLabel = b => b === 'overall' ? 'Overall' : b;
 const lbColor = b => b === 'overall' ? 'var(--ink)' : LINES[b].color;
 const lbTotal = b => b === 'overall' ? STATIONS.length : lineStations[b].length;
-let lbMine = {};   // board -> id of the row this player just saved
 
 async function lbFetch(board, limit){
   const r = await fetch(`${LB_URL}?board=${encodeURIComponent(board)}&limit=${limit}`);
@@ -788,7 +787,7 @@ async function lbFetch(board, limit){
 function lbRows(rows, board){
   if (!rows.length) return '<div class="lb-empty">No times yet. Be the first!</div>';
   return '<div class="lb-list">' + rows.map((r, i) =>
-    `<div class="lb-row${(r.id && r.id === lbMine[board]) || (lbPlayerName && String(r.name).trim().toLowerCase() === lbPlayerName.trim().toLowerCase()) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
+    `<div class="lb-row${(lbPlayerName && String(r.name).trim().toLowerCase() === lbPlayerName.trim().toLowerCase()) ? ' me' : ''}"><span class="lb-rank">${i + 1}</span><span class="lb-name">${esc(r.name)}</span>` +
     `<span class="lb-hints">${(r.found || 0) >= lbTotal(board) ? '<b>ALL</b>' : (r.found || 0) + '/' + lbTotal(board)}</span><span class="lb-time">${fmt(r.seconds)}</span></div>`).join('') + '</div>';
 }
 // A board viewer with a tab per board; remembers its selection per container.
@@ -845,7 +844,7 @@ function lbFlush(){
     // text/plain keeps this a simple request (no CORS preflight)
     return fetch(LB_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: lbPayload()})
       .then(r => r.json())
-      .then(d => { if (d.error) throw new Error(d.error); lbMine = d.ids || {}; return d; });
+      .then(d => { if (d.error) throw new Error(d.error); return d; });
   });
   lbWaiting = p;
   lbChain = p.catch(() => {});
