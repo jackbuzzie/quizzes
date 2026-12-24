@@ -2,7 +2,7 @@
 //   <script src="site.js" data-accent="#F99D1C" defer></script>
 //
 // 1. Feedback box: opens from any button with id="fbkBtn". Messages go to the
-//    Feedback tab of the leaderboard sheet; the Apps Script also rate-limits.
+//    database behind api.jackbuzzie.com, which also rate-limits.
 // 2. tapTwice(button, message): in-page "are you sure?". The first tap shows the
 //    message and returns false; a second tap within 3 seconds returns true.
 // 4. Support button: a Ko-fi link next to Feedback on every page.

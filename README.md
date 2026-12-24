@@ -29,19 +29,19 @@ JetPunk-style browser quizzes, led by the **Sydney Trains Quiz**: name every sta
 | **3.2** | Map redrawn in the style of TripView's network map, with labels angled like the official map. Adds the future metro lines (195 stations), and the map can be explored after the game ends. |
 | **3.3** | Official-style station markers: a dot per line, grey pills at interchanges, and Ⓜ roundels on the metro. |
 | **4.0** | Built on the official Transport for NSW network map artwork, with each answer revealed exactly where its name prints on the real map. |
-| **Since 4.0** | Shared Google Sheets leaderboards (overall and per line, ranked by stations named, then time) that save as you play, plus a [leaderboard page](https://jackbuzzie.com/quizzes/leaderboard). The clock starts on your first guess, the map glides to each station you name, and the future lines are now M2 and M3. Hints are hidden for now, and the start screen works on phones. The other quizzes got the same leaderboards. |
+| **Since 4.0** | Shared leaderboards (overall and per line, ranked by stations named, then time) that save as you play, plus a [leaderboard page](https://jackbuzzie.com/quizzes/leaderboard). The clock starts on your first guess, the map glides to each station you name, and the future lines are now M2 and M3. Hints are hidden for now, and the start screen works on phones. The other quizzes got the same leaderboards. |
 
 ## Also in the collection
 
-- **Taylor Swift Discography Quiz:** name as many tracks as you can from her studio albums against the clock
+- **Taylor Swift Quiz:** name as many tracks as you can from her studio albums against the clock
 - **5SOS Quiz:** name every track from 5 Seconds of Summer's studio albums (standard editions)
-- **Blue Mountains Suburbs Quiz:** name every suburb along the Great Western Highway, east to west
+- **Blue Mountains Quiz:** name every suburb along the Great Western Highway, east to west
 - **Northern Beaches Quiz:** name every major ocean beach on the peninsula, north to south
 - **[make10](https://make10game.com/):** use all four digits to make 10 | a new game every day. Now at its own address and in [its own repo](https://github.com/jackbuzzie/make10).
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no frameworks or build step. `index.html` is the hub page.
+Plain HTML, CSS, and JavaScript, with no frameworks or build step. `index.html` is the hub page.
 
 | File | Used by |
 |---|---|
@@ -50,7 +50,10 @@ Plain HTML, CSS and JavaScript, with no frameworks or build step. `index.html` i
 | `route-quiz.js`, `route-quiz.css` | Blue Mountains and Northern Beaches: the game and its map |
 | `music-quiz.js`, `music-quiz.css` | Taylor Swift and 5SOS: the game and its look |
 | `official-map.js`, `simple-map.js` | Sydney Trains Quiz: the two map drawings |
-| `icons/` | Tab and home-screen icons |
+| `icons/`, `previews/` | Tab and home-screen icons, and link previews |
+| `api/` | The leaderboard and feedback server (a Cloudflare Worker) |
+| `tools/simple_map.py` | Draws `simple-map.js` |
+| [`site.css`](https://github.com/jackbuzzie/jackbuzzie.github.io/blob/main/site.css) | The hub: header, colours, and footer shared with jackbuzzie.com |
 
 Each quiz page holds its own data (places, tracks, map drawing) and loads the shared files.
 

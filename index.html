@@ -29,34 +29,9 @@
 <meta name="apple-mobile-web-app-title" content="Quizzes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link rel="stylesheet" href="/fonts/barlow.css">
+    <link rel="stylesheet" href="/site.css?v=1">
     <style>
-        :root {
-            --bg: #f8f9fa;
-            --text: #1a1a1a;
-            --muted: #5f666d;
-            --train: #F99D1C;
-            --taylor: #9c80a6;
-            --mountains: #3f7894;
-            --beaches: #2b8fa3;
-            --card: #ffffff;
-            --line: rgba(0,0,0,.07);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: Barlow, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
-            padding: 3.5rem 2rem 0;
-        }
-        .container { width: 100%; max-width: 860px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
-        header { margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-        .hdr-actions { display: flex; gap: 4px; }
-        .fbk-open { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
-        .fbk-open:hover { color: var(--text); background: rgba(0,0,0,.05); }
-        .fbk-open svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        header .back { margin: 0 -10px 0 -10px; }
-        header h1 { margin-right: auto; font-size: 2.4rem; font-weight: 800; letter-spacing: -.01em; }
+        :root { --train: #F99D1C; }
 
         .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; flex: 1; grid-auto-rows: minmax(min-content, 1fr); }
         .card.wide { grid-column: 1 / -1; }
@@ -88,39 +63,25 @@
         .eras svg { width: 25px; height: 25px; }
         .art { display: block; max-width: 100%; height: 100%; width: auto; }
 
-        .site-foot { margin: 0; padding: 20px 0; /* the cards fill the window, so it's the same small space above and below */ text-align: center; font-size: .85rem; font-weight: 600; color: var(--muted); }
-        .site-foot a { color: inherit; text-decoration: none; }
-        .site-foot a:hover { color: var(--text); }
 
         @media (max-width: 480px) {
-            .fbk-open .t { display: none; }
-            body { padding: 2rem 1rem 0; }
-            header h1 { font-size: 1.6rem; }
             .card h2 { font-size: 1.35rem; }
             .motif { height: 64px; }
             .eras { gap: 4px; flex-wrap: nowrap; }
             .eras svg { width: 21px; height: 21px; }
         }
         @media (max-width: 360px) { /* very small phones */
-            header { gap: 8px; }
-            header h1 { font-size: 1.35rem; min-width: 0; }
-            .fbk-open { padding: 8px 7px; }
             .eras { gap: 3px; }
             .eras svg { width: 16px; height: 16px; }
         }
         @media (min-width: 721px) and (max-height: 780px) { /* laptops: no scroll bar */
-            body { padding-top: 1.5rem; }
-            header { margin-bottom: 1rem; }
             .card { padding: 10px 20px; }
             .motif { height: 60px; margin-bottom: 8px; }
-            .site-foot { padding: 14px 0; }
         }
         @media (prefers-color-scheme: dark) {
-            .eras svg.rep g, .era-dot svg.rep g { stroke: #a3a3ab; } .eras svg.rep circle, .era-dot svg.rep [fill="#4a4a52"] { fill: #a3a3ab; }
-            :root { --bg: #191919; --text: #ebebeb; --muted: #9b9b9b; --card: #202020; --line: rgba(255,255,255,.08); color-scheme: dark; }
+            .eras svg.rep g { stroke: #a3a3ab; } .eras svg.rep circle { fill: #a3a3ab; }
             .card { box-shadow: none; }
             .art .sea { fill: #2b8fa3; opacity: .25; } .art .sand { fill: #c9a54a; opacity: .22; }
-            .fbk-open:hover { background: rgba(255,255,255,.07); }
         }
         /* add to home screen (phones only, not once installed); same closing rules as make10's */
         .a2hs{max-width:520px;margin:18px auto 0;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.04);text-align:center;font-size:.85rem;}

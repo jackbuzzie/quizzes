@@ -8,7 +8,7 @@ const lbOn = () => !!LB_URL;
 const lbEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lbFmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const lbB = k => LB_BOARDS.find(b => b.key === k);
-const lbId = k => LB_GAME + '/' + k;          // board name in the sheet
+const lbId = k => LB_GAME + '/' + k;          // board name
 const lbRun = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 let lbName = ''; try { lbName = localStorage.getItem('trainLbName') || ''; } catch (e) {}
 let lbClock = 0, lbLast = 0, lbTimer = null, lbChain = Promise.resolve(), lbWaiting = null;
