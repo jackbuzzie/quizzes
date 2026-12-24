@@ -46,10 +46,10 @@
             font-family: Barlow, sans-serif;
             background: var(--bg);
             color: var(--text);
-            min-height: 100vh;
-            padding: 3.5rem 2rem 4rem;
+            min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+            padding: 3.5rem 2rem 0;
         }
-        .container { max-width: 860px; margin: 0 auto; }
+        .container { width: 100%; max-width: 860px; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
         header { margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .hdr-actions { display: flex; gap: 4px; }
         .fbk-open { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .85rem; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
@@ -88,13 +88,13 @@
         .eras svg { width: 25px; height: 25px; }
         .art { display: block; max-width: 100%; height: 100%; width: auto; }
 
-        .site-foot { margin-top: 2.5rem; text-align: center; font-size: .85rem; font-weight: 600; color: var(--muted); }
+        .site-foot { margin: auto 0; padding: 2.5rem 0; /* the same space above and below, whatever the window's height */ text-align: center; font-size: .85rem; font-weight: 600; color: var(--muted); }
         .site-foot a { color: inherit; text-decoration: none; }
         .site-foot a:hover { color: var(--text); }
 
         @media (max-width: 480px) {
             .fbk-open .t { display: none; }
-            body { padding: 2rem 1rem 3rem; }
+            body { padding: 2rem 1rem 0; }
             header h1 { font-size: 1.6rem; }
             .card h2 { font-size: 1.35rem; }
             .motif { height: 64px; }
@@ -174,10 +174,12 @@
   addEventListener('appinstalled', () => { el.hidden = true; });
   el.hidden = installed || !phone || Date.now() < get('HideUntil', 0) || get('HideDay', '') === today;
   function iosSteps() {
-    const ua = navigator.userAgent, other = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
-    const m = other ? ua.match(/OS (\d+)_/) : ua.match(/Version\/(\d+)/), more = m && +m[1] >= 26 ? ' › View More' : '';
+    const ua = navigator.userAgent, other = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua), safari = !other && !/GSA\//.test(ua) && /Version\//.test(ua);
+    const m = !safari ? ua.match(/OS (\d+)_/) : ua.match(/Version\/(\d+)/), more = m && +m[1] >= 26 ? ' › View More' : '';
     if (/CriOS/.test(ua)) return "Tap Chrome's Share button (in the address bar)" + more + ' › scroll down › Add to Home Screen';
     if (other) return "In your browser's menu: Share" + more + ' › Add to Home Screen';
+    if (/GSA\//.test(ua)) return 'Tap the Share button at the top › Open in Safari, then add it from there'; // the Google app can't add it itself
+    if (!safari) return 'Tap the Share button' + more + ' › Add to Home Screen';
     return more ? "Tap the menu button next to Safari's address bar › Share › View More › Add to Home Screen" : "Tap Safari's Share button › Add to Home Screen";
   }
   el.querySelector('.a2hs-btn').addEventListener('click', async () => {
