@@ -108,6 +108,13 @@
             .eras { gap: 3px; }
             .eras svg { width: 16px; height: 16px; }
         }
+        @media (min-width: 721px) and (max-height: 780px) { /* laptops: no scroll bar */
+            body { padding-top: 1.5rem; }
+            header { margin-bottom: 1rem; }
+            .card { padding: 10px 20px; }
+            .motif { height: 60px; margin-bottom: 8px; }
+            .site-foot { padding: 14px 0; }
+        }
         @media (prefers-color-scheme: dark) {
             .eras svg.rep g, .era-dot svg.rep g { stroke: #a3a3ab; } .eras svg.rep circle, .era-dot svg.rep [fill="#4a4a52"] { fill: #a3a3ab; }
             :root { --bg: #191919; --text: #ebebeb; --muted: #9b9b9b; --card: #202020; --line: rgba(255,255,255,.08); color-scheme: dark; }
