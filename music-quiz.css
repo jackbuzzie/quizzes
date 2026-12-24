@@ -582,3 +582,6 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
 @media (prefers-color-scheme:dark){.lb-tab.lb-ic[data-b="reputation"]{--c:#a3a3ab!important;}.lb-ic svg.rep g{stroke:#a3a3ab;}.lb-ic svg.rep [fill="#4a4a52"]{fill:#a3a3ab;}}
 /* phones: symbol above the acronym so long ones (e.g. TTPD) never spill out */
 @media(max-width:480px){.lb-tabs:has(.lb-ic) .lb-tab.lb-ic{flex-direction:column;gap:2px;height:42px;font-size:.62em;line-height:1;}.lb-tabs:has(.lb-ic) .lb-tab:not(.lb-ic){height:42px;}.lb-tabs:has(.lb-ic) .lb-tab svg{width:16px;height:16px;}}
+
+/* home button: computers only, as phone headers have no room and home is two taps back */
+@media(max-width:880px){.home-btn{display:none;}}

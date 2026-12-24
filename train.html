@@ -186,7 +186,8 @@ input:disabled{opacity:.45;}
 .icon-btn:disabled{opacity:.35;cursor:not-allowed;}
 .icon-btn:has(.ib-txt){width:auto;padding:0 10px;gap:6px;font-size:.82rem;font-weight:600;}
 .icon-btn .ib-txt{white-space:nowrap;}
-@media(max-width:880px){.icon-btn .ib-txt{display:none;}.icon-btn:has(.ib-txt){width:26px;padding:0;}}
+@media(max-width:1099px){.icon-btn .ib-txt{display:none;}.icon-btn:has(.ib-txt){width:36px;padding:0;}}
+@media(max-width:880px){.icon-btn:has(.ib-txt){width:26px;}}
 .lb-name-in{margin-bottom:12px;text-align:left;}
 .lb-name-in input{text-align:center;}
 .lb-name-top{margin:10px 0 16px;}
@@ -369,12 +370,14 @@ body:has(.modal.active),body:has(.fbk.on){overflow:hidden;}
   .simple .cs{stroke:#1c1c1c;}
   .st.givenup .gl .lbl{fill:#ef6b62;}
 }
+/* home button: computers only, as phone headers have no room and home is two taps back */
+@media(max-width:880px){.home-btn{display:none;}}
 </style>
 </head>
 <body>
 <header>
   <div class="h-left">
-    <a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes" style="margin-right:4px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="icon-btn" href="index.html" title="All quizzes" aria-label="All quizzes" style="margin-right:4px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="icon-btn home-btn" href="/" title="jackbuzzie.com" aria-label="jackbuzzie.com home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></a>
 
     <div class="roundels"><div class="roundel t">T</div><div class="roundel m">M</div></div>
     <div><h1>Sydney <span>Trains Quiz</span></h1>
