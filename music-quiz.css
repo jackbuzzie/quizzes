@@ -540,7 +540,7 @@ header.hs-hdr{background:color-mix(in srgb,var(--hs-bg) 92%,transparent)!importa
 .icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .icon-btn:hover{background:var(--hs-key);color:var(--hs-text);}
 .icon-btn:has(.ib-txt){width:auto;padding:0 10px;gap:6px;font-size:.82rem;font-weight:600;white-space:nowrap;}
-@media(max-width:880px){.icon-btn .ib-txt{display:none;}.icon-btn:has(.ib-txt){width:36px;padding:0;}}
+@media(max-width:1180px){.icon-btn .ib-txt{display:none;}.icon-btn:has(.ib-txt){width:36px;padding:0;}}
 .view-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
 .view-row .mv-style{margin:0!important;}
 .right-panel:not(.mv-on) .view-row .mv-style{visibility:hidden;}

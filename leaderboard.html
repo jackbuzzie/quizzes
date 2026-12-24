@@ -86,6 +86,8 @@ tr.me td:first-child{border-radius:10px 0 0 10px;}tr.me td:last-child{border-rad
 @media(max-width:560px){
   header{padding:8px 10px;gap:6px;}
   .icon-btn .t{display:none;}
+  .games{display:grid;grid-template-columns:repeat(6,1fr);} /* phones: three, then two, so all five show */
+  .gtab{grid-column:span 2;padding:9px 2px;font-size:clamp(.66rem,3.4vw,.85rem);} .gtab:nth-child(n+4){grid-column:span 3;}
   .play{padding:8px 12px;font-size:.8rem;}
   .play .long{display:none;}
   main{padding:20px 12px 48px;}
@@ -152,7 +154,7 @@ if (!B(current)) current = 'overall';
 
 function renderGameTabs(){
   document.getElementById('games').innerHTML = Object.entries(GAMES).map(([k, g]) =>
-    `<button class="gtab${k === game ? ' on' : ''}" data-g="${k}">${esc(g.title)}</button>`).join('');
+    `<button class="gtab${k === game ? ' on' : ''}" data-g="${k}">${esc(g.title.replace(/ Quiz$/, ''))}</button>`).join('');
   const on = document.querySelector('.gtab.on'), row = document.getElementById('games');
   if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   document.querySelectorAll('.gtab').forEach(t => t.onclick = () => { game = t.dataset.g; current = 'overall'; show('overall'); });
